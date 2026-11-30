@@ -424,6 +424,14 @@ table.oplist tbody tr.hl td{background:color-mix(in srgb,var(--pink) 16%,var(--b
 .dnav button:focus-visible{outline:2px solid var(--pink)}
 .sec{scroll-margin-top:52px}
 .sens{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:96px;border:1px solid var(--ink-3);color:var(--ink-3);vertical-align:1px}
+.cangrp{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.cangrp h4{margin:0 0 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--bad);display:flex;gap:8px;align-items:center}
+.cangrp h4 span{background:var(--bad-soft);color:var(--bad);border-radius:96px;padding:1px 8px;font-size:11px}
+.canlist{display:flex;flex-direction:column;gap:6px}
+.canrow{display:grid;grid-template-columns:minmax(0,1.5fr) auto auto;gap:6px 14px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--bad-soft);font-size:13px}
+.canrow .cnm{display:flex;flex-direction:column;min-width:0}.canrow .cnm b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.canrow .cdt{font-weight:700;color:var(--bad);white-space:nowrap}.canrow .cmt{white-space:nowrap;color:var(--ink-2)}
+@media (max-width:700px){.canrow{grid-template-columns:1fr}}
 .wtable{display:flex;flex-direction:column;gap:6px}
 .wrow2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:6px;background:var(--surface-2)}
 .wrow2.cur{box-shadow:inset 3px 0 0 var(--pink)}
@@ -2600,7 +2608,7 @@ const DEAL_PARTS=[];for(let i=0;i<DEAL_FIELDS.length;i+=40)DEAL_PARTS.push(DEAL_
 /* canceladas y con importe de devolución (Refund amount): para Devoluciones y Cancelaciones. No son inscripciones activas */
 const X_FIELDS=["Deal_Name","Player","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
 const X_WHERE=" from Deals where Event_Name.Name in "+EVS+" and (Stage = 'Cancelled' or Refund is not null)";
-const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
+const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
 const Q_AUTH="select Name, Email, DNI_o_Pasaporte, Application from Personas_Autorizadas where Application.Event_Name.Name in "+EVS;
 function plazo(r,p){const d=r.d,a=d[p+"_Instalment_Amount"];if(a==null)return "";if(p!=="First"&&/totalidad|pago total/i.test(String(d.Forma_de_pago||"")))return "";const st=d[p+"_Instalment_Status"],due=d[p+"_Instalment_Due_Date"];return eur(a)+(st?" · "+(st==="Paid"?"Pagado":st):"")+(due?" · vence "+fmtDL(due):"")}
 function fieldVal(r,f){if(f.pend)return null;if(f.f)return f.f(r);const v=r.d[f.z];return v}
@@ -2683,12 +2691,16 @@ function parseProduct(n){
 function ageAt(dob,ref){if(!dob)return null;const b=new Date(dob+"T00:00:00"),r=new Date((ref||"2027-06-14")+"T00:00:00");let a=r.getFullYear()-b.getFullYear();const mm=r.getMonth()-b.getMonth();if(mm<0||(mm===0&&r.getDate()<b.getDate()))a--;return a}
 function txt(v){if(v==null)return"";if(Array.isArray(v))return v.filter(Boolean).join(", ");if(typeof v==="object")return v.name||"";return String(v)}
 
+const prodCancel=l=>/^cancelad/i.test(String(l&&l.Estado||"").trim());
 function build(){
   if(!S.deals)return;
   const wk={};
   (S.weeks||[]).forEach(w=>{const pid=w.Parent_Id&&w.Parent_Id.id;if(!pid)return;(wk[pid]=wk[pid]||[]).push(w)});
   S.allRows=S.deals.map(d=>{
-    const lines=wk[d.id]||[];
+    /* productos cancelados (campo «Estado» del producto en el CRM): no cuentan en ningún recuento (semanas, extras, logística, agentes…); solo salen en la ficha */
+    const all=wk[d.id]||[];const lines=all.filter(l=>!prodCancel(l));
+    const cancelled=all.filter(prodCancel).map(l=>{const pn=(l.Producto&&l.Producto.name)||"Producto";const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;
+      return {pn,n,q:Math.max(1,parseInt(l.Cantidad,10)||1),day:String(l.Fecha_de_cancelaci_n||"").slice(0,10),imp:l.Importe==null?null:+l.Importe,ret:+l.Importe_retenido||0,start:l.Fecha_inicio||""}}).sort((a,b)=>(a.n||99)-(b.n||99)||a.pn.localeCompare(b.pn));
     const weeks=[],extras=[],buses=[],nightDates=[];let kitExtra=0,gkExtra=0,bag=0,bagOne=0,bagMax=0,jersey=0,nights=0,xAmt=0;
     lines.forEach(l=>{const pn=l.Producto&&l.Producto.name;const p=parseProduct(pn);
       if(p&&p.prog!=="F"){const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;weeks.push({n,prog:p.prog,mod:p.mod,start:l.Fecha_inicio,end:l.Fecha_fin,lid:l.id,imp:l.Importe==null?null:+l.Importe,bus:String(l.Servicio_de_autob_s||"").trim().replace(/^-None-$/,""),tr:/^s[ií]/i.test(String(l.Servicio_transfer_aeropuerto||""))})}
@@ -2700,7 +2712,7 @@ function build(){
         else if(isBusProd(pn))buses.push({n:pn,q});else if(/noche extra/i.test(pn)){nights+=q;if(l.Fecha_inicio)nightDates.push(l.Fecha_inicio)}}});
     weeks.sort((a,b)=>(a.n||99)-(b.n||99));
     const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
-    return {id:d.id,d,name,code:d.Reservation_Code||"",age:ageAt(d.A_o_de_nacimiento,weeks[0]&&weeks[0].start),weeks,extras,xAmt:Math.round(xAmt*100)/100,kitExtra,gkExtra,bag,bagOne,bagMax,jersey,buses,nights,nightDates:nightDates.sort(),health:[],
+    return {id:d.id,d,name,code:d.Reservation_Code||"",age:ageAt(d.A_o_de_nacimiento,weeks[0]&&weeks[0].start),weeks,cancelled,extras,xAmt:Math.round(xAmt*100)/100,kitExtra,gkExtra,bag,bagOne,bagMax,jersey,buses,nights,nightDates:nightDates.sort(),health:[],
       tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name)};
   });
   S.rows=S.allRows.filter(r=>r.camp==="mad");
@@ -2922,6 +2934,8 @@ function drawBody(r){
   const ctx=S.ctxWeek;
   const weeks='<div class="wtable">'+r.weeks.map(w=>{const inc=KITS_INC[w.prog+"|"+w.mod]||{b:0,lb:0};const team=teamOf(r,w);
     return '<div class="wrow2'+(ctx===w.n?" cur":"")+'"><span class="wn">W'+w.n+'</span><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+'</span><span class="wd">'+fmtDL(w.start)+" – "+fmtDL(w.end)+'</span><span class="wm"><b>Team</b> '+(team?esc(team):"—")+'</span><span class="wm"><b>Bus</b> '+(w.bus?esc(w.bus):"—")+"</span>"+(w.tr?'<span class="wm trn">Transfer aeropuerto</span>':"")+"</div>"}).join("")+"</div>";
+  const can=r.cancelled||[];
+  const canHtml=can.length?'<div class="cangrp"><h4>Productos cancelados <span>'+can.length+'</span></h4><div class="canlist">'+can.map(c=>'<div class="canrow"><span class="cnm"><b>'+esc(c.pn)+(c.q>1?" ×"+c.q:"")+"</b>"+(c.n?'<span class="muted">Semana '+c.n+(c.start?" · "+esc(fmtDL(c.start)):"")+"</span>":"")+'</span><span class="cdt">Cancelado'+(c.day?" el "+esc(fmtDL(c.day)):"")+"</span>"+'<span class="cmt">'+(c.imp!=null?"Importe "+eur(c.imp):"")+(c.ret?' · <b>Retenido '+eur(c.ret)+"</b>":"")+"</span></div>").join("")+'</div><p class="muted" style="margin:6px 0 0;font-size:12px">No cuentan en semanas, equipaciones, noches, buses, logística ni comisiones.</p></div>':"";
   let incB=0,incLB=0;r.weeks.forEach(w=>{const k=KITS_INC[w.prog+"|"+w.mod]||{b:0,lb:0};incB+=k.b;incLB+=k.lb});
   const kb2=(l,n,d)=>'<div class="kbox"><span class="kl">'+l+'</span><span class="kv2">'+n+'</span><span class="kd">'+d+"</span></div>";
   const equip='<div class="kgrid">'+
@@ -2944,7 +2958,7 @@ function drawBody(r){
      '<div class="row"><label class="chk"><input type="checkbox" id="dWa"'+(o.whatsapp?" checked":"")+'> Añadido al grupo de WhatsApp</label><label class="chk"><input type="checkbox" id="dDocs"'+(o.docs?" checked":"")+"> Documentación revisada</label></div>"+
      '<label class="f" for="dNotes">Notas operativas<textarea id="dNotes">'+esc(o.notas)+"</textarea></label>"+
      '<div class="savebar"><button class="btn primary" type="button" id="dSave"'+(canSave?"":" disabled")+'>Guardar seguimiento</button>'+(canSave?meta:'<span class="st">El seguimiento no se puede guardar en esta vista.</span>')+"</div></div>";
-  const body={semanas:weeks,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
+  const body={semanas:weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
   const SECS=SECTIONS.concat(typeof viewOk==="function"&&viewOk("incidencias")?[["inc","Incidencias"]]:[]);if(SECS.length>SECTIONS.length)body.inc=incDrawerHtml(r);
   $("dBody").innerHTML='<nav class="dnav">'+SECS.map(([k,l])=>'<button type="button" data-jump="'+k+'">'+esc(l)+"</button>").join("")+"</nav>"+
     SECS.map(([k,l])=>'<div class="sec" id="sec-'+k+'"><h3>'+esc(l)+"</h3>"+(body[k]!=null?body[k]:kv(k))+"</div>").join("")+
@@ -5815,7 +5829,8 @@ $("stRefresh").addEventListener("click",()=>{attLoad(true);deskLoad(true)});
 /* ===== CONTABILIDAD › AGENTES =====
    Inscripciones con «Agencia» en el CRM. Comisión por semana según el programa y la modalidad (tabla de cada agencia);
    en Residencial y MAX, el tramo depende del número de participante de esa agencia (1–30, 31–60, 61+), sin efecto retroactivo.
-   Los extras no llevan comisión. Precio del software = semanas con la comisión descontada + extras.
+   Los extras no llevan comisión. Precio del software = semanas con la comisión descontada + extras + importe retenido de productos cancelados (íntegro, sin comisión).
+   Los productos cancelados no llevan comisión.
    Comisión aplicada: el Total del CRM coincide con el precio del software (Oli lo cambia a mano). Si después vuelve a descuadrar, sale en rojo. */
 var AGX={ag:"all",f:"pend",q:"",docs:{},liq:{},tbl:false,addLiq:false};
 const AG_T={std:{"ONE|Media Jornada":[5,5,5],"ONE|Jornada Completa":[7,7,7],"ONE|Interno":[10,15,18],"MAX|Jornada Completa":[10,15,18],"MAX|Interno":[10,15,18]},
@@ -5829,7 +5844,7 @@ function agRows(){const rows=(S.allRows||[]).map(r=>({r,a:agOf(r)})).filter(x=>x
   const by={};rows.forEach(x=>{(by[x.a.id]=by[x.a.id]||[]).push(x)});
   Object.values(by).forEach(L=>{L.sort((a,b)=>String(a.r.d.Created_Time||"").localeCompare(String(b.r.d.Created_Time||""))||String(a.r.id).localeCompare(String(b.r.id)));L.forEach((x,i)=>{x.n=i+1;x.tier=tierOf(i+1)})});
   rows.forEach(x=>{const T=AG_T[x.a.t]||AG_T.std;const lines=(x.r.weeks||[]).map(w=>{const ap=w.prog+"|"+w.mod;const p=(T[ap]||[0,0,0])[x.tier];const base=+w.imp||0;return {w,ap,p,base,com:r2(base*p/100)}});
-    x.lines=lines;x.base=r2(lines.reduce((a,l)=>a+l.base,0));x.com=r2(lines.reduce((a,l)=>a+l.com,0));x.extras=r2(x.r.xAmt||0);x.so=r2(x.base-x.com+x.extras);x.crm=r2(x.r.d.Total);
+    x.lines=lines;x.base=r2(lines.reduce((a,l)=>a+l.base,0));x.com=r2(lines.reduce((a,l)=>a+l.com,0));x.extras=r2(x.r.xAmt||0);x.ret=r2((x.r.cancelled||[]).reduce((a,c)=>a+(c.ret||0),0));x.so=r2(x.base-x.com+x.extras+x.ret);x.crm=r2(x.r.d.Total);
     x.match=Math.abs(x.so-x.crm)<0.01;const doc=AGX.docs["d"+x.r.id];x.was=!!(doc&&doc.ok);x.k=x.match?"ok":x.was?"err":"pend";x.miss=lines.some(l=>!l.base)});
   return rows}
 /* cuando cuadra por primera vez se guarda: si después descuadra, sale en rojo dentro de Comisión aplicada */

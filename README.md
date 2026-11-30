@@ -43,3 +43,5 @@ Las versiones con login tienen doble control para entrar en Campus Experience:
 - `CLAUDE.md`: reglas de trabajo para seguir desarrollando (también para Claude).
 - `Directrices_Software_Operativo_Campus_Experience.md`: decisiones y criterios.
 - `Reglas_Horarios_Campus_Experience.md`: reglas para crear los horarios.
+
+**Productos cancelados (30/11):** cada producto de una inscripción trae su «Estado» del CRM. Los cancelados no cuentan en ningún recuento (semanas, equipaciones, noches, buses, logística, comisiones de agentes) y salen en la ficha del jugador, en «Semanas contratadas › Productos cancelados», con la fecha de cancelación y el importe retenido.
