@@ -1743,8 +1743,8 @@ function drawMuni(dm){
   const msg=$('#mun-msg');msg.hidden=false;msg.textContent='Cargando el mapa de municipios…';
   const sede=root.dataset.sede,home=CAMPUS_INE[sede]||null,box=$('#mapa-mun .mun-box');
   loadAtlas().then(A=>{if(window.__KG!=='N'||root.dataset.sede!==sede)return;msg.hidden=true;
-    const o={svg:svgE,box,homeLabel:'Centrar en el campus',head:()=>({t:SN[sede]||'Campus',col:'#ea456c'}),
-      foot:ft=>{if(intl.length)ft.innerHTML='<span class="lt">Internacionales (fuera del mapa)</span>'+intl.map(r=>'<span>'+r.l.replace(/</g,'')+'<b>'+f(r.v)+'</b></span>').join('');if(nd){const e=document.createElement('span');e.className='nd';e.textContent='Sin ubicar';const b=document.createElement('b');b.textContent=f(nd);e.appendChild(b);ft.appendChild(e);}},homeIds:()=>home?[home]:[],campus:home?[{id:home,col:'#ea456c'}]:[],
+    const o={svg:svgE,box,homeLabel:'Centrar en el campus',head:()=>({t:SN[sede]||'Campus',col:'#ea456c',sub:'pulsa uno para acercarte'}),
+      foot:ft=>{if(intl.length)ft.innerHTML='<span class="lt">Internacionales (fuera del mapa)</span>'+intl.map(r=>'<span>'+r.l.replace(/</g,'')+'<b>'+f(r.v)+'</b></span>').join('');if(nd){const e=document.createElement('span');e.className='nd';e.textContent='Sin ubicar';const b=document.createElement('b');b.textContent=f(nd);e.appendChild(b);ft.appendChild(e);}},homeIds:()=>onmap.map(r=>r.l).concat(home?[home]:[]),campus:home?[{id:home,col:'#ea456c'}]:[],
       data:()=>{const D={};onmap.forEach(r=>{D[r.l]={t:r.v,col:colT(TS,r.v),cols:[colT(TS,r.v)],tip:f(r.v)+' '+(r.v===1?'jugador':'jugadores')};});return D;}};
     const mk2=()=>{const m=munRender(A,o);m.redraw=()=>{MUN_Z=mk2();};return m;};MUN_Z=mk2();
   }).catch(()=>{msg.hidden=false;msg.textContent='No se ha podido cargar el mapa de municipios. Vuelve a intentarlo más tarde.';});}
