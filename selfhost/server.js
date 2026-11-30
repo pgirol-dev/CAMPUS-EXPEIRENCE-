@@ -99,7 +99,9 @@ const COLS = {
   hsimd: { read: u => lvl(u, "horarios.simulador") >= 1, write: u => lvl(u, "horarios.simulador") >= 2 },
   /* logística: configuración, artículos (con su inventario inicial) y movimientos de stock */
   lgcfg: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.envios") >= 2 },
-  lgart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 },
+  lgart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 || lvl(u, "logistica.configuracion") >= 2 },
+  /* productos (Fase 1): se crean y cambian con el permiso de configuración */
+  lgprod: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 },
   lgmov: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 || lvl(u, "logistica.envios") >= 2 },
   /* peticiones de las sedes (las crean los responsables de sede; responde almacén, con Envíos), envíos a sedes y preparación */
   lgpet: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.peticiones") >= 2 || lvl(u, "logistica.envios") >= 2 },

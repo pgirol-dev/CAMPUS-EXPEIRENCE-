@@ -131,3 +131,20 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
 - **24/11:** Pau aprueba Entradas: estados Pedido/En camino/Recibido en parte/Recibido; pagado como campo aparte; precios por línea; cargar los pedidos del Excel (el Excel solo es referencia, se trabaja en el software); artículos nuevos se crean desde el pedido; pedido desde faltas más adelante; proveedores de momento los cuatro actuales; permiso propio.
 - **24/11:** Pau pide tener ya activos todos los apartados de Logística.
 - **24/11:** Se activan Peticiones, Envíos a sedes y Preparación. Permisos propios para cada uno.
+- **30/11 · Rediseño de Logística (decisiones de Pau):**
+  - **Organización por productos, no por artículos sueltos.** Departamento → tipo de producto → producto (color, proveedor, estado activo/inactivo) → variantes por talla. Talla de ropa o de pie según el tipo; medias con talla de pie. Lo que aún no tiene grupo queda como **TBC**.
+  - **Serigrafiado es un estado del producto**, no un producto aparte.
+  - **Primer departamento: Ropa.** Se parte de los productos actuales de Ropa y Material (copia), y Pau los modifica. El inventario lo sube Pau poco a poco; como mucho se pedirá que se suban productos o que se dejen medio creados.
+  - **Kits de jugador** (configurables en Configuración): minikit, kit light blue, kit negro y kit de portero. Todos llevan camiseta, pantalón y medias. Al elegir un kit se descuentan los tres productos correspondientes, por talla (la talla de medias sale de la tabla de Configuración).
+  - **Pack:** sustituye al welcome pack como producto. **Un welcome pack no existe hasta que se junta un pack con un kit**; al juntarlos se genera el welcome pack.
+  - **Almacenes:** central, mini almacén de internos y mini almacén de VBB. El mínimo por talla (20 por defecto) es editable en Configuración.
+  - **Envíos** pasa a ser la sección que agrupa: peticiones de sede (almacén las acepta y pasa a envío), envíos en curso, envíos hechos y **devoluciones al almacén central**. Los envíos se dividen por Madrid, nacionales e institucionales.
+  - **Permisos:** uno especial para crear productos y cambiar configuración, y otro de editor para trabajar en el día a día.
+  - **Fase 0 cerrada:** Internos es el mini almacén de la sede de internos.
+  - **Fase 1 (en curso, rama `logistica-productos`):** catálogo de productos de Ropa y Pack, creables desde el SO.
+- **30/11 · Packs, kits y Preparación (decisiones de Pau):**
+  - **Composición de los packs editable en Configuración.** Por defecto: ONE (botella, mochila ONE, gorra), MAX (botella, mochila MAX, gorra, portabotas), institucional (botella, gymsack, gorra). Se pueden cambiar los productos de cada pack.
+  - **Composición de los kits** (minikit, kit light blue, kit negro y kit de portero, todos con camiseta, pantalón y medias) **elegida en Configuración**: se seleccionan los productos que lleva cada kit.
+  - **Preparación pide solo welcome packs**: pack + equipaciones incluidas por modalidad. **Los extras se piden aparte** y se llevan a sede en una caja aparte.
+  - **Al marcar los welcome packs como preparados** se restan los packs y los kits hechos de esa talla. Ejemplo: 20 welcome packs de talla S preparados → se restan 20 kits S y 20 packs.
+  - **Tras restar, aparece una petición de kits extras** con lo que queda (ejemplo: 16 kits extras). Son los kits contratados a parte.
