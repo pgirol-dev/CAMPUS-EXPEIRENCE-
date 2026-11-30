@@ -799,3 +799,8 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - **Facturas:** cada error muestra el motivo, la conversación y «Responder». La fila lleva «Respuesta nueva» cuando lo último es de Atención al público, y la caja «Errores de facturación» dice cuántos hay; sin respuesta sale «Esperando respuesta de Atención al público».
   - Olivia lo da por solucionado con «Volver a correcta» (con motivo, como antes). Un error nuevo empieza conversación nueva.
   - Responden quienes editan Limpieza o Facturas; Contabilidad no necesita acceso a los contactos ni Atención a las facturas.
+- 30/11: **Leads de la web conectados** (decisiones de Pau). Todo sale de **Posibles clientes** del CRM; la etiqueta dice de dónde viene:
+  - **«CE Dossier Lead»** = pidieron el dossier en la web → Base de datos › **Leads ESP / ENG** (por «¿En qué idioma desea recibir las comunicaciones?»: Inglés = ENG; el resto, ESP). Empezaron a entrar el 30/11. Traen nombre del tutor, email, teléfono e idioma.
+  - **«CE Form Abandonado»** = empezaron el formulario → Form abandonado. Desde ahora se leen **convertidos o no** (antes solo los convertidos y se quedaban fuera la mayoría).
+  - Si una familia tiene las dos etiquetas, o su email o teléfono ya está en Form abandonado, sale solo en Form abandonado.
+  - Mismas reglas que Form abandonado: fuera las pruebas (QA, Prueba, Test, @islagency, @test.com, @example.com), las familias con una inscripción en Unpaid y las ya inscritas. Mismo funcionamiento que el resto de listas (historial, ATT, estados, CRM —abre el posible cliente—, Desk, Estadísticas y buscador general).

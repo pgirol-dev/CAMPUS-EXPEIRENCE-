@@ -5417,8 +5417,8 @@ const ATT_VIA=[["telefono","Teléfono"],["whatsapp","WhatsApp"],["email","Email"
 const ATT_VIA_L=v=>(ATT_VIA.find(x=>x[0]===v)||[,v])[1];
 const ATT_VL=Object.fromEntries(ATT_VIA);
 const ATT_LISTS=[
-  {k:"lesp",n:"Leads",lang:"ESP",sub:"Fecha en que lo recibimos",off:"Los leads aún no están en el CRM. Se conectarán cuando estén activos."},
-  {k:"leng",n:"Leads",lang:"ENG",sub:"Fecha en que lo recibimos",off:"Los leads aún no están en el CRM. Se conectarán cuando estén activos."},
+  {k:"lesp",n:"Leads",lang:"ESP",sub:"Pidieron el dossier en la web"},
+  {k:"leng",n:"Leads",lang:"ENG",sub:"Pidieron el dossier en la web"},
   {k:"besp",n:"BBDD 2026",lang:"ESP",sub:"Inscritos 2026 de nacionalidad española"},
   {k:"beng",n:"BBDD 2026",lang:"ENG",sub:"Inscritos 2026 de otras nacionalidades"},
   {k:"unp",n:"Unpaids",sub:"Inscripciones 2027 sin pagar · marca los duplicados"},
@@ -5449,10 +5449,13 @@ async function attFetch(q,opt){const all=[];
   return all}
 const Q_B26="select Codigo, Deal_Name, Player, Contact_Name, Email, Telefono_Tutor_legal, Nationality, Idioma_comunicaciones, Tipo_Modalidad, Colectivos, Created_Time, Agencia, No_contactar, Gender, A_o_de_nacimiento from Deals where Deal_Name like '2026 RMF CE Madrid%' and Stage = 'Paid'";
 const Q_X27=()=>"select Deal_Name, Player, Contact_Name, Email, Telefono_Tutor_legal, Nationality, Idioma_comunicaciones, Tipo_Modalidad, Colectivos, Created_Time, Stage, Reservation_Code, Total, Event_Name, Agencia, Gender, A_o_de_nacimiento from Deals where Event_Name.Name in "+EVS+" and Stage in ('Unpaid','Reservation Payment Completed','Trash')";
-/* Form abandonado: posibles clientes convertidos con la etiqueta «CE Form Abandonado» (la etiqueta se filtra aquí) */
-const Q_FA="select Full_Name, Email, Phone, Mobile, Created_Time, Tag, En_que_idioma_desea_recibir_las_comunicaciones, Nacionalidad_tutor_legal, Genero, Fecha_nacimiento from Leads where Converted__s = true and Created_Time >= '2026-11-01T00:00:00+01:00'";
+/* Posibles clientes (Leads) desde el 01/11/2026, convertidos o no (decisión de Pau, 30/11): la etiqueta dice de dónde vienen.
+   «CE Form Abandonado» → Form abandonado (empezaron el formulario de inscripción). «CE Dossier Lead» → Leads (pidieron el dossier en la web).
+   Si un posible cliente tiene las dos, o la familia (email o teléfono) ya está en Form abandonado, sale solo en Form abandonado. */
+const Q_FA="select Full_Name, Email, Phone, Mobile, Created_Time, Tag, En_que_idioma_desea_recibir_las_comunicaciones, Nacionalidad_tutor_legal, Genero, Fecha_nacimiento, Owner from Leads where Created_Time >= '2026-11-01T00:00:00+01:00'";
 const faTagged=l=>(l.Tag||[]).some(t=>/form abandonado/i.test(t&&t.name||""));
-const faTest=l=>/@(islagency\.com|test\.com)$/i.test(String(l.Email||"").trim())||/\b(qa|prueba|test|tester)\b/i.test(String(l.Full_Name||""));
+const ldTagged=l=>(l.Tag||[]).some(t=>/dossier lead/i.test(t&&t.name||""));
+const faTest=l=>/@(islagency\.com|test\.com|example\.(com|org|net))$/i.test(String(l.Email||"").trim())||/\b(qa|prueba|test|tester)\b/i.test(String(l.Full_Name||""));
 async function attLoad(force,only){if(!S.mcp)return;const opt={cache:{staleTime:60000,gcTime:600000,refresh:!!force}};
   if(only!=="x27"&&!ATT.b26busy&&(force||!ATT.b26)){ATT.b26busy=true;ATT.b26err="";attRender();
     attFetch(Q_B26,opt)
@@ -5460,7 +5463,9 @@ async function attLoad(force,only){if(!S.mcp)return;const opt={cache:{staleTime:
   if(!ATT.x27busy&&(force||!ATT.x27)){ATT.x27busy=true;ATT.x27err="";
     attFetch(Q_X27(),opt).then(r=>{ATT.x27=r;ATT.x27At=Date.now()}).catch(e=>{ATT.x27err="No se han podido leer los unpaids y prerreservas"+(e&&e.message?" ("+e.message+")":"")+"."}).finally(()=>{ATT.x27busy=false;attRender()})}
   if(!ATT.fabusy&&(force||!ATT.fa)){ATT.fabusy=true;ATT.faerr="";
-    attFetch(Q_FA,opt).then(r=>{ATT.fa=r.filter(l=>faTagged(l)&&!faTest(l))}).catch(e=>{ATT.faerr="No se ha podido leer el Form abandonado"+(e&&e.message?" ("+e.message+")":"")+"."}).finally(()=>{ATT.fabusy=false;attRender()})}}
+    attFetch(Q_FA,opt).then(r=>{const ok=r.filter(l=>!faTest(l));ATT.fa=ok.filter(faTagged);
+      const ph=t=>String(t||"").replace(/\D/g,"").slice(-9);const FE=new Set(),FP=new Set();ATT.fa.forEach(l=>{const e=String(l.Email||"").trim().toLowerCase();if(e)FE.add(e);const p=ph(l.Phone||l.Mobile);if(p.length>=9)FP.add(p)});
+      ATT.ld=ok.filter(l=>ldTagged(l)&&!faTagged(l)&&!FE.has(String(l.Email||"").trim().toLowerCase())&&!(ph(l.Phone||l.Mobile).length>=9&&FP.has(ph(l.Phone||l.Mobile))))}).catch(e=>{ATT.faerr="No se ha podido leer el Form abandonado"+(e&&e.message?" ("+e.message+")":"")+"."}).finally(()=>{ATT.fabusy=false;attRender()})}}
 /* inscritos 2027 activos: por jugador y por email del tutor */
 function attEnrolled(){const P=new Set(),E=new Set(),PM=new Set(),N=new Set();(S.allRows||[]).forEach(r=>{const d=r.d;const pid=d.Player&&d.Player.id;const nk=attNameKey(r.name);if(nk.includes(" "))N.add(nk);if(pid){P.add(String(pid));(r.weeks||[]).forEach(w=>PM.add(pid+"|"+w.prog+"|"+w.mod));PM.add(pid+"|"+String(d.Tipo_Modalidad||""))}
   [d.Email,d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});return {P,E,PM,N}}
@@ -5479,14 +5484,14 @@ function attRows(list){const EN=attEnrolled();let out=[];
       const byP={},byN={};out.forEach(x=>{if(x.pid)(byP[x.pid]=byP[x.pid]||[]).push(x);const nk=attNameKey(x.name);if(nk.includes(" "))(byN[nk]=byN[nk]||[]).push(x)});
       out.forEach(x=>{const nk=attNameKey(x.name),byName=nk.includes(" ");x.dup=(!!x.pid&&((byP[x.pid]||[]).length>1||EN.P.has(x.pid)))||(byName&&((byN[nk]||[]).length>1||EN.N.has(nk)))})}
     else out=out.filter(x=>{const nk=attNameKey(x.name);return !(x.pid&&EN.P.has(x.pid))&&!(x.email&&EN.E.has(x.email.toLowerCase()))&&!(nk.includes(" ")&&EN.N.has(nk))})}
-  else if(list==="fesp"||list==="feng"){if(!ATT.fa||!ATT.x27)return null;
+  else if(list==="fesp"||list==="feng"||list==="lesp"||list==="leng"){const isL=list[0]==="l";const SRC=isL?ATT.ld:ATT.fa;if(!SRC||!ATT.x27)return null;
     /* las familias con una inscripción en Unpaid se gestionan en Unpaids y no salen aquí; las ya inscritas (por email o teléfono del tutor) tampoco salen */
     const ph=t=>String(t||"").replace(/\D/g,"").slice(-9);const UE=new Set(),UP=new Set();
     ATT.x27.filter(d=>d.Stage==="Unpaid").forEach(d=>{const e=String(d.Email||"").trim().toLowerCase();if(e)UE.add(e);const p=ph(d.Telefono_Tutor_legal);if(p.length>=9)UP.add(p)});
     const KE=new Set(),KP=new Set();(S.allRows||[]).forEach(r=>{[r.d.Email,r.d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)KE.add(e)});const p=ph(r.d.Telefono_Tutor_legal);if(p.length>=9)KP.add(p)});
-    out=ATT.fa.filter(l=>((/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||"")))?"feng":"fesp")===list).filter(l=>{const e=String(l.Email||"").trim().toLowerCase();const p=ph(l.Phone||l.Mobile);return !(e&&(UE.has(e)||KE.has(e)))&&!(p.length>=9&&(UP.has(p)||KP.has(p)))})
+    out=SRC.filter(l=>((/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||"")))?"eng":"esp")===list.slice(1)).filter(l=>{const e=String(l.Email||"").trim().toLowerCase();const p=ph(l.Phone||l.Mobile);return !(e&&(UE.has(e)||KE.has(e)))&&!(p.length>=9&&(UP.has(p)||KP.has(p)))})
       .map(l=>{
-        return {key:"l-"+l.id,list,d:l,id:String(l.id),pid:"",lead:true,day:attDay(l.Created_Time),name:String(l.Full_Name||"—"),tutor:"Tutor/a",phone:String(l.Phone||l.Mobile||""),email:String(l.Email||"").trim(),
+        return {key:"l-"+l.id,list,d:l,id:String(l.id),pid:"",lead:true,day:attDay(l.Created_Time),name:String(l.Full_Name||"—"),tutor:isL?"":"Tutor/a",phone:String(l.Phone||l.Mobile||""),email:String(l.Email||"").trim(),
           nat:String(l.Nacionalidad_tutor_legal||""),lang:/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||""))?"ENG":"ESP",mod:"",col:"",code:"",gen:String(l.Genero||""),dob:attDob(l.Fecha_nacimiento)}})}
   else return [];
   out.forEach(x=>{const doc=ATT.docs[x.key]||{};x.doc=doc;x.log=attLog(x.key);
