@@ -1683,8 +1683,8 @@ function munRender(A,o){
   const detail=()=>{const k=K,want=k>=3?'full':'low';if(want!==lod){lod=want;const d0=lod==='full'?P.landFull:P.landLow;land.attr('d',d0);gP.attr('d',d0);}
     if(k>=5){const x0=-T.x/k,y0=-T.y/k,w=W/k,h=H/k;mesh.attr('d',P.meshIn(x0-w*.6,y0-h*.6,x0+w*1.6,y0+h*1.6)).style('display',null);}else mesh.style('display','none');};
   const style=()=>{raf=0;const k=K;
-    const showB=k<9;gB.style('display',showB?null:'none');if(showB)gB.selectAll('circle').attr('r',d=>(4+Math.sqrt(d.t)*3.2)/k).attr('stroke-width',1.5/k);
-    gL.style('display',k>=9?null:'none');if(k>=9)gL.selectAll('text').attr('font-size',11.5/k).attr('stroke-width',3.4/k);
+    const showB=k<4;gB.style('display',showB?null:'none');if(showB)gB.selectAll('circle').attr('r',d=>(4+Math.sqrt(d.t)*3.2)/k).attr('stroke-width',1.5/k);
+    gL.style('display',k>=6?null:'none');if(k>=6)gL.selectAll('text').attr('font-size',11.5/k).attr('stroke-width',3.4/k);
     gPin.selectAll('.c').attr('r',5.5/k).attr('stroke-width',2/k);gPin.selectAll('.h').attr('r',11/k).attr('stroke-width',2/k);
     zl.text('Zoom ×'+(k<10?k.toFixed(1).replace('.',','):Math.round(k)));};
   const z=d3.zoom().scaleExtent([.6,1500]).wheelDelta(e=>-e.deltaY*(e.deltaMode===1?.06:e.deltaMode?1:.004)*(e.ctrlKey?6:1))
