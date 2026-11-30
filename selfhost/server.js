@@ -91,6 +91,8 @@ const COLS = {
   presence: { read: u => anyOf(u, "atencion"), write: (u, id) => anyOf(u, "atencion") && String(id) === "u" + u.id },
   /* contabilidad › facturas: errores de facturación marcados a mano (uno por inscripción, con quién y por qué) y estado de facturación de cada inscripción para Limpieza (sin facturas) */
   inverr: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "contabilidad.facturas") >= 2 },
+  /* respuestas de Atención al público a los errores de facturación: copia de los contactos de Limpieza apuntados desde que se marcó el error (para que Contabilidad los vea sin acceso a los contactos) */
+  invrsp: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "atencion.limpieza") >= 1 || lvl(u, "contabilidad.facturas") >= 1 },
   invst:  { read: u => anyOf(u, "contabilidad") || lvl(u, "atencion.limpieza") >= 1, write: u => anyOf(u, "contabilidad") },
   /* contabilidad › agentes: comisión aplicada (marca) y liquidaciones de cada agencia */
   agent: { read: u => lvl(u, "contabilidad.agentes") >= 1, write: u => lvl(u, "contabilidad.agentes") >= 2 },
@@ -161,7 +163,7 @@ const P = require("./protect.js")({
   list: async c => { const o = {}; for (const r of Q.docsOf.all(c)) { try { o[r.id] = JSON.parse(r.data); } catch (e) {} } return o; },
   metaGet: async k => { const r = Q.docGet.get("_meta", k); return r ? JSON.parse(r.data) : null; },
   metaSet: async (k, v) => { Q.docPut.run("_meta", k, JSON.stringify(v), nowISO(), null); },
-}, () => Object.keys(COLS).filter(c => c !== "presence"));
+}, () => Object.keys(COLS).filter(c => c !== "presence" && c !== "invrsp"));
 setInterval(() => { P.backupIfDue(false).catch(e => console.log("Copia de seguridad: " + e.message)); }, 30 * 60000).unref();
 const audit = (u, action, detail, ip) => { try { Q.audit.run(nowISO(), u ? u.id : null, u ? u.email : null, action, detail ? String(detail).slice(0, 500) : null, ip || null); } catch (e) {} };
 const hydrate = u => { if (!u) return null; let p = {}; try { p = JSON.parse(u.perms || "{}"); } catch (e) {} u.permsObj = cleanPerms(p); u.islObj = p && typeof p._isl === "object" ? p._isl : null; u.is_admin = !!u.is_admin; u.active = !!u.active; return u; };
