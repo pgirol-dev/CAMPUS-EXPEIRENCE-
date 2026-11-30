@@ -62,6 +62,9 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 - **Diseño:** mapa a todo el ancho en proyección Miller (la Equal Earth se veía deformada), color por tramos (1, 2–4, 5–9, 10–19, 20 o más); debajo, tarjeta marino con el número de países e internacionales y ranking de los 8 primeros (resalta el país en el mapa). **Sin banderas** (decisión de Pau).
 - Contornos: `countries.geo.json` (johan/world.geo.json), simplificados e incrustados (`W_GEO`); Andorra, Singapur y Baréin como punto.
 
+## Captación (30 nov)
+- Origen de los jugadores y Códigos de descuento muestran el **top 20** (antes top 10). Las posiciones sin datos salen vacías y se irán llenando. La primera ocupa dos columnas dentro de la rejilla para que las 20 cajas queden cuadradas (7 filas de 3). Los datos ya traían hasta 40 entradas (`src` y `promo` en `ce_engine.js`).
+
 ## Productos cancelados (30 nov)
 - Cada producto de una inscripción (`Campus_y_servicios_extra`) tiene el campo **`Estado`** (Confirmado, Cancelado, Pendiente de pago, Diferencia pendiente). Las líneas con **Estado = «Cancelado»** se descartan al leerlas en `dashboard.js` (en el código, no en el `where` de COQL): una semana cancelada no cuenta (registros, jugadores por semana, equipaciones, residencias…) y un extra cancelado no suma ni unidades ni importe.
 - La facturación sale del `Total` del pedido, que en el CRM ya descuenta lo cancelado (comprobado con Rayan Ibrahim: 2.734,75 € = suma de sus productos confirmados).

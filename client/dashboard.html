@@ -313,6 +313,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .colcard{margin-top:16px}
 .ce #b-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .ce #b-col .natgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ce .natgrid.wide .nathero{grid-column:span 2}.ce .natgrid.wide .nh-p{text-transform:none}@media(max-width:520px){.ce .natgrid.wide .nathero{grid-column:1/-1}}
 .ce #b-col .nathero,.ce #b-col .nattile{min-height:118px}
 @media(max-width:700px){.ce #b-col{grid-template-columns:1fr}}
 .ce .nt-top{display:flex;justify-content:space-between;align-items:center}
@@ -1393,8 +1394,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
   <section class="blk" id="captacion">
     <div class="bh"><span class="num">05</span><h2>Captación</h2><p>De dónde vienen, con qué códigos se inscriben y a qué colectivo pertenecen</p></div>
     <div class="grid">
-      <div class="card"><h3>Origen de los jugadores</h3><p class="n" id="src-n">Top 10 por número de jugadores</p><div class="natbox" id="b-src" data-source="dims"></div></div>
-      <div class="card"><h3>Códigos de descuento</h3><p class="n" id="promo-n">Top 10 por número de jugadores</p><div class="natbox" id="b-promo" data-source="dims"></div></div>
+      <div class="card"><h3>Origen de los jugadores</h3><p class="n" id="src-n">Top 20 por número de jugadores</p><div class="natbox" id="b-src" data-source="dims"></div></div>
+      <div class="card"><h3>Códigos de descuento</h3><p class="n" id="promo-n">Top 20 por número de jugadores</p><div class="natbox" id="b-promo" data-source="dims"></div></div>
     </div>
     <div class="card colcard"><h3>Colectivos</h3><p class="n" id="col-n">Jugadores de cada colectivo, de más a menos</p><div class="natbox" id="b-col" data-source="dims"></div></div>
   </section>
@@ -1515,7 +1516,8 @@ function natcards(el,rows,o){
     $('.nt-r',d).textContent=i+2;$('.nt-n',d).textContent=r.l;$('.nt-m b',d).textContent=f(r.v);$('.nt-m em',d).textContent=pct(r.v,all);$('.nt-b i',d).style.width=(r.v/mx*100)+'%';
     hover(d,r.l+': '+f(r.v)+' ('+pct(r.v,all)+')');grid.appendChild(d);});
   if(o.pad)for(let i=rest.length+2;i<=o.pad;i++){const d=mk('<div class="nt-top"><span class="nt-r"></span></div><span class="nt-n">—</span><div class="nt-m"><b></b><em></em></div><div class="nt-b"><i></i></div>','nattile');$('.nt-r',d).textContent=i;d.style.opacity='.4';$('.nt-b i',d).style.width='0';grid.appendChild(d);}
-  el.replaceChildren(hero,grid);
+  /* top 20: la destacada ocupa dos columnas dentro de la rejilla para que las 20 cajas cuadren (7 filas de 3) */
+  if(o.pad===20){grid.classList.add('wide');grid.prepend(hero);el.replaceChildren(grid);}else el.replaceChildren(hero,grid);
 }
 function genpos(el,groups){
   el.replaceChildren(...groups.map(([t,rows])=>{const tot=d3.sum(rows,r=>r.v)||1;const g=mk('<span class="gp-t"></span><div class="gp-bar"></div><div class="gp-rows"></div>','gp');$('.gp-t',g).textContent=t;
@@ -2233,8 +2235,8 @@ dash.onData(()=>{
   const MODC={'ONE - Media Jornada':col(0),'ONE - Jornada Completa':col(1),'MAX - Interno':col(2),'MAX - Jornada Completa':col(3),'ONE - Interno':col(4),'Varias':col(5)};
   moneyPanels(dm,D);
   const capt=(id,nid,rows,ph,phTxt)=>{const tot=d3.sum(rows,r=>r.v)||1;const real=rows.filter(r=>r.l!==ph);const no=(rows.find(r=>r.l===ph)||{v:0}).v;
-    natcards($(id),real.slice(0,10),{total:tot,pad:10,of:'de los jugadores'});
-    $(nid).textContent='Top 10 por número de jugadores'+(no?' · '+f(no)+' '+phTxt+' ('+pct(no,tot)+')':'');};
+    natcards($(id),real.slice(0,20),{total:tot,pad:20,of:'de los jugadores'});
+    $(nid).textContent='Top 20 por número de jugadores'+(no?' · '+f(no)+' '+phTxt+' ('+pct(no,tot)+')':'');};
   capt('#b-src','#src-n',dimRows(dm,'src'),'Directo / sin dato','sin origen identificado');
   capt('#b-promo','#promo-n',dimRows(dm,'promo'),'Sin código','sin código');
   {const cr=dimRows(dm,'col'),ctot=d3.sum(cr,r=>r.v)||1,cin=cr.filter(r=>r.l!=='Sin colectivo').sort((a,b)=>b.v-a.v),cno=(cr.find(r=>r.l==='Sin colectivo')||{v:0}).v,cyes=d3.sum(cin,r=>r.v);
