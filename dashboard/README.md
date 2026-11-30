@@ -62,6 +62,12 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 - **Diseño:** mapa a todo el ancho en proyección Miller (la Equal Earth se veía deformada), color por tramos (1, 2–4, 5–9, 10–19, 20 o más); debajo, tarjeta marino con el número de países e internacionales y ranking de los 8 primeros (resalta el país en el mapa). **Sin banderas** (decisión de Pau).
 - Contornos: `countries.geo.json` (johan/world.geo.json), simplificados e incrustados (`W_GEO`); Andorra, Singapur y Baréin como punto.
 
+## Productos cancelados (30 nov)
+- Cada producto de una inscripción (`Campus_y_servicios_extra`) tiene el campo **`Estado`** (Confirmado, Cancelado, Pendiente de pago, Diferencia pendiente). Las líneas con **Estado = «Cancelado»** se descartan al leerlas en `dashboard.js` (en el código, no en el `where` de COQL): una semana cancelada no cuenta (registros, jugadores por semana, equipaciones, residencias…) y un extra cancelado no suma ni unidades ni importe.
+- La facturación sale del `Total` del pedido, que en el CRM ya descuenta lo cancelado (comprobado con Rayan Ibrahim: 2.734,75 € = suma de sus productos confirmados).
+- El `Importe_retenido` de las cancelaciones no se muestra de momento.
+- Si se cancelan todas las semanas, la inscripción pasa a la fase Cancel y queda fuera por la fase.
+
 ## Ingresos adicionales (Madrid, desde el 27 nov; antes «Extras»)
 - Todo lo que no es una semana de campus, comprado en el form 1 (inscripción) o en el form 3 (después). Se leen todas las líneas de `Campus_y_servicios_extra` del pedido.
 - **Se suma siempre el dinero ingresado** (campo `Importe`). El precio que se enseña es solo informativo (el más habitual de la línea).
