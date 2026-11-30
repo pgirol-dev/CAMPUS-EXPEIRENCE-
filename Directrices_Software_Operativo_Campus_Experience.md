@@ -590,6 +590,7 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - `selfhost/` se mantiene como alternativa.
 - 13/11 (tarde): El acceso «Dashboard» volvió a desaparecer porque `client/index.html` se publicó sin la línea `<script src="dashboard-menu.js" defer>` (no se generó con `build.js`) y este documento se sobrescribió con una copia anterior. Se restaura, se añade **Torrevieja** al dashboard (abierta, Ubicacion = Torrevieja) y se refuerzan las reglas del apartado 1.
 - 13/11: **Almería** abierta también en el dashboard (Ubicacion = Almeria; productos «… Almería»).
+- 30/11: **Captación:** top 20 en Origen de los jugadores y en Códigos de descuento (cajas vacías hasta que haya datos).
 - 30/11: **Dashboard · productos cancelados:** las líneas con Estado «Cancelado» ya no cuentan (ni semanas ni extras); la facturación usa el Total del CRM, que ya los descuenta. El importe retenido no se muestra.
 - 30/11: **Ingresos adicionales · origen form 1 / form 3 corregido:** se comparaba con la fecha de creación del pedido y los pre-registros (pedido creado en julio-agosto, form 1 en octubre) salían como form 3, incluido el CPP. Ahora se compara con las líneas de semana del pedido y el CPP cuenta siempre como form 1.
 - 30/11: **Mapas municipales de nacionales:** corregido el encuadre (España se dibujaba a escala mundial); panel fijo con los municipios de la sede y sus inscritos; en el mapa común se elige una sede (o todas) y el mapa se acerca a ella. Probado con el atlas real: sin tirones al hacer zoom.
