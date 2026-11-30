@@ -811,3 +811,12 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - Los inscritos 2027 se marcan solos («Inscrito · auto»). Fuera las pruebas.
   - **A partir del volcado el Excel deja de usarse:** las agentes siguen solo en el software.
 - 30/11: **Orden alfabético en Atención al público** (petición de Pau). Base de datos tiene en todas sus listas el selector «Ordenar por fecha / nombre (A–Z) / apellido (A–Z)», como Limpieza (nombre, apellido o fecha de inscripción). El orden no distingue mayúsculas ni tildes y se recuerda en el navegador de cada persona.
+- 30/11: **Pulido visual** (auditoría de diseño; decisiones de Pau: paquete entero, sin modo oscuro, sin numeración en Registros). Sin cambios de funcionalidad.
+  - **Siempre en gris:** se quita el modo oscuro; el software se ve igual aunque el ordenador esté en oscuro.
+  - **Alertas:** una sola señal por fila (filo rosa a la izquierda + insignia); el fondo de la fila queda gris y el texto en el color normal. Pagos: el impago va en una línea («2º plazo · 138,25 € · venció hace 22 días», fecha exacta al pasar el ratón) sin la frase repetida debajo.
+  - **Tarjetas de cifras** (Estadísticas, Necesidades, Trash…): todas en gris; su color queda como filo a la izquierda.
+  - **Tipografía:** la letra ancha en mayúsculas queda para títulos de apartado y de sección; botones, pestañas, «Atrás», cabeceras de tabla, migas, etiquetas de estado y de sede van en la letra del cuerpo y en minúscula inicial; los códigos dejan la letra monoespaciada.
+  - **Registros:** sin la numeración «#1, #2…»; los filtros de columna salen de la cabecera a una fila «Filtros» que se despliega (plegada solo se ven los filtros activos); cabecera de la tabla fija y columna del nombre fija al desplazar en horizontal.
+  - **Pedidos (Entradas):** «Pagado» y la fecha de pago juntos y alineados; «Los cambios se guardan solos» junto a Cerrar; mensaje cuando el pedido aún no tiene artículos; sin el título repetido «Añadir línea»; panel más estrecho para no tapar la lista.
+  - **Consistencia:** radios de 6 px en filas y 10 px en tarjetas; el apartado activo del menú siempre con filo rosa (sin el punto).
+  - Las reglas están juntas al final de la hoja de estilos de `index.html` («PULIDO VISUAL»). El acceso y el inicio ISL no cambian.
