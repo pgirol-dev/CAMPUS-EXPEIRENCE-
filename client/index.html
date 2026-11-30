@@ -2343,6 +2343,28 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ist-none,.dst{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink-2)}
 .ist-err,.ist-sin,.ist-dif,.ist-cobro,.dst.ko,.pflag,.epill{background:var(--st-err)!important;color:#fff!important}
 .pbx .perr{color:var(--st-err);font-weight:700}
+/* ===== Desplegable «Facturas» (Contabilidad) ===== */
+.idrop{position:relative;display:inline-flex}
+.ingd{overflow:visible}
+.idrop-t{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:96px;font:700 12px var(--f-body);color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap}
+.idrop-t b{font-weight:800;min-width:18px;height:18px;border-radius:96px;display:inline-grid;place-items:center;background:var(--surface);font-size:11px}
+.idrop-t svg{opacity:.6;transition:transform .15s}
+.idrop-t:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.idrop .idot{width:7px;height:7px;border-radius:50%;background:var(--st-err)}
+.idrop:hover .idrop-t,.idrop.open .idrop-t,.idrop:focus-within .idrop-t{background:var(--navy);color:var(--navy-ink)}
+.idrop:hover .idrop-t b,.idrop.open .idrop-t b,.idrop:focus-within .idrop-t b{background:color-mix(in srgb,var(--navy-ink) 18%,transparent)}
+.idrop:hover .idrop-t svg,.idrop.open .idrop-t svg,.idrop:focus-within .idrop-t svg{transform:rotate(180deg)}
+.idrop-m{display:none;position:absolute;right:0;top:100%;z-index:40;min-width:230px;margin-top:0;padding:6px;border-radius:10px;background:var(--surface);box-shadow:0 10px 30px rgba(15,33,69,.18),0 0 0 1px var(--line);flex-direction:column;gap:2px}
+.idrop-m::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px}
+.idrop:hover .idrop-m,.idrop.open .idrop-m,.idrop:focus-within .idrop-m{display:flex;margin-top:6px}
+.idrop-m .idrop-h{font:700 11px var(--f-body);color:var(--ink-3);padding:6px 8px 2px}
+.idrop-m .ichip{display:flex;justify-content:space-between;gap:16px;background:transparent;border:0;border-radius:6px;padding:8px 10px;font-size:12px;box-shadow:none;opacity:1}
+.idrop-m .ichip:hover,.idrop-m .ichip:focus-visible{background:var(--navy);color:var(--navy-ink);outline:0}
+.idrop-m .ichip.ko{box-shadow:inset 3px 0 0 var(--st-err)}
+.idrop-m .ichip.cn{background:transparent}
+.idrop-m .ichip.cn:hover{background:var(--navy)}
+.idrop-m .ichip i{margin-left:auto}
+.cchips .idrop-m,.fchips .idrop-m{text-align:left}
 .pbx.db-pend::before,.pbx.cb-pend::before,.pbx.ab-pend::before,.pbx.ib-pend::before,.pbx.gb-pend::before,.pbx.lb-pend::before,.pbx.pb-pend::before{background:var(--st-pend)}
 .pbx.db-err::before,.pbx.cb-err::before,.pbx.ib-err::before,.pbx.ib-sin::before,.pbx.ib-dif::before,.pbx.gb-rev::before,.pbx.pb-late::before{background:var(--st-err)}
 .pbx.db-ok::before,.pbx.db-done::before,.pbx.cb-can::before,.pbx.ab-ok::before,.pbx.ib-ok::before,.pbx.gb-ok::before,.pbx.lb-ok::before,.pbx.pb-paid::before{background:var(--st-ok)}
@@ -5252,6 +5274,15 @@ function invCheck(){
   Object.values(byEmail).flat().forEach(i=>{if(!used.has(i))orph.push({i,why:Math.abs(+i.total-50)<.01?"Reserva de 50 € sin inscripción activa con ese email":"Factura sin el código de la inscripción en la referencia"})});
   return {rows,orph}}
 /* vista: Todos · Pendientes de cuadrar (sin factura, no cuadra, sin cobrar, sin pagos y facturas sin inscripción) · Correctas */
+/* Desplegable «Facturas»: en las filas de Contabilidad las facturas y rectificativas se agrupan tras una palabra; al pasar el ratón (o pulsar, o con el teclado) se abre la lista y cada una se abre en Zoho Books. */
+const invDrop=(inv,cn,o)=>{o=o||{};inv=inv||[];cn=cn||[];const n=inv.length+cn.length;if(!n)return "";
+  const ko=/\bko\b/.test(inv.join(""));
+  const lbl=inv.length&&cn.length?"Facturas":inv.length?(inv.length>1?"Facturas":"Factura"):(cn.length>1?"Rectificativas":"Rectificativa");
+  return '<span class="idrop'+(ko?" ko":"")+'"><button type="button" class="idrop-t" aria-haspopup="true" aria-expanded="false">'+lbl+(n>1?' <b>'+n+"</b>":"")+(ko?'<i class="idot" title="Alguna factura tiene importe pendiente"></i>':"")+'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span class="idrop-m" role="menu">'+
+    (inv.length&&cn.length?'<span class="idrop-h">Facturas</span>':"")+inv.join("")+(cn.length&&inv.length?'<span class="idrop-h">Rectificativas</span>':"")+cn.join("")+"</span></span>"};
+document.addEventListener("click",e=>{const t=e.target.closest(".idrop-t");document.querySelectorAll(".idrop.open").forEach(d=>{if(!t||d!==t.parentNode){d.classList.remove("open");d.querySelector(".idrop-t").setAttribute("aria-expanded","false")}});
+  if(t){e.stopPropagation();const d=t.parentNode,op=!d.classList.contains("open");d.classList.toggle("open",op);t.setAttribute("aria-expanded",String(op))}},true);
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const d=document.querySelector(".idrop.open,.idrop:focus-within");if(d){d.classList.remove("open");const t=d.querySelector(".idrop-t");t.setAttribute("aria-expanded","false");t.focus()}});
 const INV_BOX=[["all","Todos","Jugadores y facturas"],["err","Errores de facturación","Marcadas a mano por Contabilidad"],["pend","Pendientes de cuadrar","Con estado o error"],["ok","Correctas","Facturado igual a lo pagado"]];
 const INV_LBL={ok:"Correcta",err:"Error de facturación",sin:"Sin factura",dif:"No cuadra",cobro:"Sin cobrar",none:"Sin pagos"};
 const INV_ERR=k=>k==="err"||k==="sin"||k==="dif"||k==="cobro"||k==="none";
@@ -5315,7 +5346,7 @@ function renderFacturas(){
   const ord={err:-1,sin:0,dif:1,cobro:2,none:3,ok:4};it.sort((a,b)=>ord[a.k]-ord[b.k]||a.r.name.localeCompare(b.r.name));
   $("invCount").textContent=it.length+" jugadores"+(oi.length?" · "+oi.length+" facturas sin inscripción":"");
   const chip=(i,extra)=>'<a class="ichip'+(+i.balance>0?" ko":"")+'" href="'+booksUrl(i)+'" target="_blank" rel="noopener" title="Abrir en Zoho Books · '+esc(i.date||"")+(+i.balance>0?" · pendiente "+eur(i.balance):"")+'">'+esc(i.invoice_number)+" <b>"+eur(i.total)+"</b>"+(extra||"")+"</a>";
-  const orphRow=o=>'<div class="prow frow is-orph"><span class="pnm"><b>'+esc(o.i.customer_name||"—")+'</b><span class="code">'+esc(o.i.email||"")+'</span></span><span class="pst ist-sin">Sin inscripción</span><span class="pnx ko">'+esc(o.why)+'</span><span class="fchips">'+chip(o.i)+"</span></div>";
+  const orphRow=o=>'<div class="prow frow is-orph"><span class="pnm"><b>'+esc(o.i.customer_name||"—")+'</b><span class="code">'+esc(o.i.email||"")+'</span></span><span class="pst ist-sin">Sin inscripción</span><span class="pnx ko">'+esc(o.why)+'</span><span class="fchips">'+invDrop([chip(o.i)])+"</span></div>";
   oi.sort((a,b)=>String(b.i.date).localeCompare(String(a.i.date)));
   const errIt=it.filter(x=>x.k==="err"),pendIt=it.filter(x=>x.k!=="ok"&&x.k!=="err"),okIt=it.filter(x=>x.k==="ok");const fe=facEdit();
   /* acciones e historial de cada inscripción: pasar a error (solo las correctas), volver a correcta, quién y por qué */
@@ -5333,7 +5364,7 @@ function renderFacturas(){
   const rowOf=x=>{const F=fx(x);
     const amt=x.k==="none"?'<span class="pnx ko">Sin pagos: el CRM la da como activa pero no hay nada pagado ni facturado'+(x.total?" · total "+eur(x.total):"")+"</span>"
       :'<span class="pnx'+(INV_ERR(x.k)?" ko":"")+'">Facturado <b>'+eur(x.sum)+"</b> · Pagado <b>"+eur(x.paid)+"</b>"+(x.total?" · Total "+eur(x.total):"")+(x.k==="dif"?" · <b>"+(x.diff>0?"+":"")+eur(x.diff)+"</b>":"")+(x.k==="cobro"?" · factura sin cobrar":"")+"</span>";
-    const chips=x.inv.map(i=>chip(i)).concat(x.res.map(i=>chip(i,' <i>reserva</i>'))).join("");
+    const chips=invDrop(x.inv.map(i=>chip(i)).concat(x.res.map(i=>chip(i,' <i>reserva</i>'))));
     return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att"?'<span class="ifnew">Respuesta nueva</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
   const secH=(t,n)=>INV.f==="all"&&n?'<div class="devsec">'+t+"<span>"+n+"</span></div>":"";
   $("invList").innerHTML=(errIt.length||pendIt.length||oi.length||okIt.length)?
@@ -5485,7 +5516,7 @@ function renderDev(){
         '<span class="np">'+g.xs.length+(g.xs.length>1?" devoluciones":" devolución")+(g.err?'<br><span class="epill" style="margin:4px 0 0">'+g.err+" con error</span>":"")+'</span><span class="tot">'+eur(g.total)+'</span><span></span><span class="ingact">'+who+btn+"</span></div>"+
         (g.st==="rev"?'<div class="ingrev">Ha cambiado desde que se revisó: hay rectificativas nuevas o con otro importe.</div>':"")+
         '<div class="ingp">'+g.xs.slice().sort((a,b)=>(b.k==="err")-(a.k==="err")).map(x=>'<div class="devr'+(x.k==="err"?" ko":"")+'"><span class="who"'+(x.r?' data-devpid="'+esc(x.r.id)+'"':"")+"><b>"+esc(x.r?x.r.name:(x.c.customer_name||"—"))+"</b><small>"+(x.r?esc(x.r.code)+" ":"")+(x.r?campTag(x.r):"")+'</small></span><span class="am"><small>A devolver</small>'+(x.refund?eur(x.refund):"—")+'</span><span class="am"><small>Rectificado</small>'+eur(x.cnSum)+"</span>"+
-          '<span><span class="pst '+(x.k==="ok"?"ist-ok":"ist-dif")+'">'+(x.k==="ok"?"Correcta":"Error")+'</span></span><span class="fchips chips">'+x.cns.map(cchip).join("")+"</span>"+
+          '<span><span class="pst '+(x.k==="ok"?"ist-ok":"ist-dif")+'">'+(x.k==="ok"?"Correcta":"Error")+'</span></span><span class="fchips chips">'+invDrop([],x.cns.map(cchip))+"</span>"+
           (x.why.length?'<span class="why">'+esc(x.why.join(" · "))+"</span>":"")+(x.soft.length?'<span class="why soft">'+esc(x.soft.join(" · "))+"</span>":"")+"</div>").join("")+"</div></div>"}).join("")}
   $("devList").innerHTML=h;
 }
@@ -5553,7 +5584,7 @@ function renderCan(){
       '<span class="cwho"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+"</span>"+agTag(x.r.d)+campTag(x.r)+'</b><span class="cmeta"><span>'+esc(x.r.code)+"</span>"+(x.when?"<span>Cancelada el "+esc(fmtD(x.when))+"</span>":"")+(d.Forma_de_pago?'<span class="cfp">'+esc(d.Forma_de_pago)+"</span>":"")+"</span></span>"+
       '<span class="cst"><span class="cdot cs-'+x.k+'">'+CAN_LBL[x.k]+"</span>"+(x.err?'<span class="epill">'+(x.k==="can"?"Error · pendiente de solucionar":"Error")+"</span>":"")+(x.k==="can"&&x.noReemb>0.01?'<small>No reembolsado '+eur(x.noReemb)+"</small>":"")+"</span>"+
       '<span class="cv"><i>Total</i>'+money(x.total)+'</span><span class="cv"><i>Pagado</i><span class="cm">'+eur(x.paid)+'</span></span><span class="cv"><i>Por devolver</i>'+money(x.k==="pend"?x.pend:null,"hot")+'</span><span class="cv"><i>Devuelto</i>'+(CN.list?money(x.dev):'<span class="cm none">—</span>')+"</span>"+
-      '<span class="cchips">'+x.invs.map(chip).concat(x.cns.map(cchip)).join("")+"</span>"+
+      '<span class="cchips">'+invDrop(x.invs.map(chip),x.cns.map(cchip))+"</span>"+
       (x.why.length?'<span class="cwhy">'+x.why.map(esc).join("<br>")+"</span>":"")+"</div>"};
   const head='<div class="crowh" aria-hidden="true"><span>Jugador</span><span>Estado</span><span>Total</span><span>Pagado</span><span>Por devolver</span><span>Devuelto</span><span>Facturas</span></div>';
   const sec=(g,t)=>{const xs=it.filter(x=>x.g===g);if(!xs.length)return "";const ne=xs.filter(x=>x.err).length;
