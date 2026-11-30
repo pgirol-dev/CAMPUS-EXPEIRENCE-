@@ -695,6 +695,30 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .munsvg.moving .bub,.ce .munsvg.moving .pin .c{filter:none}.ce .munsvg.moving .pin .h{animation-play-state:paused;opacity:0}.ce .munsvg.moving .dm{transition:none}
 .ce .munsvg .lbl{font-family:Archivo,"Arial Black",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;fill:var(--tileink);paint-order:stroke;stroke:var(--tilebg);stroke-linejoin:round;pointer-events:none}
 .ce .munsvg .lbl tspan.v{fill:var(--pink);font-family:"Instrument Serif",Georgia,serif;font-weight:400;text-transform:none}
+/* panel fijo con los municipios de la selección */
+.ce .mun-pan{position:absolute;top:14px;left:14px;bottom:14px;width:270px;display:flex;flex-direction:column;background:var(--tilebg);border-radius:10px;border:1px solid color-mix(in srgb,var(--tileink) 12%,transparent);border-top:4px solid var(--sc,#ea456c);box-shadow:0 10px 28px rgba(15,33,69,.14);overflow:hidden;z-index:2}
+.ce .mp-h{padding:14px 16px 10px;border-bottom:1px solid color-mix(in srgb,var(--tileink) 10%,transparent)}
+.ce .mp-h span{display:block;font-family:Archivo,"Arial Black",Impact,sans-serif;font-style:italic;font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;text-transform:uppercase;font-size:.85rem;color:var(--tileink)}
+.ce .mp-h b{display:block;margin-top:4px;font:italic 400 2.3rem/1 "Instrument Serif","Cormorant Garamond",Georgia,serif;color:var(--pink)}
+.ce .mp-h em{display:block;margin-top:2px;font:italic 400 1rem "Instrument Serif",Georgia,serif;color:var(--tileink);opacity:.8}
+.ce .mp-l{flex:1;overflow:auto;padding:6px}
+.ce .mp-l button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:3px 8px;padding:8px 10px;border-radius:6px;color:var(--tileink)}
+.ce .mp-l button:hover,.ce .mp-l button:focus-visible,.ce .mp-l button.on{background:color-mix(in srgb,var(--pink) 9%,transparent)}
+.ce .mp-l button i{display:inline-flex;gap:2px}.ce .mp-l button i s{display:block;width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.ce .mp-l button span{font:700 10.5px var(--font);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ce .mp-l button b{font:italic 400 1.3rem/1 "Instrument Serif",Georgia,serif;color:var(--pink)}
+.ce .mp-l button em{font:600 10.5px var(--font);opacity:.6;min-width:2.6em;text-align:right}
+.ce .mp-l button u{grid-column:2/-1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--tileink) 9%,transparent);overflow:hidden;text-decoration:none}
+.ce .mp-l button u q{display:block;height:100%;border-radius:2px;background:var(--bc,#ea456c);quotes:none}
+.ce .mp-l .mp-e{padding:18px 12px;font:500 12px var(--font);opacity:.7}
+.ce .mp-f{padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--tileink) 10%,transparent);font:500 11.5px var(--font);color:var(--tileink);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ce .mp-f:empty{display:none}
+.ce .mp-f .lt{width:100%;font-family:Archivo,"Arial Black",Impact,sans-serif;font-style:italic;font-weight:900;font-size:.6rem;text-transform:uppercase;opacity:.7}
+.ce .mp-f b{color:var(--pink);font-weight:800;margin-left:3px}.ce .mp-f .nd{opacity:.65}
+.ce .munsvg .dm.hl{stroke:var(--navy,#0f2145);stroke-width:2.6}.ce .munsvg .bub.hl{stroke:var(--navy,#0f2145);stroke-width:2.5}
+.ce .mun-box .mun-zl{left:auto;right:64px}
+.ce .mun-box .mun-hint{left:auto;right:14px}
+@media(max-width:760px){.ce .mun-pan{position:static;width:auto;max-height:300px;margin:0;border-radius:0 0 10px 10px;box-shadow:none}.ce .mun-box .mun-hint{display:none}}
 /* controles */
 .ce .mz{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .ce .mz-g{display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:var(--tilebg);border:1px solid color-mix(in srgb,var(--tileink) 16%,transparent)}
@@ -1245,13 +1269,13 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
     <div class="nac-grid" id="nac-grid"></div>
   </section>
   <section class="blk">
-    <div class="bh"><span class="num">03</span><h2>Mapa de calor</h2><p>De dónde vienen los jugadores de cada sede nacional. Activa o desactiva cada sede</p></div>
+    <div class="bh"><span class="num">03</span><h2>Mapa de calor</h2><p>De dónde vienen los jugadores de cada sede nacional. Elige una sede para ver sus municipios</p></div>
     <div class="card mapcard mun" id="mapa-nac">
       <div class="nm-pick" id="nm-pick" role="group" aria-label="Sedes del mapa"></div>
       <div class="mun-box">
-        <svg id="m-nmun" class="munsvg" role="img" aria-label="Mapa de calor por municipio de todas las sedes nacionales"></svg>
-        <div class="mz" role="group" aria-label="Controles del mapa"><div class="mz-g"><button type="button" data-z="in" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="mun-mlw"><button type="button" data-z="list" class="mz-b" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Municipios</span><b>0</b></button><div class="mun-ml" role="menu"></div></div><button type="button" data-z="full" class="mz-b mz-i" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
-        <div class="mun-hint">Rueda o pellizco para ampliar · arrastra para moverte · doble clic para acercar</div>
+        <svg id="m-nmun" class="munsvg" role="img" aria-label="Mapa de calor por municipio de todas las sedes nacionales"></svg><aside class="mun-pan" aria-label="Municipios con inscritos"></aside>
+        <div class="mz" role="group" aria-label="Controles del mapa"><div class="mz-g"><button type="button" data-z="in" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><button type="button" data-z="full" class="mz-b mz-i" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>
+        <div class="mun-hint">Rueda o pellizco para ampliar · arrastra para moverte · pulsa un municipio para acercarte</div>
         <div class="mun-msg" id="nm-msg">Cargando el mapa de municipios…</div>
       </div>
       <div class="mun-foot"><div class="map-leg" id="nm-leg"></div><div class="mun-intl" id="nm-intl"></div></div>
@@ -1318,8 +1342,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
     <div class="card only-nac mapcard mun" id="mapa-mun">
       <div class="head"><div><h3>De dónde vienen los jugadores</h3><p class="n" id="mun-n">Jugadores por municipio de residencia</p></div></div>
       <div class="mun-box">
-        <svg id="m-mun" class="munsvg" role="img" aria-label="Mapa de calor por municipio de residencia" data-source="dims"></svg>
-        <div class="mz" role="group" aria-label="Controles del mapa"><div class="mz-g"><button type="button" data-z="in" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="mun-mlw"><button type="button" data-z="list" class="mz-b" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Municipios</span><b>0</b></button><div class="mun-ml" role="menu"></div></div><button type="button" data-z="full" class="mz-b mz-i" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div><div class="mun-hint" id="mun-hint">Rueda o pellizco para ampliar · arrastra para moverte · doble clic para acercar</div>
+        <svg id="m-mun" class="munsvg" role="img" aria-label="Mapa de calor por municipio de residencia" data-source="dims"></svg><aside class="mun-pan" aria-label="Municipios con inscritos"></aside>
+        <div class="mz" role="group" aria-label="Controles del mapa"><div class="mz-g"><button type="button" data-z="in" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="out" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><button type="button" data-z="full" class="mz-b mz-i" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fc" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div><div class="mun-hint" id="mun-hint">Rueda o pellizco para ampliar · arrastra para moverte · pulsa un municipio para acercarte</div>
         <div class="mun-msg" id="mun-msg">Cargando el mapa de municipios…</div>
       </div>
       <div class="mun-foot"><div class="map-leg" id="mun-leg"></div><div class="mun-intl" id="mun-intl"></div></div>
@@ -1623,7 +1647,7 @@ const nmShade=(c,v,T)=>{T=T||MAP_T;let i=T.findIndex(t=>v>=t[0]&&v<=t[1]);if(i<0
 const rwF=f0=>{if(d3.geoArea(f0)<=2*Math.PI)return f0;const gg=f0.geometry,rev=p=>p.map(r=>r.slice().reverse());return Object.assign({},f0,{geometry:{type:gg.type,coordinates:gg.type==='Polygon'?rev(gg.coordinates):gg.coordinates.map(rev)}});};
 let ATLAS_P=null;/* atlas ya proyectado y con la malla municipal en un solo trazo (se calcula una vez por tamaño) */
 function atlasFor(A,W,H){const key=W+'x'+H;if(ATLAS_P&&ATLAS_P.key===key)return ATLAS_P;
-  const pj=d3.geoMercator().fitExtent([[10,10],[W-10,H-10]],{type:'Feature',geometry:{type:'Polygon',coordinates:[[[-9.4,36],[3.4,36],[3.4,43.8],[-9.4,43.8],[-9.4,36]]]}});
+  const pj=d3.geoMercator().fitExtent([[10,10],[W-10,H-10]],{type:'MultiPoint',coordinates:[[-9.4,35.9],[3.4,43.85]]});
   const path=d3.geoPath(pj),feats=A.mun.concat([AD_GEO]).map(rwF),prov=A.prov.map(rwF).concat([rwF(AD_GEO)]);
   const byId={};feats.forEach(d=>{byId[d.id]=d;});
   /* contorno de España en dos niveles de detalle: simplificado para vistas lejanas y mientras se mueve, completo al acercarse */
@@ -1646,6 +1670,7 @@ function munList(box,items,homeLabel,home,pick){const w=$('.mun-mlw',box);if(!w)
 /* mapa municipal: o={svg,box,msg,data()->{id:{t,col,tip,cols}},homeIds()->[ids],homeLabel,campus:[{id,col}]} → {repaint,goHome} */
 function munRender(A,o){
   const svgE=o.svg,W=svgE.clientWidth||900,H=svgE.clientHeight||480;svgE.setAttribute('viewBox','0 0 '+W+' '+H);
+  const pan0=$('.mun-pan',o.box),PL=pan0&&getComputedStyle(pan0).position==='absolute'?pan0.offsetWidth+20:0;
   const P=atlasFor(A,W,H),path=P.path,svg=d3.select(svgE);svg.selectAll('*').remove();svg.on('.zoom',null);
   const g=svg.append('g');
   const land=g.append('path').attr('class','land').attr('d',P.landLow);
@@ -1658,8 +1683,8 @@ function munRender(A,o){
   const detail=()=>{const k=K,want=k>=3?'full':'low';if(want!==lod){lod=want;const d0=lod==='full'?P.landFull:P.landLow;land.attr('d',d0);gP.attr('d',d0);}
     if(k>=5){const x0=-T.x/k,y0=-T.y/k,w=W/k,h=H/k;mesh.attr('d',P.meshIn(x0-w*.6,y0-h*.6,x0+w*1.6,y0+h*1.6)).style('display',null);}else mesh.style('display','none');};
   const style=()=>{raf=0;const k=K;
-    const showB=k<9;gB.style('display',showB?null:'none');if(showB)gB.selectAll('circle').attr('r',d=>(4+Math.sqrt(d.t)*3.2)/k).attr('stroke-width',1.5/k);
-    gL.style('display',k>=9?null:'none');if(k>=9)gL.selectAll('text').attr('font-size',11.5/k).attr('stroke-width',3.4/k);
+    const showB=k<4;gB.style('display',showB?null:'none');if(showB)gB.selectAll('circle').attr('r',d=>(4+Math.sqrt(d.t)*3.2)/k).attr('stroke-width',1.5/k);
+    gL.style('display',k>=6?null:'none');if(k>=6)gL.selectAll('text').attr('font-size',11.5/k).attr('stroke-width',3.4/k);
     gPin.selectAll('.c').attr('r',5.5/k).attr('stroke-width',2/k);gPin.selectAll('.h').attr('r',11/k).attr('stroke-width',2/k);
     zl.text('Zoom ×'+(k<10?k.toFixed(1).replace('.',','):Math.round(k)));};
   const z=d3.zoom().scaleExtent([.6,1500]).wheelDelta(e=>-e.deltaY*(e.deltaMode===1?.06:e.deltaMode?1:.004)*(e.ctrlKey?6:1))
@@ -1678,12 +1703,22 @@ function munRender(A,o){
     gC.selectAll('path').data(cp,d=>d.id).join('path').attr('class','cmp').attr('d',d=>P.dOf(d.id)).attr('stroke',d=>d.col);
     gPin.selectAll('g').data(cp,d=>d.id).join(en=>{const q=en.append('g').attr('class','pin');q.append('circle').attr('class','h');q.append('circle').attr('class','c');return q;})
       .attr('transform',d=>{const c=P.cent(d.id);return 'translate('+c[0]+','+c[1]+')';}).call(q=>{q.select('.h').attr('stroke',d=>d.col);q.select('.c').attr('fill',d=>d.col);});
-    munList(o.box,bd.map(x=>({id:x.id,name:name(x.id),n:x.t,cols:DATA[x.id].cols})),o.homeLabel,()=>goHome(true),zoomTo);
+    /* panel con los municipios de la selección */
+    {const pan=$('.mun-pan',o.box);if(pan){const hd=o.head?o.head():{t:'',col:'#ea456c'},tt=d3.sum(bd,x=>x.t),mx=bd.length?bd[0].t:1;pan.style.setProperty('--sc',hd.col);
+      const h=mk('<span></span><b></b><em></em>','mp-h');$('span',h).textContent=hd.t;$('b',h).textContent=f(tt);$('em',h).textContent=(tt===1?'jugador':'jugadores')+' en '+f(bd.length)+' '+(bd.length===1?'municipio':'municipios')+(hd.sub?' · '+hd.sub:'');
+      const l=mk('','mp-l');if(!bd.length)l.appendChild(mk('Sin jugadores ubicados todavía','mp-e'));
+      bd.forEach(x=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span><b></b><em></em><u><q></q></u>';
+        $('i',b).innerHTML=(DATA[x.id].cols||[]).map(c=>'<s style="--sc:'+c+'"></s>').join('');$('span',b).textContent=name(x.id);$('b',b).textContent=f(x.t);$('em',b).textContent=tt?Math.round(x.t/tt*100)+'%':'';
+        const q=$('u q',b);q.style.width=(x.t/mx*100)+'%';q.style.setProperty('--bc',DATA[x.id].col);
+        b.onclick=()=>{l.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));b.classList.add('on');zoomTo(x.id);};
+        b.onmouseenter=()=>{gD.selectAll('path').classed('hl',d=>d===x.id);gB.selectAll('circle').classed('hl',d=>d.id===x.id);};
+        b.onmouseleave=()=>{gD.selectAll('path').classed('hl',false);gB.selectAll('circle').classed('hl',false);};l.appendChild(b);});
+      const ft=mk('','mp-f');if(o.foot)o.foot(ft);pan.replaceChildren(h,l,ft);}}
     style();};
   const fitIds=(ids,t,maxK)=>{const fs=ids.map(id=>P.byId[id]).filter(Boolean);let k=1,cx=W/2,cy=H/2;
     if(fs.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;fs.forEach(fe=>{const b=path.bounds(fe);x0=Math.min(x0,b[0][0]);y0=Math.min(y0,b[0][1]);x1=Math.max(x1,b[1][0]);y1=Math.max(y1,b[1][1]);});
-      const sz=Math.max(x1-x0,y1-y0,.5);k=Math.min(maxK,Math.max(1,Math.min(W,H)/(sz*(fs.length>1?1.25:3.2))));cx=(x0+x1)/2;cy=(y0+y1)/2;}
-    svg.transition().duration(t?700:0).call(z.transform,d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-cx,-cy));};
+      const sz=Math.max(x1-x0,y1-y0,.5);k=Math.min(maxK,Math.max(1,Math.min(W-PL,H)/(sz*(fs.length>1?1.3:3.2))));cx=(x0+x1)/2;cy=(y0+y1)/2;}
+    svg.transition().duration(t?700:0).call(z.transform,d3.zoomIdentity.translate(PL+(W-PL)/2,H/2).scale(k).translate(-cx,-cy));};
   const zoomTo=id=>fitIds([id],true,800);
   const goHome=t=>fitIds(o.homeIds(),t,400);
   o.box.querySelectorAll('.mz button[data-z]').forEach(b=>{if(b.dataset.z==='list')return;b.onclick=()=>{
@@ -1708,37 +1743,44 @@ function drawMuni(dm){
   const msg=$('#mun-msg');msg.hidden=false;msg.textContent='Cargando el mapa de municipios…';
   const sede=root.dataset.sede,home=CAMPUS_INE[sede]||null,box=$('#mapa-mun .mun-box');
   loadAtlas().then(A=>{if(window.__KG!=='N'||root.dataset.sede!==sede)return;msg.hidden=true;
-    const o={svg:svgE,box,homeLabel:'Centrar en el campus',homeIds:()=>home?[home]:[],campus:home?[{id:home,col:'#ea456c'}]:[],
+    const o={svg:svgE,box,homeLabel:'Centrar en el campus',head:()=>({t:SN[sede]||'Campus',col:'#ea456c',sub:'pulsa uno para acercarte'}),
+      foot:ft=>{if(intl.length)ft.innerHTML='<span class="lt">Internacionales (fuera del mapa)</span>'+intl.map(r=>'<span>'+r.l.replace(/</g,'')+'<b>'+f(r.v)+'</b></span>').join('');if(nd){const e=document.createElement('span');e.className='nd';e.textContent='Sin ubicar';const b=document.createElement('b');b.textContent=f(nd);e.appendChild(b);ft.appendChild(e);}},homeIds:()=>onmap.map(r=>r.l).concat(home?[home]:[]),campus:home?[{id:home,col:'#ea456c'}]:[],
       data:()=>{const D={};onmap.forEach(r=>{D[r.l]={t:r.v,col:colT(TS,r.v),cols:[colT(TS,r.v)],tip:f(r.v)+' '+(r.v===1?'jugador':'jugadores')};});return D;}};
     const mk2=()=>{const m=munRender(A,o);m.redraw=()=>{MUN_Z=mk2();};return m;};MUN_Z=mk2();
   }).catch(()=>{msg.hidden=false;msg.textContent='No se ha podido cargar el mapa de municipios. Vuelve a intentarlo más tarde.';});}
 /* mapa común de la vista Nacionales: todas las sedes, cada una con su color */
 function drawMuniAll(){
   const svgE=$('#m-nmun');if(!svgE||!svgE.clientWidth)return;
-  const keys=NAC.filter(k=>SEDES[k]);keys.forEach(k=>{if(NM_ON[k]===undefined)NM_ON[k]=true;});
+  const keys=NAC.filter(k=>SEDES[k]);if(window.__NMSEL===undefined||(window.__NMSEL!=='all'&&!keys.includes(window.__NMSEL)))window.__NMSEL='all';
+  const setOn=()=>keys.forEach(k=>{NM_ON[k]=window.__NMSEL==='all'||window.__NMSEL===k;});setOn();
   const per={},intl={},nd={};
   keys.forEach(k=>{(SEDES[k].dims||[]).forEach(r=>{if(r.dim==='muni'){if(r.label==='ND')nd[k]=(nd[k]||0)+(+r.count);else if(r.label!=='EXT')(per[r.label]=per[r.label]||{})[k]=+r.count;}
     else if(r.dim==='pais'&&!['España','Andorra','ND'].includes(r.label))(intl[r.label]=intl[r.label]||{})[k]=+r.count;});});
   const tot=k=>d3.sum(Object.values(per),q=>q[k]||0)+d3.sum(Object.values(intl),q=>q[k]||0)+(nd[k]||0);const TT=Math.max(1,d3.sum(keys,tot));
   const TN=scaleT(d3.max(Object.values(per),q=>d3.sum(Object.values(q)))||1);
   const pick=$('#nm-pick');let M=null;
-  const sync=()=>{pick.querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(!!NM_ON[b.dataset.k])));foot();if(M)M.repaint();};
-  const allB=document.createElement('button');allB.type='button';allB.className='all';allB.textContent='Todas / ninguna';allB.onclick=()=>{const on=!keys.every(k=>NM_ON[k]);keys.forEach(k=>NM_ON[k]=on);sync();};
+  const select=k=>{window.__NMSEL=k;setOn();pick.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));if(M){M.repaint();M.goHome(true);}};
+  const allB=document.createElement('button');allB.type='button';allB.className='all';allB.dataset.k='all';allB.style.setProperty('--sc','#93a0ba');
+  allB.innerHTML='<i></i><span>Todas las sedes</span><b></b><u><em style="width:100%"></em></u>';$('b',allB).textContent=f(d3.sum(keys,tot));allB.onclick=()=>select('all');
   pick.replaceChildren(allB,...keys.map(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.style.setProperty('--sc',NM_COL[k]||'#93a0ba');
     b.innerHTML='<i></i><span></span><b></b><u><em></em></u>';$('span',b).textContent=SN[k];$('b',b).textContent=f(tot(k));$('u em',b).style.width=(tot(k)/TT*100)+'%';
-    hover(b,SN[k]+': '+f(tot(k))+' jugadores · pulsa para mostrar u ocultar');b.onclick=()=>{NM_ON[k]=!NM_ON[k];sync();};return b;}));
+    hover(b,SN[k]+': '+f(tot(k))+' jugadores · pulsa para ver sus municipios');b.onclick=()=>select(window.__NMSEL===k?'all':k);return b;}));
+  pick.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===window.__NMSEL)));
   $('#nm-leg').innerHTML='<span class="lt">Jugadores</span>'+TN.map(t=>'<span>'+t[3]+'</span>').join(' · ')+'<span class="nm-sh">'+TN.map(t=>'<i style="background:'+nmShade('#ea456c',t[0],TN)+'"></i>').join('')+'</span><span style="opacity:.7">más intenso = más jugadores · cada sede en su color</span>';
-  function foot(){const on=keys.filter(k=>NM_ON[k]);const IL=Object.keys(intl).map(p=>({p,v:d3.sum(on,k=>intl[p][k]||0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.p.localeCompare(b.p,'es'));
-    const ndv=d3.sum(on,k=>nd[k]||0),it=$('#nm-intl');it.innerHTML=IL.length?'<span class="lt">Internacionales</span>'+IL.map(x=>'<span>'+x.p.replace(/</g,'')+'<b>'+f(x.v)+'</b></span>').join(''):'';
-    if(ndv){const e=document.createElement('span');e.className='nd';e.textContent='Sin ubicar ';const b=document.createElement('b');b.textContent=f(ndv);e.appendChild(b);it.appendChild(e);}}
-  foot();
+  $('#nm-intl').innerHTML='';
   const msg=$('#nm-msg');msg.hidden=false;msg.textContent='Cargando el mapa de municipios…';
   loadAtlas().then(A=>{msg.hidden=true;
-    const o={svg:svgE,box:$('#mapa-nac .mun-box'),homeLabel:'Ver todas las sedes activas',
-      homeIds:()=>{const ids=keys.filter(k=>NM_ON[k]).map(k=>CAMPUS_INE[k]).filter(Boolean);return ids.length?ids:keys.map(k=>CAMPUS_INE[k]).filter(Boolean);},
+    const on=()=>keys.filter(k=>NM_ON[k]);
+    const o={svg:svgE,box:$('#mapa-nac .mun-box'),
+      head:()=>{const s0=window.__NMSEL;return s0==='all'?{t:'Todas las sedes nacionales',col:'#93a0ba'}:{t:SN[s0],col:NM_COL[s0]||'#ea456c',sub:'campus de '+SN[s0]};},
+      foot:ft=>{const IL=Object.keys(intl).map(p=>({p,v:d3.sum(on(),k=>intl[p][k]||0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v||a.p.localeCompare(b.p,'es'));const ndv=d3.sum(on(),k=>nd[k]||0);
+        if(IL.length)ft.innerHTML='<span class="lt">Internacionales (fuera del mapa)</span>'+IL.map(x=>'<span>'+x.p.replace(/</g,'')+'<b>'+f(x.v)+'</b></span>').join('');
+        if(ndv){const e=document.createElement('span');e.className='nd';e.textContent='Sin ubicar';const b=document.createElement('b');b.textContent=f(ndv);e.appendChild(b);ft.appendChild(e);}},
+      homeIds:()=>{const s0=window.__NMSEL;if(s0==='all')return keys.map(k=>CAMPUS_INE[k]).filter(Boolean);
+        return Object.keys(per).filter(id=>per[id][s0]).concat([CAMPUS_INE[s0]]).filter(Boolean);},
       campus:keys.map(k=>({k,id:CAMPUS_INE[k],col:NM_COL[k]})).filter(x=>x.id),
-      data:()=>{const D={};Object.keys(per).forEach(id=>{const q=per[id];let t=0,best=null,bv=0;const on=keys.filter(k=>NM_ON[k]&&q[k]);on.forEach(k=>{t+=q[k];if(q[k]>bv){bv=q[k];best=k;}});
-        if(t)D[id]={t,col:nmShade(NM_COL[best],t,TN),cols:on.map(k=>NM_COL[k]),tip:f(t)+' '+(t===1?'jugador':'jugadores')+(on.length?' · '+on.map(k=>SN[k]+' '+f(q[k])).join(' · '):'')};});return D;}};
+      data:()=>{const D={};Object.keys(per).forEach(id=>{const q=per[id];let t=0,best=null,bv=0;const ok=on().filter(k=>q[k]);ok.forEach(k=>{t+=q[k];if(q[k]>bv){bv=q[k];best=k;}});
+        if(t)D[id]={t,col:nmShade(NM_COL[best],t,TN),cols:ok.map(k=>NM_COL[k]),tip:f(t)+' '+(t===1?'jugador':'jugadores')+(ok.length?' · '+ok.map(k=>SN[k]+' '+f(q[k])).join(' · '):'')};});return D;}};
     const oc=o.campus;Object.defineProperty(o,'campus',{get:()=>oc.filter(x=>NM_ON[x.k])});
     const mk2=()=>{const m=munRender(A,o);m.redraw=()=>{M=mk2();NM_Z=M;};return m;};M=mk2();NM_Z=M;
   }).catch(()=>{msg.hidden=false;msg.textContent='No se ha podido cargar el mapa de municipios. Vuelve a intentarlo más tarde.';});}
