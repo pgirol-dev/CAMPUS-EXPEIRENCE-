@@ -66,7 +66,7 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 - Todo lo que no es una semana de campus, comprado en el form 1 (inscripción) o en el form 3 (después). Se leen todas las líneas de `Campus_y_servicios_extra` del pedido.
 - **Se suma siempre el dinero ingresado** (campo `Importe`). El precio que se enseña es solo informativo (el más habitual de la línea).
 - **Unidades = `Cantidad`** de la línea (vacía = 1).
-- **Origen:** una línea creada más de 30 minutos después de la inscripción cuenta como form 3.
+- **Origen:** una línea creada más de 30 minutos después de las líneas de semana del pedido (el form 1) cuenta como form 3. No se usa la fecha de creación del pedido, porque los pre-registros crean el pedido semanas antes del form 1. El Campus Protection Plan siempre cuenta como form 1 (solo se contrata ahí).
 - Tres bloques (`addl()` en `ce_engine.js`):
   - **Extras:** Minikit («Uniforme Oficial Adidas»), Kit de portero («Uniforme Portero…»), Mochila Adidas ONE, Jersey Adidas.
   - **Campus Protection Plan:** Jornada Completa e Interno.
