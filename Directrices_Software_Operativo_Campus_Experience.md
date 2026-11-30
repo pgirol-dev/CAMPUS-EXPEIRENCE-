@@ -792,9 +792,9 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - Aparecen en Administración › Devoluciones › Pendientes; salen cuando las rectificativas de Books cubren el importe (igual que antes). Si llega un reembolso nuevo a una inscripción ya rectificada, vuelve a pendientes por lo que falta.
   - Cada fila muestra el motivo, y al desplegarla, la lista de reembolsos (identificador, fecha, importe, tipo, estado en el CRM, motivo y detalle) y el reparto sugerido por facturas.
   - Cancelaciones usa el mismo importe a devolver. Visibilidad sin cambios.
-- 30/11: **Respuestas de Atención al público a los errores de facturación** (petición de Pau; ejemplo real: Mateo Tsankov, error de Olivia y respuesta de Katia).
-  - Las agentes responden como ya hacen: apuntando un contacto en la ficha del niño en Limpieza.
-  - En **Facturas**, cada error muestra debajo del motivo la «Respuesta de Atención al público»: los contactos apuntados desde que se marcó el error (quién, cuándo, vía y «Qué nos dijeron»). La fila lleva «Con respuesta» y la caja «Errores de facturación» dice cuántos tienen respuesta; sin respuesta sale «Esperando respuesta de Atención al público».
-  - Olivia lo da por solucionado con «Volver a correcta» (con motivo, como antes).
-  - En la ficha de **Limpieza** sale un recuadro con el motivo del error y la indicación de que, para responder, se añade un contacto.
-  - Contabilidad no necesita acceso a los contactos de Atención: el software copia solo esas respuestas a la colección `invrsp`.
+- 30/11: **Conversación de los errores de facturación** (decisiones de Pau; ejemplo real: Mateo Tsankov, error de Olivia y respuesta de Katia).
+  - Cada error de facturación tiene una conversación entre Contabilidad y Atención al público, separada de los contactos de Limpieza (no se mezclan).
+  - **Limpieza:** en la ficha del niño sale el recuadro «Error de facturación» con el motivo, la conversación y «Responder a Contabilidad». Si Contabilidad ha respondido, se indica en la ficha y en la etiqueta de la lista.
+  - **Facturas:** cada error muestra el motivo, la conversación y «Responder». La fila lleva «Respuesta nueva» cuando lo último es de Atención al público, y la caja «Errores de facturación» dice cuántos hay; sin respuesta sale «Esperando respuesta de Atención al público».
+  - Olivia lo da por solucionado con «Volver a correcta» (con motivo, como antes). Un error nuevo empieza conversación nueva.
+  - Responden quienes editan Limpieza o Facturas; Contabilidad no necesita acceso a los contactos ni Atención a las facturas.

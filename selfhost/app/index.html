@@ -1336,6 +1336,13 @@ table.bustab{min-width:760px} table.bustab tbody tr{cursor:pointer}
 .ist-err{background:var(--bad)!important;color:var(--on-hot)!important}
 .frow .ifx{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;cursor:default}
 .frow .ifx .ifbtns{display:flex;gap:8px;flex-wrap:wrap}
+.ifthr{display:flex;flex-direction:column;gap:6px;max-width:760px}
+.ifm{display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:8px;font-size:13px}
+.ifm.s-att{background:color-mix(in srgb,var(--green) 14%,var(--surface));border-left:3px solid var(--green)}
+.ifm.s-cont{background:color-mix(in srgb,var(--navy) 9%,var(--surface));border-left:3px solid var(--navy)}
+.ifm .ifmw{font-size:11.5px;color:var(--ink-2)}
+.ifsay{display:flex;gap:8px;align-items:flex-end;max-width:760px}.ifsay textarea{flex:1;min-height:42px}
+.frow .ifsay .btn,.lpfacerr .ifsay .btn{padding:8px 14px;font-size:11.5px;white-space:nowrap}
 .frow .ifrsp{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,var(--green) 12%,var(--surface));border-left:3px solid var(--green);max-width:760px}
 .frow .ifrh{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
 .frow .ifr{display:flex;flex-direction:column;gap:2px;font-size:13px}.frow .ifrw{font-size:12px;color:var(--ink-2)}
@@ -1343,7 +1350,7 @@ table.bustab{min-width:760px} table.bustab tbody tr{cursor:pointer}
 .pstw{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .ifnew{display:inline-block;padding:2px 8px;border-radius:96px;background:var(--green);color:#fff;font-size:10.5px;font-weight:800;white-space:nowrap}
 .lpfacerr{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--bad-soft);border-left:3px solid var(--bad);font-size:13px}
-.lpfacerr b{color:var(--bad);text-transform:uppercase;font-size:11px;letter-spacing:.05em}.lpfacerr small{color:var(--ink-2)}
+.lpfacerr>b{color:var(--bad);text-transform:uppercase;font-size:11px;letter-spacing:.05em}.lpfacerr small{color:var(--ink-2)}
 .frow .ifx .ifwhy{font-size:13px}.frow .ifx .ifwhy small{color:var(--ink-3)}
 .frow .ifform{display:flex;flex-direction:column;gap:8px;max-width:620px}.frow .ifform label{display:flex;flex-direction:column;gap:4px}
 .frow .iflog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
@@ -5078,16 +5085,18 @@ const INV_ERR=k=>k==="err"||k==="sin"||k==="dif"||k==="cobro"||k==="none";
    «inverr»: un documento por inscripción {err, why, at, by, byName, log:[{to:"err"|"ok", why, at, by, byName}]}. Solo Contabilidad › Facturas (editar).
    «invst»: documento «main» con el estado automático de cada inscripción {s:{dealId:k}, at, byName}. Lo guarda quien tiene Contabilidad al leer Books;
    Limpieza lo lee para la verificación «Facturación» sin ver ninguna factura. Zoho Books no se toca. */
-var IE={docs:{},open:"",mark:"",why:"",busy:false,rsp:{}};
-/* respuestas de Atención al público: los contactos apuntados en Limpieza desde que Contabilidad marcó el error.
-   Quien ve los contactos (Atención) los copia a «invrsp» (un documento por inscripción); Contabilidad los lee de ahí. */
-const ieRspLive=id=>{const d=IE.docs["d"+id];if(!d||!d.err)return null;const a=(ATT.docs||{})["d-"+id];if(!a)return null;const since=String(d.at||"");
-  return (Array.isArray(a.log)?a.log:[]).filter(e=>String(e.at||"")>=since).map(e=>({at:e.at||"",day:e.day||"",byName:e.byName||"",via:e.via||"",dir:e.dir||"",obs:String(e.obs||""),st:e.st||""}))};
-const ieRsp=id=>{const live=ieRspLive(id);if(live)return live;const d=IE.docs["d"+id],r=IE.rsp["d"+id];if(!d||!d.err||!r||r.since!==d.at)return [];return Array.isArray(r.items)?r.items:[]};
-let IE_SYNC=0;function ieRspSync(){clearTimeout(IE_SYNC);IE_SYNC=setTimeout(()=>{if(!S.db||!viewOk("limpieza")||!Object.keys(ATT.docs||{}).length)return;
-  Object.entries(IE.docs).forEach(([k,d])=>{if(!d||!d.err)return;const id=k.slice(1);const items=ieRspLive(id)||[];const cur=IE.rsp[k];
-    if(cur&&cur.since===d.at&&JSON.stringify(cur.items||[])===JSON.stringify(items))return;if(!items.length&&!cur)return;
-    const doc={since:d.at,items,updatedAt:new Date().toISOString()};IE.rsp[k]=doc;S.db.collection("invrsp").doc(k).set(doc).catch(()=>{})})},1500)}var INVST={doc:null,sig:""};
+var IE={docs:{},open:"",mark:"",why:"",busy:false,rsp:{},draft:{}};
+/* conversación de cada error de facturación entre Contabilidad y Atención al público (colección «invrsp», un documento por inscripción):
+   {since: fecha del error, msgs:[{at, by, byName, side:"cont"|"att", text}]}. Un error nuevo empieza conversación nueva. Los contactos de Limpieza no se mezclan. */
+const ieThread=id=>{const d=IE.docs["d"+id],r=IE.rsp["d"+id];if(!d||!d.err||!r||r.since!==d.at)return [];return Array.isArray(r.msgs)?r.msgs:[]};
+const ieLast=id=>{const t=ieThread(id);return t.length?t[t.length-1]:null};
+const ieCanAtt=()=>!window.CE_ACL||!!window.CE_ACL.admin||(((window.CE_ACL.perms||{})["atencion.limpieza"]||0)>=2);
+async function ieSay(id,side,text){if(!S.db){toast("No se puede guardar en esta vista");return false}const d=IE.docs["d"+id];if(!d||!d.err)return false;
+  let me={};try{me=await attMe()}catch(e){}const byName=(window.CE_ACL&&window.CE_ACL.name)||me.name||"";
+  const msgs=ieThread(id).concat([{at:new Date().toISOString(),by:S.me||"",byName,side,text}]);const doc={since:d.at,msgs,updatedAt:new Date().toISOString()};IE.rsp["d"+id]=doc;
+  try{await S.db.collection("invrsp").doc("d"+id).set(doc);toast(side==="cont"?"Respuesta enviada a Atención al público":"Respuesta enviada a Contabilidad");return true}
+  catch(e){toast(e&&e.code==="permission_denied"?"No tienes permiso para responder":"No se pudo guardar. Vuelve a intentarlo.");return false}}
+const ieThreadHtml=(id,side)=>{const t=ieThread(id);return t.length?'<div class="ifthr">'+t.map(m=>'<div class="ifm s-'+(m.side==="cont"?"cont":"att")+'"><span class="ifmw"><b>'+esc(m.byName||"—")+"</b> · "+(m.side==="cont"?"Contabilidad":"Atención al público")+" · "+esc(new Date(m.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+"</span><span>"+esc(m.text)+"</span></div>").join("")+"</div>":""};var INVST={doc:null,sig:""};
 const facEdit=()=>!window.CE_ACL||!!window.CE_ACL.admin||(((window.CE_ACL.perms||{})["contabilidad.facturas"]||0)>=2);
 const ieErr=id=>{const d=IE.docs["d"+id];return !!(d&&d.err)};
 function invStSave(){if(!S.db||!INV.list||!(S.allRows||[]).length)return;let ck;try{ck=invCheck()}catch(e){return}
@@ -5095,7 +5104,7 @@ function invStSave(){if(!S.db||!INV.list||!(S.allRows||[]).length)return;let ck;
   const old=INVST.doc&&INVST.doc.s?JSON.stringify(INVST.doc.s):"";const age=INVST.doc?Date.now()-Date.parse(INVST.doc.at||0):1e12;if(old===sig&&age<36e5)return;
   const doc={s:m,at:new Date().toISOString(),byName:(window.CE_ACL&&window.CE_ACL.name)||""};INVST.doc=doc;S.db.collection("invst").doc("main").set(doc).catch(()=>{})}
 /* verificación de Limpieza: correcta solo si el estado automático es «Correcta» y no está marcada como error */
-function lpFac(r){const d=IE.docs["d"+r.id];if(d&&d.err)return {ok:false,t:"Error de facturación",why:"Contabilidad la ha marcado como error"+(d.why?": "+d.why:"")+". Contacta con Contabilidad."};
+function lpFac(r){const d=IE.docs["d"+r.id];if(d&&d.err){const l=ieLast(String(r.id));return {ok:false,t:l&&l.side==="cont"?"Error de facturación · respuesta":"Error de facturación",why:"Contabilidad la ha marcado como error"+(d.why?": "+d.why:"")+(l&&l.side==="cont"?". Contabilidad ha respondido: "+l.text:". Responde desde la ficha.")}}
   const k=INVST.doc&&INVST.doc.s?INVST.doc.s[r.id]:null;if(k==="ok")return {ok:true,t:"Facturación",why:"Factura correcta"};
   if(!k)return {ok:false,t:"Facturación pendiente",why:"Contabilidad todavía no ha comprobado la factura de esta inscripción."};
   return {ok:false,t:"Facturación pendiente",why:(INV_LBL[k]||"Pendiente")+". Contacta con Contabilidad."}}
@@ -5122,8 +5131,8 @@ function renderFacturas(){
   setTimeout(invStSave,0);ck.rows.forEach(x=>{if(x.k==="ok"&&ieErr(x.r.id))x.k="err"});
   const rows=ck.rows.filter(x=>sedeOk("inv",x.r.camp||"mad")),orph=ck.orph.filter(o=>sedeOk("inv",invCamp(o.i)));if(!["all","err","pend","ok"].includes(INV.f))INV.f="ok";
   const cnt={ok:0,err:0,pend:orph.length};rows.forEach(x=>{if(x.k==="ok")cnt.ok++;else if(x.k==="err")cnt.err++;else cnt.pend++});cnt.all=rows.length+orph.length;
-  const nRsp=rows.filter(x=>x.k==="err"&&ieRsp(String(x.r.id)).length).length;
-  $("invBoxes").innerHTML=INV_BOX.map(([k,t,sub])=>'<button type="button" class="pbx ib-'+k+'" data-if="'+k+'" aria-pressed="'+(INV.f===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+cnt[k]+'</span><span class="ps2">'+sub+"</span>"+(k==="err"&&nRsp?'<span class="perr">'+nRsp+" con respuesta</span>":"")+"</button>").join("");
+  const nRsp=rows.filter(x=>x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att").length;
+  $("invBoxes").innerHTML=INV_BOX.map(([k,t,sub])=>'<button type="button" class="pbx ib-'+k+'" data-if="'+k+'" aria-pressed="'+(INV.f===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+cnt[k]+'</span><span class="ps2">'+sub+"</span>"+(k==="err"&&nRsp?'<span class="perr">'+nRsp+(nRsp>1?" con respuesta nueva":" con respuesta nueva")+"</span>":"")+"</button>").join("");
   const nrm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=nrm(INV.q.trim());
   let it=rows.filter(x=>INV.f==="all"||(INV.f==="pend"?x.k!=="ok"&&x.k!=="err":x.k===INV.f));
   let oi=INV.f==="ok"||INV.f==="err"?[]:orph.slice();
@@ -5140,7 +5149,8 @@ function renderFacturas(){
     if(!can&&!log.length&&x.k!=="err")return {b:"",x:""};const open=IE.open===id,mark=IE.mark===id;
     let h="";
     if(x.k==="err"&&doc.why)h+='<span class="ifwhy"><b>Motivo:</b> '+esc(doc.why)+(doc.byName?' <small>· '+esc(doc.byName)+" · "+esc(fmtDL(String(doc.at||"").slice(0,10)))+"</small>":"")+"</span>";
-    if(x.k==="err"){const R=ieRsp(id);h+=R.length?'<div class="ifrsp"><span class="ifrh">Respuesta de Atención al público</span>'+R.map(e=>'<div class="ifr"><span class="ifrw"><b>'+esc(e.byName||"—")+"</b> · "+esc(e.at?new Date(e.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):fmtDL(e.day))+(e.via?" · "+esc(ATT_VIA_L(e.via)):"")+"</span><span>"+(e.obs?esc(e.obs):'<span class="muted">Sin texto</span>')+"</span></div>").join("")+'<small class="muted">Si está resuelto, pulsa «Volver a correcta».</small></div>':'<span class="ifwait">Esperando respuesta de Atención al público</span>'}
+    if(x.k==="err"){const last=ieLast(id);h+=ieThreadHtml(id,"cont")+(last?"":'<span class="ifwait">Esperando respuesta de Atención al público</span>');
+      if(fe)h+='<form class="ifsay" data-iesay="'+esc(id)+'" data-side="cont"><textarea class="inctxt" rows="2" placeholder="Responder a Atención al público">'+esc(IE.draft["c"+id]||"")+'</textarea><button type="submit" class="btn sm">Responder</button></form>'+(last&&last.side==="att"?'<small class="muted">Si ya está resuelto, pulsa «Volver a correcta».</small>':"")}
     const btns='<span class="ifbtns">'+(log.length?'<button type="button" class="iflink" data-ielog="'+esc(id)+'" aria-expanded="'+open+'">'+(open?"Ocultar cambios":"Cambios ("+log.length+")")+"</button>":"")+
       (can&&!mark?'<button type="button" class="ifact'+(x.k==="err"?" back":"")+'" data-iemark="'+esc(id)+'">'+(x.k==="err"?"Volver a correcta":"Pasar a error")+"</button>":"")+"</span>";
     if(mark)h+='<form class="ifform" data-ieform="'+esc(id)+'"><label><small>'+(x.k==="err"?"¿Por qué vuelve a estar correcta?":"¿Por qué es un error de facturación?")+'</small><textarea class="inctxt" data-iewhy required placeholder="Motivo (obligatorio)">'+esc(IE.why)+'</textarea></label><span class="ifbtns"><button type="submit" class="btn primary sm"'+(IE.busy?" disabled":"")+">"+(x.k==="err"?"Volver a correcta":"Pasar a error")+'</button><button type="button" class="btn sm" data-iecancel>Cancelar</button></span></form>';
@@ -5150,7 +5160,7 @@ function renderFacturas(){
     const amt=x.k==="none"?'<span class="pnx ko">Sin pagos: el CRM la da como activa pero no hay nada pagado ni facturado'+(x.total?" · total "+eur(x.total):"")+"</span>"
       :'<span class="pnx'+(INV_ERR(x.k)?" ko":"")+'">Facturado <b>'+eur(x.sum)+"</b> · Pagado <b>"+eur(x.paid)+"</b>"+(x.total?" · Total "+eur(x.total):"")+(x.k==="dif"?" · <b>"+(x.diff>0?"+":"")+eur(x.diff)+"</b>":"")+(x.k==="cobro"?" · factura sin cobrar":"")+"</span>";
     const chips=x.inv.map(i=>chip(i)).concat(x.res.map(i=>chip(i,' <i>reserva</i>'))).join("");
-    return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&ieRsp(String(x.r.id)).length?'<span class="ifnew">Con respuesta</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
+    return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att"?'<span class="ifnew">Respuesta nueva</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
   const secH=(t,n)=>INV.f==="all"&&n?'<div class="devsec">'+t+"<span>"+n+"</span></div>":"";
   $("invList").innerHTML=(errIt.length||pendIt.length||oi.length||okIt.length)?
     secH("Errores de facturación",errIt.length)+errIt.map(rowOf).join("")+secH("Pendientes de cuadrar",pendIt.length+oi.length)+pendIt.map(rowOf).join("")+(oi.length?'<div class="devsec cerr" style="margin-top:10px">Facturas sin inscripción activa<span>'+oi.length+" · reservas sin inscripción, bajas o devoluciones: revisa si necesitan rectificativa</span></div>"+oi.map(orphRow).join(""):"")+
@@ -5168,8 +5178,12 @@ $("invList").addEventListener("click",e=>{if(e.target.closest("a"))return;let b;
   if(e.target.closest("[data-iecancel]")){IE.mark="";IE.why="";renderFacturas();return}
   if(e.target.closest(".ifx"))return;
   const row=e.target.closest("[data-pid]");if(!row)return;if(typeof openDrawer==="function")openDrawer(row.dataset.pid)});
-$("invList").addEventListener("input",e=>{if(e.target.matches("[data-iewhy]"))IE.why=e.target.value});
-$("invList").addEventListener("submit",async e=>{const f=e.target.closest("[data-ieform]");if(!f)return;e.preventDefault();const id=f.dataset.ieform;const why=IE.why.trim();
+$("invList").addEventListener("input",e=>{if(e.target.matches("[data-iewhy]"))IE.why=e.target.value;const f=e.target.closest("[data-iesay]");if(f)IE.draft["c"+f.dataset.iesay]=e.target.value});
+async function ieSayForm(e){const f=e.target.closest("[data-iesay]");if(!f)return false;e.preventDefault();const id=f.dataset.iesay,side=f.dataset.side,ta=f.querySelector("textarea");const t=(ta.value||"").trim();
+  if(!t){toast("Escribe la respuesta");ta.focus();return true}const b=f.querySelector("button");b.disabled=true;const ok=await ieSay(id,side,t);b.disabled=false;
+  if(ok){delete IE.draft[(side==="cont"?"c":"a")+id];ta.value=""}try{renderFacturas()}catch(x){}ieRefreshNote(id);return true}
+function ieRefreshNote(id){const box=$("lpFacErr");if(!box||!ATT.panel||ATT.panel.key!=="d-"+id)return;const r=(S.allRows||[]).find(x=>String(x.id)===String(id));if(r)box.outerHTML=lpFacNote(r)}
+$("invList").addEventListener("submit",async e=>{if(await ieSayForm(e))return;const f=e.target.closest("[data-ieform]");if(!f)return;e.preventDefault();const id=f.dataset.ieform;const why=IE.why.trim();
   if(!why){toast("Escribe el motivo");const t=f.querySelector("[data-iewhy]");if(t)t.focus();return}
   IE.busy=true;const ok=await ieSet(id,!ieErr(id),why);IE.busy=false;if(ok){IE.mark="";IE.why=""}renderFacturas()});
 /* ===== DEVOLUCIONES =====
@@ -5638,6 +5652,8 @@ $("attPanel").addEventListener("change",async e=>{const P=ATT.panel;if(!P)return
   if(ATT.edit&&e.target.matches("[data-attfam]")){const k=e.target.dataset.attfam,off=new Set(ATT.edit.famOff||[]);if(e.target.checked)off.delete(k);else off.add(k);ATT.edit.famOff=[...off];return}
   if(ATT.edit){if(e.target.matches("[data-attfd]"))ATT.edit.day=e.target.value;if(e.target.matches("[data-attfs]"))ATT.edit.st=e.target.value}});
 $("attPanel").addEventListener("input",e=>{if(ATT.edit&&e.target.matches("[data-attfo]"))ATT.edit.obs=e.target.value});
+$("attPanel").addEventListener("submit",e=>{if(e.target.closest("[data-iesay]"))ieSayForm(e)});
+$("attPanel").addEventListener("input",e=>{const f=e.target.closest("[data-iesay]");if(f)IE.draft["a"+f.dataset.iesay]=e.target.value});
 $("attPanel").addEventListener("click",async e=>{let b;const P=ATT.panel;if(!P)return;
   if((b=e.target.closest("[data-deskcopy]"))){const m=b.dataset.deskcopy;if(m){try{navigator.clipboard.writeText(m).then(()=>toast("Email copiado: pégalo en el ticket"),()=>{})}catch(err){}}return}
   if(e.target.closest("[data-attclose]")){attClose();return}
@@ -5677,7 +5693,11 @@ function lpOpen(r){const d=r.d;const s=lpDone(r);
   attOpen("d-"+r.id,{name:r.name,tutor:r.tutor,code:r.code,where:lpLabel(ATT.lpW),phone:String(d.Telefono_Tutor_legal||""),email:String(d.Email||""),nat:String(d.Nationality||""),lang:attLang(d),mod:(r.weeks[0]?r.weeks[0].prog+" · "+(MODLBL[r.weeks[0].mod]||r.weeks[0].mod):""),gen:attGen(d.Gender),dob:attDob(d.A_o_de_nacimiento),ag:agName(d),list:"lim",dealId:r.id,
     crmId:r.id,camp:r.camp,email2:String(d.Email||""),
     extra:'<span class="lpchk'+(s.pay?" ok":"")+'">'+(s.pay?"✓ Pago al día":"✗ Pago atrasado")+"</span>"+lpFacChip(s.fac)+(lpMed(r)?LP_MEDTAG:""),
-    note:(()=>{const e=IE.docs["d"+r.id];if(!e||!e.err)return "";const n=ieRsp(String(r.id)).length;return '<div class="lpfacerr"><b>Error de facturación</b><span>'+esc(e.why||"Sin motivo")+(e.byName?' <small class="muted">· '+esc(e.byName)+"</small>":"")+"</span><small>"+(n?"Contabilidad ya ve tu respuesta ("+n+(n>1?" contactos":" contacto")+"). ":"")+"Para responder, añade un contacto: Contabilidad lo verá en Facturas.</small></div>"})()})}
+    note:lpFacNote(r)})}
+function lpFacNote(r){const id=String(r.id),e=IE.docs["d"+id];if(!e||!e.err)return "";const last=ieLast(id);
+  return '<div class="lpfacerr" id="lpFacErr"><b>Error de facturación</b><span>'+esc(e.why||"Sin motivo")+(e.byName?' <small class="muted">· '+esc(e.byName)+"</small>":"")+"</span>"+ieThreadHtml(id,"att")+
+    (ieCanAtt()?'<form class="ifsay" data-iesay="'+esc(id)+'" data-side="att"><textarea class="inctxt" rows="2" placeholder="Responder a Contabilidad">'+esc(IE.draft["a"+id]||"")+'</textarea><button type="submit" class="btn sm">Responder a Contabilidad</button></form>':"")+
+    (last&&last.side==="cont"?'<small><b>Contabilidad ha respondido.</b></small>':"")+"</div>"}
 /* ---------- BUSCADOR GENERAL de Atención al público: todas las listas de Base de datos y Limpieza ---------- */
 const ATTG={q:"",t:0};
 function attGSearch(){const q=attNrm(ATTG.q.trim());const box=$("attGRes");if(q.length<2){box.innerHTML="";return}
@@ -6376,10 +6396,10 @@ renderRegistros();
   });
   C.use("downloads").then(d=>{S.dl=d||null;renderHorarios()}).catch(()=>{});
   C.use("db").then(db=>{if(!db)return;
-    db.collection("attc").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});ATT.docs=m;attRenderAll();try{ieRspSync();renderFacturas()}catch(e){}},()=>{});
+    db.collection("attc").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});ATT.docs=m;attRenderAll()},()=>{});
     if(viewOk("facturas")||viewOk("limpieza")){
-      db.collection("inverr").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.docs=m;ieRspSync();try{renderFacturas()}catch(e){}try{renderLimpieza()}catch(e){}},()=>{});
-      db.collection("invrsp").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.rsp=m;try{renderFacturas()}catch(e){}},()=>{});
+      db.collection("inverr").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.docs=m;try{renderFacturas()}catch(e){}try{renderLimpieza()}catch(e){}},()=>{});
+      db.collection("invrsp").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.rsp=m;try{renderFacturas()}catch(e){}try{renderLimpieza()}catch(e){}if(ATT.panel&&/^d-/.test(ATT.panel.key))ieRefreshNote(ATT.panel.key.slice(2))},()=>{});
       db.collection("invst").onSnapshot(snap=>{let v=null;snap.docs.forEach(d=>{if(d.id==="main")v=d.data()});INVST.doc=v;try{renderLimpieza()}catch(e){}},()=>{})}
     if(viewOk("bbdd")||viewOk("limpieza")){PRS.on=true;db.collection("presence").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});PRS.docs=m;prsRender()},()=>{})}
     db.collection("agent").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});AGX.docs=Object.assign({},m,Object.fromEntries(Object.entries(AGX.docs).filter(([k,v])=>!m[k]&&v&&v.ok)));try{renderAgentes()}catch(e){}},()=>{});

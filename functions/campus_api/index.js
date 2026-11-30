@@ -83,8 +83,8 @@ const COLS = {
   presence: { read: u => anyOf(u, "atencion"), write: (u, id) => anyOf(u, "atencion") && String(id) === "u" + u.id },
   /* contabilidad › facturas: errores de facturación marcados a mano (uno por inscripción, con quién y por qué) y estado de facturación de cada inscripción para Limpieza (sin facturas) */
   inverr: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "contabilidad.facturas") >= 2 },
-  /* respuestas de Atención al público a los errores de facturación: copia de los contactos de Limpieza apuntados desde que se marcó el error (para que Contabilidad los vea sin acceso a los contactos) */
-  invrsp: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "atencion.limpieza") >= 1 || lvl(u, "contabilidad.facturas") >= 1 },
+  /* conversación de cada error de facturación entre Contabilidad y Atención al público (un documento por inscripción) */
+  invrsp: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "atencion.limpieza") >= 2 || lvl(u, "contabilidad.facturas") >= 2 },
   invst:  { read: u => anyOf(u, "contabilidad") || lvl(u, "atencion.limpieza") >= 1, write: u => anyOf(u, "contabilidad") },
   /* contabilidad › agentes: comisión aplicada (marca) y liquidaciones de cada agencia */
   agent: { read: u => lvl(u, "contabilidad.agentes") >= 1, write: u => lvl(u, "contabilidad.agentes") >= 2 },
@@ -350,7 +350,7 @@ async function handle(req, res) {
   const addFail = async k => { const a = await failsOf(k); a.push(Date.now()); await st.meta.set("fail:" + k, JSON.stringify(a.slice(-25))); };
   /* cambios por colección, para avisar a quien tiene la app abierta */
   const P = makeProtect({ get: (c, i) => st.docs.get(c, i), put: (c, i, d, b) => st.docs.put(c, i, d, b), remove: (c, i) => st.docs.remove(c, i), list: c => st.docs.list(c),
-    metaGet: async k => { const r = await st.meta.get(k); return r ? r.v : null; }, metaSet: (k, v) => st.meta.set(k, v) }, () => Object.keys(COLS).filter(c => c !== "presence" && c !== "invrsp"));
+    metaGet: async k => { const r = await st.meta.get(k); return r ? r.v : null; }, metaSet: (k, v) => st.meta.set(k, v) }, () => Object.keys(COLS).filter(c => c !== "presence"));
   const touch = async col => { const r = await st.meta.get("changes"); let m = {}; try { m = JSON.parse(r ? r.v : "{}"); } catch (e) {} m[col] = Date.now(); await st.meta.set("changes", JSON.stringify(m)); };
 
   /* protección CSRF: cabecera propia y, si se configura, origen permitido */
