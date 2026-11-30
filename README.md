@@ -53,3 +53,5 @@ Las versiones con login tienen doble control para entrar en Campus Experience:
 **Leads de la web (30/11):** Base de datos › Leads ESP/ENG lee en directo los posibles clientes con la etiqueta «CE Dossier Lead» (pidieron el dossier en la web). Form abandonado lee los de «CE Form Abandonado», convertidos o no. Si una familia está en los dos, sale solo en Form abandonado.
 
 **Volcado de leads del Excel (30/11):** los leads de las pestañas «Lead esp» y «Lead eng» del «Master BBDD Call Center» (1.770 leads y 2.275 contactos, que no están en el CRM) se cargan una vez en el software (`functions/campus_api/seed/attc_x-leads.json` → documento `attc/x-leads`) y salen en Leads ESP/ENG con su historial. Desde el 30/11 el Excel deja de usarse: los leads nuevos llegan del CRM y se gestionan solo en el software.
+
+**Orden alfabético (30/11):** en Atención al público, Base de datos y Limpieza se pueden ordenar por nombre o por apellido (A–Z); la elección se recuerda.

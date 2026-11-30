@@ -2234,7 +2234,7 @@ table.lgpt tr.lgdone td{opacity:.55}
     <div id="bdLists" class="bdgrid" aria-label="Listas"></div>
     <div id="bdBody" class="stack" hidden>
       <div class="incscope sedebar" id="bdSede" role="group" aria-label="Sede" hidden></div>
-      <div class="filters"><input type="search" id="bdQ" placeholder="Buscar jugador, tutor, email, teléfono o código" aria-label="Buscar"><select id="bdAtt" aria-label="ATT"></select><select id="bdSt" aria-label="Estado"></select><span class="count" id="bdCount"></span></div>
+      <div class="filters"><input type="search" id="bdQ" placeholder="Buscar jugador, tutor, email, teléfono o código" aria-label="Buscar"><select id="bdAtt" aria-label="ATT"></select><select id="bdSt" aria-label="Estado"></select><select id="bdSort" aria-label="Ordenar"><option value="day">Ordenar por fecha</option><option value="name">Ordenar por nombre (A–Z)</option><option value="ape">Ordenar por apellido (A–Z)</option></select><span class="count" id="bdCount"></span></div>
       <div class="tagleg-slot"></div>
       <div class="tablebox"><table class="oplist bdtab"><thead id="bdHead"></thead><tbody id="bdRows"></tbody></table><div class="empty" id="bdEmpty" hidden></div></div>
       <button class="btn" type="button" id="bdMore" hidden>Ver más</button>
@@ -5397,7 +5397,7 @@ $("canList").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const row=
    Estadísticas: resumen de cada lista, gestiones por día y contacto con las inscripciones 2027 (incluye Incidencias y tickets de Zoho Desk).
    Los contactos se guardan en el software (colección «attc», un documento por persona). El CRM no se toca. */
 var ATT={docs:{},list:"",q:"",fAtt:"",fSt:"",lim:200,b26:null,b26busy:false,b26err:"",x27:null,x27busy:false,x27err:"",panel:null,edit:null,
-  lpW:0,lpF:"pend",lpQ:"",lpPay:"",lpFac:"",lpDoc:"",lpSort:"name",desk:null,deskBusy:false,deskErr:"",me:null};
+  lpW:0,lpF:"pend",lpQ:"",lpPay:"",lpFac:"",lpDoc:"",lpSort:(()=>{try{return localStorage.getItem("ce-lpsort")||"name"}catch(e){return "name"}})(),bdSort:(()=>{try{return localStorage.getItem("ce-bdsort")||"day"}catch(e){return "day"}})(),desk:null,deskBusy:false,deskErr:"",me:null};
 const ATT_ST=["No contesta","No contesta X2","En su tejado","Volver a llamar","Fuera de horario","Inscrito","No interesado","No apto","Duplicado","Error de datos","Otras sedes","Agencia/grupo","Hermanos","Incidencia"];
 const ATT_TONE=st=>/^Trash$/i.test(st)?"off":/^Inscrito/.test(st)?"ok":/tejado/i.test(st)?"hot":/No contesta|Volver a llamar|Fuera de horario/.test(st)?"wait":st?"off":"none";
 const ATT_VIA=[["telefono","Teléfono"],["whatsapp","WhatsApp"],["email","Email"],["persona","En persona"],["otros","Otros"]];
@@ -5526,7 +5526,10 @@ function renderBbdd(){if($("view-bbdd").hidden){prsBeat(false);return}setTimeout
   $("bdSede").hidden=L.k!=="unp";if(L.k==="unp")$("bdSede").innerHTML=sedeBar("unp",rows.map(x=>x.camp));
   const q=attNrm(ATT.q.trim());
   let it=rows.filter(x=>(L.k!=="unp"||sedeOk("unp",x.camp))&&(!ATT.fAtt||(ATT.fAtt==="-"?!x.att:x.att===ATT.fAtt))&&(!ATT.fSt||(ATT.fSt==="-"?!x.st:ATT.fSt==="dup"?x.dup:x.st===ATT.fSt))&&(!q||attNrm(x.name+" "+x.tutor+" "+x.email+" "+x.phone+" "+x.code).includes(q)));
-  it.sort((a,b)=>(!!a.trash-!!b.trash)||(b.day||"").localeCompare(a.day||"")||a.name.localeCompare(b.name));
+  /* orden: fecha (lo más nuevo arriba, por defecto), nombre o apellido de la A a la Z; se recuerda en este navegador */
+  const cmpN=(x,y)=>String(x||"").localeCompare(String(y||""),"es",{sensitivity:"base"});
+  it.sort(ATT.bdSort==="name"?(a,b)=>cmpN(a.name,b.name):ATT.bdSort==="ape"?(a,b)=>cmpN(lpSur(a.name),lpSur(b.name))||cmpN(a.name,b.name):(a,b)=>(!!a.trash-!!b.trash)||(b.day||"").localeCompare(a.day||"")||cmpN(a.name,b.name));
+  $("bdSort").value=ATT.bdSort;
   $("bdCount").textContent=it.length+" de "+rows.length;
   $("bdHead").innerHTML="<tr><th>Fecha</th><th>Jugador · Tutor</th><th>Teléfono</th><th>Email</th><th>Nacionalidad</th><th>Idioma</th><th>Modalidad</th><th>Colectivo</th><th>ATT</th><th>Estado</th><th>Contactos</th></tr>";
   $("bdEmpty").hidden=!!it.length;if(!it.length)$("bdEmpty").innerHTML="<h3>Nadie con estos filtros</h3>";
@@ -5558,7 +5561,7 @@ function lpDocHtml(r,ed){const s=lpDocs(r);const [t,sub]=LP_DS[s.k];
   return h+"</div>"}
 const lpLabel=w=>w==="mad"?"Madrid · todas las semanas":wLabel(w);
 function lpItems(w){if(w==="mad")return (S.allRows||[]).filter(r=>!r.camp||r.camp==="mad").map(r=>({r,w:r.weeks[0]||{}}));if(isCampKey(w))return (S.allRows||[]).filter(r=>r.camp===w.slice(2)).map(r=>({r,w:r.weeks[0]||{}}));return weekItems(w)}
-function renderLimpieza(){if($("view-limpieza").hidden){prsBeat(false);return}setTimeout(()=>prsBeat(false),0);
+function renderLimpieza(){if($("view-limpieza").hidden){prsBeat(false);return}setTimeout(()=>prsBeat(false),0);try{$("lpSort").value=ATT.lpSort}catch(e){}
   const has=(S.allRows||[]).length>0;const w=ATT.lpW;
   $("lpCrumbs").innerHTML=w?'<button type="button" data-lpgo="0">Limpieza</button><span class="sep">›</span><span class="cur">'+esc(lpLabel(w))+"</span>":'<span class="cur">Inscripciones completadas y pendientes</span>';
   $("lpWeeks").hidden=!!w;$("lpBody").hidden=!w;
@@ -5792,7 +5795,8 @@ $("lpWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-lpw]")
 $("lpCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-lpgo]")){ATT.lpW=0;renderLimpieza()}});
 $("lpBoxes").addEventListener("click",e=>{const b=e.target.closest("[data-lpf]");if(!b)return;ATT.lpF=b.dataset.lpf;renderLimpieza()});
 $("lpQ").addEventListener("input",e=>{ATT.lpQ=e.target.value;renderLimpieza()});
-[["lpPay","lpPay"],["lpFac","lpFac"],["lpDoc","lpDoc"],["lpSort","lpSort"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{ATT[k]=e.target.value;renderLimpieza()}));
+[["lpPay","lpPay"],["lpFac","lpFac"],["lpDoc","lpDoc"],["lpSort","lpSort"]].forEach(([id,k])=>$(id).addEventListener("change",e=>{ATT[k]=e.target.value;if(k==="lpSort")try{localStorage.setItem("ce-lpsort",e.target.value)}catch(x){}renderLimpieza()}));
+$("bdSort").addEventListener("change",e=>{ATT.bdSort=e.target.value;try{localStorage.setItem("ce-bdsort",e.target.value)}catch(x){}ATT.lim=200;renderBbdd()});
 /* marcar la documentación pendiente (Limpieza y ficha) */
 document.addEventListener("change",async e=>{const c=e.target.closest&&e.target.closest("input[data-lpdoc]");if(!c)return;const id=c.dataset.lpdoc;const r=(S.allRows||[]).find(x=>String(x.id)===id);if(!r)return;
   if(!attEdit()){c.checked=!c.checked;toast("No tienes permiso para cambiar la documentación");return}

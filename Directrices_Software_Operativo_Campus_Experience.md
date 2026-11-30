@@ -808,3 +808,4 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - Salen en Base de datos › Leads ESP / ENG junto a los leads nuevos del CRM («CE Dossier Lead»). Si un lead del CRM es la misma familia que uno del Excel (email o teléfono), sale una sola vez con el historial del Excel.
   - Los inscritos 2027 se marcan solos («Inscrito · auto»). Fuera las pruebas.
   - **A partir del volcado el Excel deja de usarse:** las agentes siguen solo en el software.
+- 30/11: **Orden alfabético en Atención al público** (petición de Pau). Base de datos tiene en todas sus listas el selector «Ordenar por fecha / nombre (A–Z) / apellido (A–Z)», como Limpieza (nombre, apellido o fecha de inscripción). El orden no distingue mayúsculas ni tildes y se recuerda en el navegador de cada persona.
