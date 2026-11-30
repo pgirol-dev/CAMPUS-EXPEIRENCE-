@@ -151,14 +151,18 @@ function build(rs,ex,opt){opt=opt||{};
     if(q.indexOf('autob')>=0||/\bbus\b/.test(q))return ['Servicios adicionales',(q.indexOf('no interno')>=0||/autobus (mj|jc)/.test(q))?'Bus externos':'Bus internos'];
     return null;}
   var CATS=['Extras','Campus Protection Plan','Servicios adicionales'];
+  /* momento de la inscripción (form 1) = cuándo se crearon las líneas de semana del pedido; la fecha de creación del pedido no sirve,
+     porque los pre-registros crean el pedido semanas antes de rellenar el form 1. Si no hay líneas de semana, la del pedido. */
   var DCT={};rs.forEach(function(r){DCT[r.id]=Date.parse(r.Created_Time)||0;});
+  var DW={};ex.forEach(function(e){if(!(mcode(e[0])&&e[4]))return;var t=Date.parse(e[6]||'')||0;if(t&&(!DW[e[2]]||t<DW[e[2]]))DW[e[2]]=t;});
+  Object.keys(DW).forEach(function(pid){if(DCT.hasOwnProperty(pid))DCT[pid]=DW[pid];});
   var agg={};CATS.forEach(function(c){agg[c]={u:0,imp:0,ins:new Set(),prod:{}};});
   ex.forEach(function(e){var p=e[0],imp=+e[1]||0,pid=e[2],sem=e[4];if(mcode(p)&&sem)return;if(imp<0)return;
     var k=addl(p,e[3]);if(!k){if(String(p||'').indexOf('Campus Experience')===0||!imp)return;k=['Extras',p];}
     var a=agg[k[0]],u=Math.max(1,+e[5]||1);a.u+=u;a.imp+=imp;a.ins.add(pid);
     var x=a.prod[k[1]]=a.prod[k[1]]||{u:0,imp:0,ins:new Set(),pr:new Counter(),f1:0,f3:0,fi:0,ff:0};
     x.u+=u;x.imp+=imp;x.ins.add(pid);x.pr.add(r2(imp/u),u);
-    var lt=Date.parse(e[6]||'')||0,dt=DCT[pid]||0,f3=!!(lt&&dt&&lt-dt>30*60000);if(f3){x.f3+=u;x.ff+=imp;}else{x.f1+=u;x.fi+=imp;}});
+    var lt=Date.parse(e[6]||'')||0,dt=DCT[pid]||0,f3=k[0]!=='Campus Protection Plan'&&!!(lt&&dt&&lt-dt>30*60000); /* el CPP solo se contrata en el form 1 */if(f3){x.f3+=u;x.ff+=imp;}else{x.f1+=u;x.fi+=imp;}});
   var tot=CATS.reduce(function(s,c){return s+agg[c].imp;},0);var allins=new Set();CATS.forEach(function(c){agg[c].ins.forEach(function(i){allins.add(i);});});
   /* noches que tocan por semanas seguidas de ONE Interno: 2 noches (sábado y domingo) entre cada par de semanas seguidas */
   var NPID={};ex.forEach(function(e){var k=addl(e[0],e[3]);if(k&&k[1]==='Noches extra'&&(+e[1]||0)>0)NPID[e[2]]=1;});var nexp={jug:0,noches:0,con:0};Object.keys(LN).forEach(function(pid){if(!DCT.hasOwnProperty(pid))return;var w=LN[pid].filter(function(x){return x[0]==='OI';}).map(function(x){return +x[1];}).sort(function(a,b){return a-b;});
