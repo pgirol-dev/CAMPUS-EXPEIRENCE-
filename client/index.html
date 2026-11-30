@@ -1157,6 +1157,14 @@ html.no-inc-edit [data-incnewp],html.no-inc-edit .incact .ic-btns,html.no-inc-ed
 .devh .mot.muted{color:var(--ink-3);font-style:italic}
 .dst{justify-self:start;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:96px;white-space:nowrap;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink-2)}
 .dst.paid{background:var(--green);color:var(--on-green)} .dst.can{background:var(--navy);color:var(--navy-ink)} .dst.ko{background:var(--bad);color:var(--on-hot)}
+.ingd:not(.open) .rflist{display:none}
+.rflist{margin:0 16px 10px 56px;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12.5px}
+.rfr{display:grid;grid-template-columns:80px 90px 100px 100px 120px minmax(0,1fr);gap:10px;padding:7px 10px;align-items:center;border-top:1px solid var(--line)}
+.rfr.head{border-top:0;background:var(--surface-2);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+.rfr .am{text-align:right;font-variant-numeric:tabular-nums}.rfr.fail{opacity:.55;text-decoration:line-through}
+.rfst{display:inline-block;padding:2px 8px;border-radius:96px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.rfst.s-pending{background:color-mix(in srgb,var(--pink) 18%,transparent);color:var(--ink)}.rfst.s-refunded{background:color-mix(in srgb,var(--green) 22%,transparent)}.rfst.s-failed{background:var(--bad-soft);color:var(--bad)}
+@media (max-width:860px){.rfr{grid-template-columns:1fr 1fr}.rfr.head{display:none}.rflist{margin-left:16px}}
 .devalloc{border-top:1px solid var(--line);padding:6px 10px 12px 56px;display:none}
 .ingd.open .devalloc{display:block}
 .devalloc .dar{display:grid;grid-template-columns:minmax(150px,1fr) 100px 96px 120px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
@@ -2608,6 +2616,11 @@ const DEAL_PARTS=[];for(let i=0;i<DEAL_FIELDS.length;i+=40)DEAL_PARTS.push(DEAL_
 /* canceladas y con importe de devolución (Refund amount): para Devoluciones y Cancelaciones. No son inscripciones activas */
 const X_FIELDS=["Deal_Name","Player","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
 const X_WHERE=" from Deals where Event_Name.Name in "+EVS+" and (Stage = 'Cancelled' or Refund is not null)";
+/* reembolsos (desde el 30/11): se registran en el módulo «Refunds Payments» de cada aplicación (Identifier, Amount refunded, Type, Status, Reason, Details).
+   Importe a devolver de una inscripción = suma de sus reembolsos que no estén «Failed». Las inscripciones antiguas sin reembolsos ahí siguen usando «Refund amount». */
+const Q_RF="select Name, Application, Amount_refunded, Type, Status, Reason, Details, Created_Time from Refunds_Payments where Event = 'Experience' and Application is not null";
+const rfOf=r=>{const L=(S.rf&&S.rf[String(r.id)])||[];if(L.length){const act=L.filter(x=>!/^fail/i.test(String(x.Status||"")));return {has:true,amt:r2(act.reduce((a,x)=>a+(+x.Amount_refunded||0),0)),list:L,crm:true}}
+  const d=r.d,has=d.Refund!=null&&d.Refund!=="";return {has,amt:has?r2(d.Refund):null,list:[],crm:false}};
 const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
 const Q_AUTH="select Name, Email, DNI_o_Pasaporte, Application from Personas_Autorizadas where Application.Event_Name.Name in "+EVS;
 function plazo(r,p){const d=r.d,a=d[p+"_Instalment_Amount"];if(a==null)return "";if(p!=="First"&&/totalidad|pago total/i.test(String(d.Forma_de_pago||"")))return "";const st=d[p+"_Instalment_Status"],due=d[p+"_Instalment_Due_Date"];return eur(a)+(st?" · "+(st==="Paid"?"Pagado":st):"")+(due?" · vence "+fmtDL(due):"")}
@@ -3005,6 +3018,7 @@ function handleErr(e){
 }
 function retract(){S.deals=null;S.weeks=null;S.rows=[];S.allRows=[];$("rows").innerHTML="";renderRegistros()}
 
+const byIdOf=parts=>{const o={};parts.forEach(pt=>pt.rows.forEach(x=>{o[String(x.id)]=1}));return o};
 const PAGE=100;
 async function fetchAll(q,opt){
   const all=[];let first=null;
@@ -3037,6 +3051,11 @@ async function load(fresh){
     const parts=await Promise.all(DEAL_PARTS.map(cols=>fetchCols(cols,DEAL_WHERE,opt)));
     const [b,c,xx]=await Promise.all([fetchAll(Q_WEEKS,opt),fetchAll(Q_AUTH,opt).catch(()=>({rows:null})),fetchCols(X_FIELDS,X_WHERE,opt).catch(()=>({rows:null}))]);
     if(xx&&xx.rows)S.xDeals=xx.rows;
+    /* reembolsos de «Refunds Payments»; si alguno es de una inscripción que no se ha leído (p. ej. otra fase), se lee aparte */
+    try{const rf=await fetchAll(Q_RF,opt);const m={};(rf.rows||[]).forEach(x=>{const id=x.Application&&x.Application.id;if(id)(m[String(id)]=m[String(id)]||[]).push(x)});S.rf=m;S.rfErr="";
+      const have=new Set(Object.keys(byIdOf(parts)).concat((S.xDeals||[]).map(d=>String(d.id))));const miss=Object.keys(m).filter(id=>!have.has(id));
+      for(let i=0;i<miss.length;i+=50){const ids=miss.slice(i,i+50);try{const mx=await fetchCols(X_FIELDS," from Deals where id in ("+ids.map(x=>"'"+x+"'").join(",")+")",opt);if(mx&&mx.rows)S.xDeals=(S.xDeals||[]).concat(mx.rows)}catch(e){}}}
+    catch(e){S.rf=S.rf||{};S.rfErr="No se han podido leer los reembolsos («Refunds») del CRM: se usa el «Refund amount» de cada inscripción."}
     const byId={};parts.forEach(pt=>pt.rows.forEach(x=>{byId[x.id]=Object.assign(byId[x.id]||{},x)}));
     const a={rows:Object.values(byId),first:parts[0].first};
     S.auth={};if(c.rows)c.rows.forEach(x=>{const id=x.Application&&x.Application.id;if(id)(S.auth[id]=S.auth[id]||[]).push(x)});S.authOk=!!c.rows;
@@ -5148,7 +5167,7 @@ $("invList").addEventListener("submit",async e=>{const f=e.target.closest("[data
   if(!why){toast("Escribe el motivo");const t=f.querySelector("[data-iewhy]");if(t)t.focus();return}
   IE.busy=true;const ok=await ieSet(id,!ieErr(id),why);IE.busy=false;if(ok){IE.mark="";IE.why=""}renderFacturas()});
 /* ===== DEVOLUCIONES =====
-   Pendiente: la inscripción tiene «Refund amount» (Refund) en el CRM y aún no hay rectificativa.
+   Pendiente: la aplicación tiene reembolsos en «Refunds» del CRM (o, en las antiguas, «Refund amount») y las rectificativas todavía no los cubren.
    Reparto sugerido: se devuelve desde la última factura hacia atrás (150 € con dos de 100 → 100 de la última y 50 de la anterior).
    Hecha: Olivia crea en Books la nota de crédito desde la factura original. Si la suma coincide con el importe a devolver → correcta; si no → error en rojo.
    Las hechas se agrupan por la fecha de la rectificativa y se marcan como revisadas (como en Ingresos). */
@@ -5200,18 +5219,22 @@ function accIndex(){
 function devAlloc(invs,amount){const out=invs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.invoice_number).localeCompare(String(a.invoice_number),"es",{numeric:true}));
   let left=r2(amount);return {rows:out.map(i=>{const g=r2(Math.max(0,Math.min(+i.total||0,left)));left=r2(left-g);return {i,give:g}}),left}}
 function devRows(){const X=accIndex();const eq=(a,b)=>Math.abs(a-b)<0.01;const out=[];
-  X.deals.forEach(r=>{const d=r.d,refund=r2(d.Refund),cns=X.cnByDeal[r.id]||[];if(!(refund>0)&&!cns.length)return;
-    const invs=X.invByDeal[r.id]||[];const al=devAlloc(invs,refund);const cnSum=r2(cns.reduce((a,c)=>a+(+c.total||0),0));
+  X.deals.forEach(r=>{const d=r.d,RF=rfOf(r),refund=r2(RF.amt||0),cns=X.cnByDeal[r.id]||[];if(!(refund>0)&&!cns.length)return;
+    const invs=X.invByDeal[r.id]||[];const cnSum=r2(cns.reduce((a,c)=>a+(+c.total||0),0));
+    /* sale de pendientes cuando las rectificativas cubren el importe a devolver; si un reembolso nuevo deja una parte sin rectificar, vuelve a pendientes por lo que falta */
     const why=[],soft=[];let k;
     if(!cns.length)k="pend";else if(!(refund>0)){k="err";why.push("Hay rectificativa pero en el CRM no hay importe de devolución")}
-    else if(eq(cnSum,refund))k="ok";else{k="err";why.push("Rectificado "+eur(cnSum)+" y hay que devolver "+eur(refund)+" ("+(cnSum>refund?"+":"")+eur(r2(cnSum-refund))+")")}
+    else if(eq(cnSum,refund))k="ok";else if(cnSum<refund)k="pend";else{k="err";why.push("Rectificado "+eur(cnSum)+" y hay que devolver "+eur(refund)+" (+"+eur(r2(cnSum-refund))+")")}
+    const al=devAlloc(invs,k==="pend"?r2(refund-cnSum):refund);
     if(d.Stage&&!DEV_OK_ST.includes(d.Stage))why.push("Estado «"+d.Stage+"»: una devolución debería estar pagada, en fase de pago o cancelada");
     if(refund>0&&al.left>0.01)why.push("Las facturas encontradas ("+eur(r2(refund-al.left))+") no cubren el importe a devolver");
     if(k!=="pend"&&cns.length)cns.forEach(c=>{if(!c.invoice_id)return;const a=al.rows.find(x=>String(x.i.invoice_id)===String(c.invoice_id)&&(x.i._org||BOOKS_ORG)===c._org);if(a&&!eq(a.give,+c.total))soft.push(c.creditnote_number+" sobre "+a.i.invoice_number+": "+eur(c.total)+" (el reparto sugerido era "+eur(a.give)+")")});
     const day=cns.map(c=>c.date||"").sort().pop()||"";
-    out.push({r,refund,invs,al,cns,cnSum,k,why,soft,day,total:r2(d.Total),paid:r2(d.Paid)})});
+    out.push({r,refund,rfl:RF.list,invs,al,cns,cnSum,k,why,soft,day,total:r2(d.Total),paid:r2(d.Paid)})});
   X.cnFree.forEach(c=>out.push({r:null,c,refund:0,invs:[],al:{rows:[],left:0},cns:[c],cnSum:r2(c.total),k:"err",why:["Rectificativa sin inscripción identificada ("+(c.customer_name||"sin cliente")+")"],soft:[],day:c.date||"",camp:c._org===BOOKS_ORG_AND?"and":"mad"}));
   return out}
+const RF_ST={Pending:"Pendiente",Refunded:"Reembolsado",Failed:"Fallido"};
+const RF_TYPE=t=>({"Full refund":"Total","Partial refund":"Parcial","partial_refund":"Parcial","Independent refund":"Independiente"})[t]||String(t||"").replace(/^-None-$/,"")||"—";
 const devCamp=x=>x.r?(x.r.camp||"mad"):(x.camp||"mad");
 function devDays(rows){const by={};rows.filter(x=>x.k!=="pend").forEach(x=>{(by[x.day]=by[x.day]||[]).push(x)});
   return Object.entries(by).map(([day,xs])=>{const total=r2(xs.reduce((a,x)=>a+x.cnSum,0));const sig=xs.flatMap(x=>x.cns.map(c=>c.creditnote_number+":"+r2(c.total))).sort().join(",");const doc=DEV.docs["d"+day]||null;
@@ -5231,27 +5254,29 @@ function renderDev(){
   if(!["all","pend","done"].includes(DEV.f))DEV.f="all";
   const cnt={all:rows.length,pend:0,done:0},cer={all:0,pend:0,done:0};rows.forEach(x=>{cnt[vs(x)]++;if(isErr(x)){cer[vs(x)]++;cer.all++}});
   const devuelto=r2(rows.filter(x=>vs(x)==="done").reduce((a,x)=>a+x.cnSum,0));
-  const porDev=r2(rows.reduce((a,x)=>a+(x.k==="pend"?x.refund:Math.max(0,r2(x.refund-x.cnSum))),0));
+  const porDev=r2(rows.reduce((a,x)=>a+Math.max(0,r2(x.refund-x.cnSum)),0));
   const BX=[["all","Todas","Todas las devoluciones"],["pend","Pendientes","Sin rectificativa"],["done","Realizadas","Con rectificativa"]];
   $("devBoxes").innerHTML=BX.map(([k,t,sub])=>'<button type="button" class="pbx db-'+k+'" data-df="'+k+'" aria-pressed="'+(DEV.f===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+cnt[k]+'</span><span class="ps2">'+sub+"</span>"+(cer[k]?'<span class="perr">'+cer[k]+(cer[k]>1?" con error":" con error")+"</span>":"")+"</button>").join("")+
     '<div class="mny" aria-label="Dinero de las devoluciones"><div class="mv"><i>Devuelto</i><b>'+eur(devuelto)+'</b><small>Suma de las rectificativas</small></div><div class="mv hot"><i>Pendiente de devolución</i><b>'+eur(porDev)+"</b><small>Lo que falta por devolver</small></div></div>";
-  $("devMsg").innerHTML=(CN.err?'<div class="devmsg">'+esc(CN.err)+"</div>":CN.busy&&!CN.list?'<div class="devmsg">Leyendo las rectificativas de Zoho Books…</div>':"")+(INV.andErr?'<div class="devmsg">'+esc(INV.andErr)+"</div>":"");
+  $("devMsg").innerHTML=(S.rfErr?'<div class="devmsg">'+esc(S.rfErr)+"</div>":"")+(CN.err?'<div class="devmsg">'+esc(CN.err)+"</div>":CN.busy&&!CN.list?'<div class="devmsg">Leyendo las rectificativas de Zoho Books…</div>':"")+(INV.andErr?'<div class="devmsg">'+esc(INV.andErr)+"</div>":"");
   const nrm=t=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();const q=nrm(DEV.q.trim());
   let it=rows.filter(x=>DEV.f==="all"||vs(x)===DEV.f);
   if(q)it=it.filter(x=>nrm((x.r?x.r.hay+" "+x.r.name:"")+" "+x.cns.map(c=>c.creditnote_number+" "+(c.customer_name||"")).join(" ")+" "+x.invs.map(i=>i.invoice_number).join(" ")).includes(q));
   $("devCount").textContent=it.length+" devoluciones";
-  if(!it.length){$("devList").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">'+(DEV.f==="pend"?"Ninguna devolución pendiente":DEV.f==="done"?"Ninguna devolución realizada":"Ninguna devolución")+"</h3><p>"+(DEV.f==="pend"?"Aparecen aquí cuando la inscripción tiene «Refund amount» en el CRM.":"")+"</p></div>";return}
+  if(!it.length){$("devList").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">'+(DEV.f==="pend"?"Ninguna devolución pendiente":DEV.f==="done"?"Ninguna devolución realizada":"Ninguna devolución")+"</h3><p>"+(DEV.f==="pend"?"Aparecen aquí cuando la aplicación tiene un reembolso en «Refunds» del CRM.":"")+"</p></div>";return}
   const chip=i=>'<a class="ichip" href="'+booksUrl(i)+'" target="_blank" rel="noopener" title="Abrir la factura en Zoho Books">'+esc(i.invoice_number)+" <b>"+eur(i.total)+"</b></a>";
   const cchip=c=>'<a class="ichip cn" href="'+cnUrl(c)+'" target="_blank" rel="noopener" title="Abrir la rectificativa en Zoho Books · '+esc(c.date||"")+'">'+esc(c.creditnote_number)+" <b>"+eur(c.total)+"</b></a>";
   let h="";
   const pend=it.filter(x=>x.k==="pend");
-  if(pend.length){if(DEV.f==="all")h+='<div class="devsec">Pendientes<span>'+pend.length+" · "+eur(r2(pend.reduce((a,x)=>a+x.refund,0)))+"</span></div>";
+  if(pend.length){if(DEV.f==="all")h+='<div class="devsec">Pendientes<span>'+pend.length+" · "+eur(r2(pend.reduce((a,x)=>a+r2(x.refund-x.cnSum),0)))+"</span></div>";
     pend.sort((a,b)=>(isErr(b)-isErr(a))||String(b.r.d.Modified_Time||"").localeCompare(String(a.r.d.Modified_Time||""))||a.r.name.localeCompare(b.r.name));
     h+=pend.map(x=>{const r=x.r,d=r.d,open=DEV.open.has(String(r.id));
       return '<div class="ingd st-'+(isErr(x)?"rev":"pend")+(open?" open":"")+'"><div class="devh" data-devtog="'+esc(r.id)+'"><button type="button" class="chev" aria-label="Ver de qué facturas devolver" aria-expanded="'+open+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>'+
         '<span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+"</span>"+agTag(r.d)+campTag(r)+(isErr(x)?'<span class="epill">Error</span>':"")+'</b><span class="code">'+esc(r.code)+"</span></span>"+stagePill(d.Stage)+
-        '<span class="lbl"><small>Total</small>'+eur(x.total)+'</span><span class="lbl big"><small>A devolver</small>'+eur(x.refund)+"</span>"+
-        '<span class="mot muted" title="Se rellenará cuando exista el campo «Motivo de devolución» en el CRM">Motivo: pendiente del CRM</span></div>'+
+        '<span class="lbl"><small>Total</small>'+eur(x.total)+'</span><span class="lbl big"><small>'+(x.cnSum>0?"Falta devolver":"A devolver")+"</small>"+eur(r2(x.refund-x.cnSum))+"</span>"+
+        '<span class="mot'+(x.rfl.length?"":" muted")+'">'+(x.rfl.length?"Motivo: "+esc([...new Set(x.rfl.filter(y=>!/^fail/i.test(String(y.Status||""))).map(y=>String(y.Reason||"").replace(/^-None-$/,"")).filter(Boolean))].join(" · ")||"sin motivo"):"Refund amount antiguo")+"</span></div>"+
+        (x.cnSum>0?'<div class="dnote" style="padding:0 16px">Ya rectificado '+eur(x.cnSum)+" de "+eur(x.refund)+": hay un reembolso nuevo sin rectificativa.</div>":"")+
+        (x.rfl.length?'<div class="rflist"><div class="rfr head"><span>Reembolso</span><span>Fecha</span><span class="am">Importe</span><span>Tipo</span><span>Estado en el CRM</span><span>Motivo</span></div>'+x.rfl.slice().sort((a,b)=>String(b.Created_Time).localeCompare(String(a.Created_Time))).map(y=>'<div class="rfr'+(/^fail/i.test(String(y.Status||""))?" fail":"")+'"><span><b>'+esc(y.Name||"—")+'</b></span><span>'+esc(y.Created_Time?fmtDL(String(y.Created_Time).slice(0,10)):"")+'</span><span class="am">'+eur(+y.Amount_refunded||0)+"</span><span>"+esc(RF_TYPE(y.Type))+'</span><span><span class="rfst s-'+esc(String(y.Status||"").toLowerCase())+'">'+esc(RF_ST[y.Status]||y.Status||"—")+"</span></span><span>"+esc(String(y.Reason||"").replace(/^-None-$/,"")||"—")+(y.Details?'<small class="muted"> · '+esc(y.Details)+"</small>":"")+"</span></div>").join("")+"</div>":"")+
         (x.why.length?'<div class="ingrev">'+esc(x.why.join(" · "))+"</div>":"")+
         '<div class="devalloc"><div class="dar head"><span>Factura</span><span class="dt">Fecha</span><span class="am">Importe</span><span class="give">Devolver</span></div>'+
         (x.al.rows.length?x.al.rows.map(a=>'<div class="dar'+(a.give?"":" zero")+'"><span>'+chip(a.i)+(a.i._em?' <i class="muted" title="Factura sin código de inscripción: encontrada por el email">por email</i>':"")+'</span><span class="dt">'+esc(a.i.date?fmtDL(a.i.date):"")+'</span><span class="am">'+eur(a.i.total)+'</span><span class="give">'+(a.give?eur(a.give):"—")+"</span></div>").join(""):'<div class="dnote ko">No se ha encontrado ninguna factura de esta inscripción en Zoho Books.</div>')+
@@ -5285,7 +5310,7 @@ $("devList").addEventListener("click",e=>{let b;if(e.target.closest("a"))return;
   if((b=e.target.closest("[data-devday]"))){const id="x"+b.dataset.devday;if(DEV.open.has(id))DEV.open.delete(id);else DEV.open.add(id);renderDev()}});
 
 /* ===== CANCELACIONES: inscripciones en «Cancelled» =====
-   Estado según «Refund amount» (no se muestra) y lo devuelto (rectificativas de Books):
+   Estado según el importe a devolver (suma de los reembolsos de «Refunds» del CRM; si no hay, «Refund amount») y lo devuelto (rectificativas de Books):
    - Refund amount vacío → Con saldo (falta decidir; aunque no haya pagado nada).
    - Refund amount 0 → Cancelado: todo lo pagado queda como no reembolsado.
    - Refund amount con importe → Pendiente de devolución (importe − devuelto). Cuando lo devuelto llega al importe → Cancelado; lo pagado que no se devuelve queda como no reembolsado.
@@ -5295,13 +5320,13 @@ var CANX={f:"all",q:""};
 const CAN_LBL={saldo:"Con saldo",pend:"Pendiente de devolución",can:"Cancelado",err:"Error de cancelación"};
 function canRows(){const X=accIndex();const eq=(a,b)=>Math.abs(a-b)<0.01;
   return X.deals.filter(r=>r.d.Stage==="Cancelled").map(r=>{const d=r.d,cns=X.cnByDeal[r.id]||[],invs=X.invByDeal[r.id]||[];
-    const paid=r2(d.Paid),total=r2(d.Total),has=d.Refund!=null&&d.Refund!=="",refund=has?r2(d.Refund):null;
+    const RF=rfOf(r);const paid=r2(d.Paid),total=r2(d.Total),has=RF.has,refund=RF.amt;
     const dev=r2(cns.reduce((a,c)=>a+(+c.total||0),0));const why=[];
-    if(dev>0&&!has)why.push("Hay rectificativas por "+eur(dev)+" pero el Refund amount está vacío. Escribe en el CRM el importe a devolver.");
-    if(dev>0&&has&&refund===0)why.push("Hay rectificativas por "+eur(dev)+" pero el Refund amount es 0 (no se iba a devolver nada). Revisa cuál de los dos es correcto.");
-    if(has&&refund<0)why.push("El Refund amount es negativo ("+eur(refund)+").");
-    if(has&&refund>paid+0.01)why.push("El Refund amount ("+eur(refund)+") es mayor que lo pagado ("+eur(paid)+").");
-    if(has&&refund>0&&dev>refund+0.01)why.push("Se ha devuelto "+eur(dev)+", más que el Refund amount ("+eur(refund)+"). Sobran "+eur(r2(dev-refund))+".");
+    if(dev>0&&!has)why.push("Hay rectificativas por "+eur(dev)+" pero no hay importe a devolver en el CRM. Registra el reembolso en «Refunds».");
+    if(dev>0&&has&&refund===0)why.push("Hay rectificativas por "+eur(dev)+" pero el importe a devolver es 0 (no se iba a devolver nada). Revisa cuál de los dos es correcto.");
+    if(has&&refund<0)why.push("El importe a devolver es negativo ("+eur(refund)+").");
+    if(has&&refund>paid+0.01)why.push("El importe a devolver ("+eur(refund)+") es mayor que lo pagado ("+eur(paid)+").");
+    if(has&&refund>0&&dev>refund+0.01)why.push("Se ha devuelto "+eur(dev)+", más que el importe a devolver ("+eur(refund)+"). Sobran "+eur(r2(dev-refund))+".");
     /* el estado sale de los datos; si algo no cuadra se marca como error dentro de ese estado */
     let k,pend=null,noReemb=null;const err=why.length>0;
     if(!has)k="saldo";

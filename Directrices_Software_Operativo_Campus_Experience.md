@@ -786,3 +786,9 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - **Agentes:** un producto cancelado nunca lleva comisión, solo los activos. El importe retenido es íntegro para ISL (sin comisión) y cuenta en el precio del software.
   - **Logística:** sin aviso específico. Necesidades baja sola; si ya se había enviado a la sede, el sobrante vuelve con la devolución de Envíos.
   - **Dashboard:** pendiente de aplicar la misma regla en su conversación (petición en el documento del proyecto `claude/peticion-dashboard-productos-cancelados.md`).
+- 30/11: **Devoluciones desde «Refunds»** (decisiones de Pau, conversación de Administración).
+  - Los reembolsos ya no se escriben en «Refund amount»: se registran en la lista «Refunds» de cada aplicación del CRM (módulo «Refunds Payments»), con Identifier, Amount refunded, Type, Status (Pending, Refunded, Failed) y Reason.
+  - Importe a devolver de una inscripción = suma de sus reembolsos que no estén «Failed». Las inscripciones antiguas sin reembolsos en «Refunds» siguen usando «Refund amount».
+  - Aparecen en Administración › Devoluciones › Pendientes; salen cuando las rectificativas de Books cubren el importe (igual que antes). Si llega un reembolso nuevo a una inscripción ya rectificada, vuelve a pendientes por lo que falta.
+  - Cada fila muestra el motivo, y al desplegarla, la lista de reembolsos (identificador, fecha, importe, tipo, estado en el CRM, motivo y detalle) y el reparto sugerido por facturas.
+  - Cancelaciones usa el mismo importe a devolver. Visibilidad sin cambios.

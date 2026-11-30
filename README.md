@@ -45,3 +45,5 @@ Las versiones con login tienen doble control para entrar en Campus Experience:
 - `Reglas_Horarios_Campus_Experience.md`: reglas para crear los horarios.
 
 **Productos cancelados (30/11):** cada producto de una inscripción trae su «Estado» del CRM. Los cancelados no cuentan en ningún recuento (semanas, equipaciones, noches, buses, logística, comisiones de agentes) y salen en la ficha del jugador, en «Semanas contratadas › Productos cancelados», con la fecha de cancelación y el importe retenido.
+
+**Devoluciones con «Refunds» (30/11):** los reembolsos se leen del módulo «Refunds Payments» del CRM (Identifier, importe, tipo, estado, motivo y detalle de cada reembolso). El importe a devolver de una inscripción es la suma de sus reembolsos que no estén «Failed»; las antiguas sin reembolsos ahí siguen con «Refund amount». Sale de pendientes cuando las rectificativas de Books cubren el importe. Cancelaciones usa el mismo importe.
