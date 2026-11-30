@@ -819,4 +819,10 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - **Registros:** sin la numeración «#1, #2…»; los filtros de columna salen de la cabecera a una fila «Filtros» que se despliega (plegada solo se ven los filtros activos); cabecera de la tabla fija y columna del nombre fija al desplazar en horizontal.
   - **Pedidos (Entradas):** «Pagado» y la fecha de pago juntos y alineados; «Los cambios se guardan solos» junto a Cerrar; mensaje cuando el pedido aún no tiene artículos; sin el título repetido «Añadir línea»; panel más estrecho para no tapar la lista.
   - **Consistencia:** radios de 6 px en filas y 10 px en tarjetas; el apartado activo del menú siempre con filo rosa (sin el punto).
-  - Las reglas están juntas al final de la hoja de estilos de `index.html` («PULIDO VISUAL»). El acceso y el inicio ISL no cambian.
+  - **Todo el software:** las etiquetas pequeñas en mayúsculas (unas 90: cabeceras de bloques, leyendas, contadores, fichas de Operativa, Logística, Atención, Estadísticas…) pasan a minúscula inicial y un punto más grandes; los datos dejan la letra monoespaciada.
+  - **Administración, un solo código de color** (Facturas, Cuentas, Pagos, Devoluciones, Cancelaciones, Agentes):
+    - verde = correcto o hecho; azul marino = pendiente (falta que alguien actúe); gris = saldo o sin estado; rosa = error;
+    - la fila lleva una sola señal: filo de 3 px a la izquierda + insignia redonda; el fondo es gris y la explicación en texto normal (no en rosa);
+    - las insignias de error son rosa macizo con texto blanco; las de pendiente, azul marino suave; las correctas, verde suave (también «Estado en el CRM» de los reembolsos);
+    - las cajas de arriba siguen el mismo código en su filo; «N con error» se marca con una insignia.
+  - Las reglas están juntas al final de la hoja de estilos de `index.html` («PULIDO VISUAL», «pulido visual, todo el software» y «ADMINISTRACIÓN: un solo criterio de colores»). El acceso y el inicio ISL no cambian.

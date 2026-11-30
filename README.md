@@ -56,4 +56,4 @@ Las versiones con login tienen doble control para entrar en Campus Experience:
 
 **Orden alfabético (30/11):** en Atención al público, Base de datos y Limpieza se pueden ordenar por nombre o por apellido (A–Z); la elección se recuerda.
 
-**Pulido visual (30/11):** siempre en gris (sin modo oscuro), alertas con una sola señal, tipografía con menos mayúsculas, Registros con filtros desplegables y columnas fijas, y formulario de pedidos más claro. Las reglas están al final de la hoja de estilos de `index.html` («PULIDO VISUAL»).
+**Pulido visual (30/11):** siempre en gris (sin modo oscuro), alertas con una sola señal, tipografía con menos mayúsculas, Registros con filtros desplegables y columnas fijas, formulario de pedidos más claro, etiquetas en minúscula en todo el software y, en Administración, un solo código de color (verde correcto, azul marino pendiente, gris saldo, rosa error; una sola señal por fila). Las reglas están al final de la hoja de estilos de `index.html` («PULIDO VISUAL»).
