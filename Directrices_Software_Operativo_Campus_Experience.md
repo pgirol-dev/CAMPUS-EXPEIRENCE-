@@ -804,3 +804,7 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - **«CE Form Abandonado»** = empezaron el formulario → Form abandonado. Desde ahora se leen **convertidos o no** (antes solo los convertidos y se quedaban fuera la mayoría).
   - Si una familia tiene las dos etiquetas, o su email o teléfono ya está en Form abandonado, sale solo en Form abandonado.
   - Mismas reglas que Form abandonado: fuera las pruebas (QA, Prueba, Test, @islagency, @test.com, @example.com), las familias con una inscripción en Unpaid y las ya inscritas. Mismo funcionamiento que el resto de listas (historial, ATT, estados, CRM —abre el posible cliente—, Desk, Estadísticas y buscador general).
+- 30/11: **Volcado de los leads del Excel y fin del Excel** (decisión de Pau). Las pestañas «Lead esp» y «Lead eng» del «Master BBDD Call Center» (leads desde el 19/08/2026, que no están en el CRM) se vuelcan al software: 1.770 leads (1.044 ESP y 726 ENG) y 2.275 contactos con estado, fecha, observaciones, ronda y ATT. Las filas repetidas de la misma familia se juntan con todo su historial.
+  - Salen en Base de datos › Leads ESP / ENG junto a los leads nuevos del CRM («CE Dossier Lead»). Si un lead del CRM es la misma familia que uno del Excel (email o teléfono), sale una sola vez con el historial del Excel.
+  - Los inscritos 2027 se marcan solos («Inscrito · auto»). Fuera las pruebas.
+  - **A partir del volcado el Excel deja de usarse:** las agentes siguen solo en el software.

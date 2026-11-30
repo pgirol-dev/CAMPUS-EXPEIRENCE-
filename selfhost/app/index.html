@@ -5479,7 +5479,14 @@ function attRows(list){const EN=attEnrolled();let out=[];
     out=SRC.filter(l=>((/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||"")))?"eng":"esp")===list.slice(1)).filter(l=>{const e=String(l.Email||"").trim().toLowerCase();const p=ph(l.Phone||l.Mobile);return !(e&&(UE.has(e)||KE.has(e)))&&!(p.length>=9&&(UP.has(p)||KP.has(p)))})
       .map(l=>{
         return {key:"l-"+l.id,list,d:l,id:String(l.id),pid:"",lead:true,day:attDay(l.Created_Time),name:String(l.Full_Name||"—"),tutor:isL?"":"Tutor/a",phone:String(l.Phone||l.Mobile||""),email:String(l.Email||"").trim(),
-          nat:String(l.Nacionalidad_tutor_legal||""),lang:/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||""))?"ENG":"ESP",mod:"",col:"",code:"",gen:String(l.Genero||""),dob:attDob(l.Fecha_nacimiento)}})}
+          nat:String(l.Nacionalidad_tutor_legal||""),lang:/ingl/i.test(String(l.En_que_idioma_desea_recibir_las_comunicaciones||""))?"ENG":"ESP",mod:"",col:"",code:"",gen:String(l.Genero||""),dob:attDob(l.Fecha_nacimiento)}});
+    /* Leads del Excel «Master BBDD Call Center» (pestañas Lead esp / Lead eng, volcado del 30/11, documento attc/x-leads): no están en el CRM.
+       Si un lead del CRM coincide (email o teléfono) se queda con la clave del Excel para conservar su historial; los demás del Excel se añaden. */
+    const XL=isL&&ATT.docs["x-leads"]&&ATT.docs["x-leads"].items;
+    if(XL){const p9=t=>String(t||"").replace(/\D/g,"").slice(-9);const byE={},byP={};Object.entries(XL).forEach(([k,it])=>{if(it.e)byE[it.e]=k;const p=p9(it.t);if(p.length>=9)byP[p]=k});const used=new Set();
+      out.forEach(x=>{const k=byE[String(x.email||"").toLowerCase()]||byP[p9(x.phone)];if(k&&!used.has(k)){used.add(k);x.key="e-"+k}});
+      Object.entries(XL).forEach(([k,it])=>{if(used.has(k)||it.l!==list.slice(1)||faTest({Email:it.e,Full_Name:it.n}))return;
+        out.push({key:"e-"+k,list,d:{Email:it.e,Phone:it.t,Full_Name:it.n},id:"",pid:"",lead:false,xl:true,day:it.f||"",name:it.n||"—",tutor:"",phone:it.t?"+"+it.t:"",email:it.e||"",nat:"",lang:it.l==="eng"?"ENG":"ESP",mod:"",col:"",code:"",gen:"",dob:""})})}}
   else return [];
   out.forEach(x=>{const doc=ATT.docs[x.key]||{};x.doc=doc;x.log=attLog(x.key);
     x.ins=(x.pid&&EN.P.has(x.pid))||(!!x.email&&EN.E.has(x.email.toLowerCase()));if(list==="unp")x.ins=x.pid&&EN.P.has(x.pid);
@@ -5489,7 +5496,7 @@ function attRows(list){const EN=attEnrolled();let out=[];
     x.st=x.ins?"Inscrito":last?last.st||"":"";x.att=attWho(doc.att)||attXls(x.key).att||(last&&last.byName)||"";x.lastDay=last?last.day||attDay(last.at):""});
   return out}
 /* historial importado del Excel (un solo documento «x-b26»): solo lectura; los contactos nuevos van al documento de cada persona */
-function attXls(key){const X=ATT.docs[/^c-/.test(key)?"x-b26":/^d-/.test(key)?"x-27":""];if(!X||!X.items)return {};const it=X.items[key.slice(2)];if(!it)return {};return it.att?Object.assign({},it,{att:attWho(it.att)}):it}
+function attXls(key){const X=ATT.docs[/^c-/.test(key)?"x-b26":/^d-/.test(key)?"x-27":/^e-/.test(key)?"x-leads":""];if(!X||!X.items)return {};const it=X.items[key.slice(2)];if(!it)return {};return it.att?Object.assign({},it,{att:attWho(it.att)}):it}
 /* une el Excel con lo apuntado en el software; si un contacto se apuntó en los dos sitios (mismo día y estado) sale una sola vez */
 function attLog(key){const own=(ATT.docs[key]&&Array.isArray(ATT.docs[key].log))?ATT.docs[key].log.map((e,i)=>Object.assign({i},e,{byName:attWho(e.byName)})):[];
   const xl=(attXls(key).log||[]).filter(e=>!own.some(o=>o.day&&o.day===e.day&&o.st===e.st)).map(e=>Object.assign({src:"excel",via:"telefono",dir:"out"},e,{byName:attWho(e.byName)}));
@@ -5509,6 +5516,7 @@ function renderBbdd(){if($("view-bbdd").hidden){prsBeat(false);return}setTimeout
         (l.off?'<span class="bdoff">Pendiente de conectar</span>':busy?'<span class="bdoff">Leyendo Zoho…</span>':'<span class="bdn"><b>'+s.n+'</b><small>registros</small></span><span class="bdmini"><span><b>'+s.g+"</b> gestionados</span><span><b>"+s.p+"</b> pendientes</span>"+(/^(unp|pre|fesp|feng)$/.test(l.k)?"":"<span><b>"+s.ins+"</b> inscritos</span>")+'</span><span class="wbar"><i style="width:'+(s.av*100)+'%;background:var(--navy)"></i><i style="width:'+(s.pi*100)+'%;background:var(--green)"></i></span>')+"</button>"}).join("")+
       (ATT.b26err||ATT.x27err||ATT.faerr?'<p class="devmsg" style="grid-column:1/-1">'+esc([ATT.b26err,ATT.x27err,ATT.faerr].filter(Boolean).join(" "))+"</p>":"")+
       (ATT.docs["x-b26"]?'<p class="ingnote" style="grid-column:1/-1">Historial del Excel importado: '+ATT.docs["x-b26"].n+" personas y "+ATT.docs["x-b26"].contacts+" contactos ("+esc(ATT.docs["x-b26"].file||"")+", "+esc(new Date(ATT.docs["x-b26"].at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}))+(ATT.docs["x-b26"].byName?" · "+esc(ATT.docs["x-b26"].byName):"")+"). Esos contactos salen con la marca «Excel» y no se corrigen aquí.</p>":"")+
+      (ATT.docs["x-leads"]?'<p class="ingnote" style="grid-column:1/-1">Leads del Excel importados el 30/11: '+ATT.docs["x-leads"].n+" leads ("+ATT.docs["x-leads"].esp+" ESP y "+ATT.docs["x-leads"].eng+" ENG) y "+ATT.docs["x-leads"].contacts+" contactos. Desde el 30/11 los leads nuevos llegan del CRM y se gestionan solo en el software.</p>":"")+
       (ATT.docs["x-27"]?'<p class="ingnote" style="grid-column:1/-1">Historial de Unpaids y Prerreservas importado: '+ATT.docs["x-27"].n+" inscripciones y "+ATT.docs["x-27"].contacts+" contactos. Las unpaids que pasan a Trash o a otra fase salen de la lista; su historial se guarda y sigue contando en Estadísticas.</p>":"");return}
   const rows=attRows(L.k);
   if(rows==null){$("bdRows").innerHTML="";$("bdHead").innerHTML="";$("bdCount").textContent="";$("bdEmpty").hidden=false;$("bdEmpty").innerHTML="<h3>Leyendo Zoho CRM…</h3>";$("bdMore").hidden=true;return}

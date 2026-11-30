@@ -510,8 +510,8 @@ async function handle(req, res) {
   if ((m = /^\/api\/db\/([a-z]+)$/.exec(p)) && M === "GET") {
     const col = m[1]; if (!COLS[col]) return fail(res, 404, "Colección desconocida"); if (!COLS[col].read(U)) return fail(res, 403, "Sin acceso");
     const docs = await st.docs.list(col);
-    /* volcados de los Excel (BBDD 2026; Unpaids y Prerreservas): cada versión del archivo (campo «at») se carga una sola vez y solo si es más nueva que la guardada */
-    if (col === "attc") for (const [id, k] of [["x-b26", "seed_attc_xb26"], ["x-27", "seed_attc_x27"]]) { try { const f = require("path").join(__dirname, "seed", "attc_" + id + ".json"); if (!require("fs").existsSync(f)) continue;
+    /* volcados de los Excel (BBDD 2026; Unpaids y Prerreservas; Leads esp/eng): cada versión del archivo (campo «at») se carga una sola vez y solo si es más nueva que la guardada */
+    if (col === "attc") for (const [id, k] of [["x-b26", "seed_attc_xb26"], ["x-27", "seed_attc_x27"], ["x-leads", "seed_attc_xleads"]]) { try { const f = require("path").join(__dirname, "seed", "attc_" + id + ".json"); if (!require("fs").existsSync(f)) continue;
       const d = JSON.parse(require("fs").readFileSync(f, "utf8")); const kv = k + "@" + (d.at || ""); if (SEEDED.has(kv)) continue;
       const old = docs[id]; const newer = !old || String(old.at || "") < String(d.at || "");
       if (newer && !(await st.meta.get(kv))) { await st.docs.put("attc", id, d, null); docs[id] = d; await st.meta.set(kv, new Date().toISOString()); await touch("attc"); }
