@@ -27,15 +27,29 @@ module.exports = function makeDashboard(zohoCoql) {
   }
   async function sede(ub, campo) {
     campo = campo || "Ubicacion";
-    const rows = await coql("select " + FIELDS + " from Deals where (((Layout = '" + LAYOUT + "' and " + campo + " = '" + ub + "') and Ano_Campus = 2027) and Stage not in " + STG + ") order by Created_Time asc", 2000);
+    const base = "(Layout = '" + LAYOUT + "' and " + campo + " = '" + ub + "') and Ano_Campus = 2027";
+    const rows = await coql("select " + FIELDS + " from Deals where ((" + base + ") and Stage not in " + STG + ") order by Created_Time asc", 2000);
     const seen = {}, rs = [];
     rows.forEach(r => { if (!seen[r.id]) { seen[r.id] = 1; rs.push(r); } });
-    if (!rs.length) return { rs: [], ex: [] };
-    const L = await coql("select Producto, Importe, Parent_Id, Noches_extra, Semana1, Cantidad, Created_Time, Estado from Campus_y_servicios_extra where (((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage not in " + STG + ") and Importe is not null) order by Created_Time asc", 2000);
-    const sl = {}, ex = [];
-    /* productos cancelados (Estado = «Cancelado») fuera de todos los recuentos e importes: ni semana, ni extra */
-    L.forEach(r => { const pid = r.Parent_Id && r.Parent_Id.id; if (sl[r.id] || !seen[pid]) return; if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') { sl[r.id] = 1; return; } sl[r.id] = 1; ex.push([r.Producto && r.Producto.name, r.Importe, pid, r.Noches_extra, r.Semana1, r.Cantidad, r.Created_Time]); });
-    return { rs, ex };
+    /* inscripciones canceladas (fase Cancelled): solo cuenta el dinero retenido de sus productos cancelados */
+    const RC = await coql("select id, Deal_Name, Total, Paid from Deals where ((" + base + ") and Stage = 'Cancelled')", 2000);
+    const canc = {}; RC.forEach(r => { canc[r.id] = { id: r.id, name: r.Deal_Name, total: +r.Total || 0, paid: +r.Paid || 0, ret: 0, act: 0, lines: 0 }; });
+    if (!rs.length && !RC.length) return { rs: [], ex: [], rt: [], canc: [] };
+    const sl = {}, ex = [], rt = [];
+    if (rs.length) {
+      const L = await coql("select Producto, Importe, Parent_Id, Noches_extra, Semana1, Cantidad, Created_Time, Estado, Importe_retenido from Campus_y_servicios_extra where (((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage not in " + STG + ") and Importe is not null) order by Created_Time asc", 2000);
+      /* productos cancelados (Estado = «Cancelado») fuera de todos los recuentos e importes; su importe retenido va aparte (rt) */
+      L.forEach(r => { const pid = r.Parent_Id && r.Parent_Id.id; if (sl[r.id] || !seen[pid]) return; sl[r.id] = 1;
+        if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') { rt.push([pid, +r.Importe_retenido || 0]); return; }
+        ex.push([r.Producto && r.Producto.name, r.Importe, pid, r.Noches_extra, r.Semana1, r.Cantidad, r.Created_Time]); });
+    }
+    if (RC.length) {
+      const LC = await coql("select Importe, Parent_Id, Estado, Importe_retenido from Campus_y_servicios_extra where ((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage = 'Cancelled')", 2000);
+      const sc = {};
+      LC.forEach(r => { const c = canc[r.Parent_Id && r.Parent_Id.id]; if (!c || sc[r.id]) return; sc[r.id] = 1; c.lines++;
+        if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') c.ret += +r.Importe_retenido || 0; else c.act += +r.Importe || 0; });
+    }
+    return { rs, ex, rt, canc: Object.values(canc) };
   }
   /* prevN: registros de Madrid de la última versión buena (si baja más de un 10 %, no se acepta) */
   return async function build(prevN) {

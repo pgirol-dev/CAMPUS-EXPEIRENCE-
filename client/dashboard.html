@@ -771,6 +771,20 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .nm-pick button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .ce .nm-pick .all{grid-template-columns:1fr;justify-items:center;border:1.5px dashed color-mix(in srgb,var(--tileink) 25%,transparent);border-top-width:1.5px;font:700 10.5px var(--font);letter-spacing:.06em;text-transform:uppercase}
 .ce .map-leg .nm-sh{display:inline-flex;gap:2px;margin-left:4px}.ce .map-leg .nm-sh i{width:14px;height:10px;border-radius:2px}
+/* ===== Dinero: retenido por cancelaciones y descuadres ===== */
+.ce .card.dn-ret{display:grid;grid-template-columns:auto 1fr;gap:6px 26px;align-items:center;border-top:4px solid #5e6a83}
+.ce .dn-ret .rv{grid-row:span 3;font:italic 400 3rem/1 "Instrument Serif","Cormorant Garamond",Georgia,serif;color:var(--pink)}
+.ce .dn-ret .rl{font-family:Archivo,"Arial Black",Impact,sans-serif;font-style:italic;font-weight:900;font-stretch:125%;font-variation-settings:"wdth" 125;text-transform:uppercase;font-size:.85rem}
+.ce .dn-ret .rs{font:italic 400 1.05rem "Instrument Serif",Georgia,serif;opacity:.85}
+.ce .dn-ret .rn{font:500 12px var(--font);opacity:.75}
+@media(max-width:620px){.ce .dn-ret{grid-template-columns:1fr}.ce .dn-ret .rv{grid-row:auto}}
+.ce .card.dn-alert{border:1.5px solid #d93a55;border-left-width:6px;background:color-mix(in srgb,#d93a55 8%,var(--tilebg))}
+.ce .card.dn-alert h3{color:#d93a55}
+.ce .dn-alert p{font:500 12.5px var(--font);margin:4px 0 10px;color:var(--tileink)}
+.ce .dn-alert ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ce .dn-alert li{display:grid;grid-template-columns:1fr auto auto;gap:14px;font:600 12.5px var(--font);color:var(--tileink);padding:6px 10px;border-radius:6px;background:var(--tilebg)}
+.ce .dn-alert li em{font-style:normal;opacity:.7;font-weight:500}
+.ce .dn-alert li b{color:#d93a55}
 /* ===== Equipaciones: resumen unificado (cifras globales + anillo por tipo) ===== */
 .ce .xt-grid.kz-sum.kz-uni{display:block}
 .ce .ku{background:var(--tilebg);color:var(--tileink);border-radius:12px;border-top:4px solid var(--pink);padding:22px 26px 26px}
@@ -1373,8 +1387,10 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 
   <section class="blk" id="dinero">
     <div class="bh"><span class="num">03</span><h2>Dinero</h2><p>Cuánto se factura, se cobra y falta por cobrar</p></div>
+    <div class="card dn-alert" id="dn-desc" hidden></div>
     <div class="card kpi nat-only nat-fact"><span class="lab">Facturación total</span><span class="big" data-source="kpis" data-field="value" data-where="metric=fact">—</span><span class="sub">facturación de todos los jugadores con pago · ticket medio <b data-source="kpis" data-field="value" data-where="metric=ticket">—</b></span></div>
-    <div class="card modcard only-mad"><h3>Facturación total</h3><p class="n">Cuánto aporta cada programa y los ingresos adicionales al total facturado</p><div class="modbox"><svg id="d-rev" viewBox="0 0 160 160" data-source="dims" role="img" aria-label="Reparto de la facturación"></svg><div class="leg" id="l-rev" data-source="dims"></div></div></div>
+    <div class="card modcard only-mad"><h3>Facturación total</h3><p class="n">Cuánto aporta cada programa, los ingresos adicionales y lo retenido por cancelaciones al total facturado</p><div class="modbox"><svg id="d-rev" viewBox="0 0 160 160" data-source="dims" role="img" aria-label="Reparto de la facturación"></svg><div class="leg" id="l-rev" data-source="dims"></div></div></div>
+    <div class="card dn-ret" id="dn-ret" hidden></div>
     <div class="card cobro"><h3>Cobrado y pendiente de cobro</h3><p class="n">Del total facturado, lo que ya está ingresado y lo que falta por ingresar</p><div id="cobro" data-source="kpis"></div></div>
     <div class="card"><h3>Forma de pago</h3><p class="n">Jugadores según cómo han elegido pagar, en total y por modalidad</p><div class="paybox" id="paybox" data-source="dims"></div></div>
     <div class="card"><h3>Ticket medio</h3><p class="n" id="tkt-n">Gasto medio por jugador en Madrid y según la modalidad que ha contratado</p><div class="tkt" id="tkt" data-source="dims"></div></div>
@@ -1529,8 +1545,21 @@ function genpos(el,groups){
 function moneyPanels(dm,D){
   const KK=Object.fromEntries(D.kpis.data.map(r=>[r.metric,+r.value]));
   const MODCOL={'ONE - Media Jornada':col(0),'ONE - Jornada Completa':col(1),'MAX - Interno':col(2),'MAX - Jornada Completa':col(3),'ONE - Interno':col(4)};
-  const rev=dimRows(dm,'rev').filter(r=>r.v>0);const EXL=['Extras','Ingresos adicionales'];const progs=rev.filter(r=>!EXL.includes(r.l)).sort((a,b)=>b.v-a.v),exr=rev.find(r=>EXL.includes(r.l));
-  const rows=progs.concat(exr?[exr]:[]);const cols=rows.map((r,i)=>EXL.includes(r.l)?'#93a0ba':(MODCOL[r.l]||col(i)));
+  const RETL='Retenido por cancelaciones';
+  const rev=dimRows(dm,'rev').filter(r=>r.v>0);const EXL=['Extras','Ingresos adicionales'];const progs=rev.filter(r=>!EXL.includes(r.l)&&r.l!==RETL).sort((a,b)=>b.v-a.v),exr=rev.find(r=>EXL.includes(r.l)),rtr=rev.find(r=>r.l===RETL);
+  const rows=progs.concat(exr?[exr]:[]).concat(rtr?[rtr]:[]);const cols=rows.map((r,i)=>r.l===RETL?'#5e6a83':EXL.includes(r.l)?'#93a0ba':(MODCOL[r.l]||col(i)));
+  /* retenido por cancelaciones: dinero que se queda ISL de productos cancelados (cuenta como facturado y cobrado) */
+  {const bx=$('#dn-ret');if(bx){const rt=KK.ret_tot||0;bx.hidden=!rt;if(rt){const na=KK.ret_nact||0,nc=KK.ret_ncanc||0;
+    bx.innerHTML='<b class="rv"></b><span class="rl">Retenido por cancelaciones</span><em class="rs"></em><span class="rn"></span>';
+    $('.rv',bx).textContent=eur(rt);$('.rs',bx).textContent=pct(rt,KK.fact||1)+' de la facturación · ya incluido en el total y en lo cobrado';
+    const parts=[];if(nc)parts.push(eur(KK.ret_canc)+' de '+f(nc)+' '+(nc===1?'inscripción cancelada':'inscripciones canceladas'));if(na)parts.push(eur(KK.ret_act)+' de '+f(na)+' '+(na===1?'inscripción activa':'inscripciones activas')+' con algún producto cancelado');
+    $('.rn',bx).textContent=parts.join(' · ');hover(bx,'Importe retenido de los productos cancelados: lo paga la familia y se lo queda ISL.');}}}
+  /* descuadres: inscripciones cuyo total en el CRM no coincide con sus productos (no debería pasar nunca) */
+  {const bx=$('#dn-desc'),L0=((window.__CUR||DATA).descuadres)||[];if(bx){bx.hidden=!L0.length;if(L0.length){
+    bx.innerHTML='<h3></h3><p>El total de la inscripción en el CRM no coincide con la suma de sus productos activos más lo retenido de los cancelados. Hay que revisarlas en Zoho.</p><ul></ul>';
+    $('h3',bx).textContent='Fallo · '+f(L0.length)+' '+(L0.length===1?'inscripción descuadrada':'inscripciones descuadradas');
+    $('ul',bx).replaceChildren(...L0.map(x=>{const li=document.createElement('li');li.innerHTML='<span></span><em></em><b></b>';$('span',li).textContent=String(x.name||'').replace(/^2027 RMF CE [^-]+- /,'');
+      $('em',li).textContent='total '+eur(+x.total)+' · productos '+eur(+x.esperado);$('b',li).textContent=(+x.total-+x.esperado>0?'+':'')+eur(+x.total-+x.esperado);return li;}));}}}
   donut($('#d-rev'),$('#l-rev'),rows,'facturado',{fmtv:eur,colors:cols,font:17});
   const tk=$('#tkt');if(tk){const tm=dimRows(dm,'tkmod');
     const g=mk('<span></span><b></b><em></em>','tkt-g');$('span',g).textContent='Cuánto gasta de media cada cliente en '+(window.__SEDENAME||'Madrid');$('b',g).textContent=eur(KK.ticket);$('em',g).textContent='por jugador, ingresos adicionales incluidos · '+f(KK.n)+' jugadores';hover(g,'Facturación total / jugadores');
@@ -1539,7 +1568,7 @@ function moneyPanels(dm,D){
     tk.replaceChildren(g,mm);}
   // cobrado / pendiente
   const fact=KK.fact||0,cobr=KK.cobr||0,pend=KK.pend||0;
-  const L={Paid:'Pagado completo','1st Payment':'1.er pago (fraccionado)','2nd Payment':'2.º pago (fraccionado)','3rd Payment':'3.er pago (fraccionado)','Initial Payment':'Pago inicial'};const SO=['Initial Payment','1st Payment','2nd Payment','3rd Payment','Paid'];
+  const L={Cancelled:'Cancelado (retenido)',Paid:'Pagado completo','1st Payment':'1.er pago (fraccionado)','2nd Payment':'2.º pago (fraccionado)','3rd Payment':'3.er pago (fraccionado)','Initial Payment':'Pago inicial'};const SO=['Initial Payment','1st Payment','2nd Payment','3rd Payment','Paid','Cancelled'];
   const st=D.stages.data.slice().sort((a,b)=>{const x=SO.indexOf(a.stage),y=SO.indexOf(b.stage);return (x<0?50:x)-(y<0?50:y);}).map(r=>({l:L[r.stage]||r.stage,total:+r.total,paid:+r.paid,n:+r.n}));
   const box=$('#cobro');
   box.replaceChildren(
