@@ -1529,11 +1529,11 @@ function moneyPanels(dm,D){
   const rev=dimRows(dm,'rev').filter(r=>r.v>0);const EXL=['Extras','Ingresos adicionales'];const progs=rev.filter(r=>!EXL.includes(r.l)&&r.l!==RETL).sort((a,b)=>b.v-a.v),exr=rev.find(r=>EXL.includes(r.l)),rtr=rev.find(r=>r.l===RETL);
   const rows=progs.concat(exr?[exr]:[]).concat(rtr?[rtr]:[]);const cols=rows.map((r,i)=>r.l===RETL?'#5e6a83':EXL.includes(r.l)?'#93a0ba':(MODCOL[r.l]||col(i)));
   /* retenido por cancelaciones: dinero que se queda ISL de productos cancelados (cuenta como facturado y cobrado) */
-  {const bx=$('#dn-ret');if(bx){const rt=KK.ret_tot||0;bx.hidden=!rt;if(rt){const na=KK.ret_nact||0,nc=KK.ret_ncanc||0;
+  {const bx=$('#dn-ret');if(bx){const rt=KK.ret_tot||0;bx.hidden=false;{const na=KK.ret_nact||0,nc=KK.ret_ncanc||0;
     bx.innerHTML='<b class="rv"></b><span class="rl">Retenido por cancelaciones</span><em class="rs"></em><span class="rn"></span>';
     $('.rv',bx).textContent=eur(rt);$('.rs',bx).textContent=pct(rt,KK.fact||1)+' de la facturación · ya incluido en el total y en lo cobrado';
     const parts=[];if(nc)parts.push(eur(KK.ret_canc)+' de '+f(nc)+' '+(nc===1?'inscripción cancelada':'inscripciones canceladas'));if(na)parts.push(eur(KK.ret_act)+' de '+f(na)+' '+(na===1?'inscripción activa':'inscripciones activas')+' con algún producto cancelado');
-    $('.rn',bx).textContent=parts.join(' · ');hover(bx,'Importe retenido de los productos cancelados: lo paga la familia y se lo queda ISL.');}}}
+    $('.rn',bx).textContent=parts.length?parts.join(' · '):'Todavía no hay productos cancelados con importe retenido';if(!rt)$('.rs',bx).textContent='Dinero que se queda ISL de los productos cancelados';hover(bx,'Importe retenido de los productos cancelados: lo paga la familia y se lo queda ISL.');}}}
   /* descuadres: inscripciones cuyo total en el CRM no coincide con sus productos (no debería pasar nunca) */
   {const bx=$('#dn-desc'),L0=((window.__CUR||DATA).descuadres)||[];if(bx){bx.hidden=!L0.length;if(L0.length){
     bx.innerHTML='<h3></h3><p>El total de la inscripción en el CRM no coincide con la suma de sus productos activos más lo retenido de los cancelados. Hay que revisarlas en Zoho.</p><ul></ul>';
