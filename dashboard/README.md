@@ -68,7 +68,11 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 ## Productos cancelados (30 nov)
 - Cada producto de una inscripción (`Campus_y_servicios_extra`) tiene el campo **`Estado`** (Confirmado, Cancelado, Pendiente de pago, Diferencia pendiente). Las líneas con **Estado = «Cancelado»** se descartan al leerlas en `dashboard.js` (en el código, no en el `where` de COQL): una semana cancelada no cuenta (registros, jugadores por semana, equipaciones, residencias…) y un extra cancelado no suma ni unidades ni importe.
 - La facturación sale del `Total` del pedido, que en el CRM ya descuenta lo cancelado (comprobado con Rayan Ibrahim: 2.734,75 € = suma de sus productos confirmados).
-- El `Importe_retenido` de las cancelaciones no se muestra de momento.
+- **Retenido por cancelaciones** (decisión de Pau, 01/12): el `Importe_retenido` de los productos cancelados es ingreso de ISL y cuenta como **facturado y cobrado**.
+  - Inscripciones activas con productos cancelados: su `Total` ya lleva dentro lo retenido; se separa del reparto por modalidad como partida «Retenido por cancelaciones» (el total no cambia).
+  - Inscripciones canceladas del todo: van **siempre a la fase «Cancelled»** (se retenga o no); se leen aparte y solo suma su retenido (antes no contaban).
+  - En Dinero: partida en el donut de Facturación total, tarjeta «Retenido por cancelaciones» (importe, % y de cuántas inscripciones) y fase «Cancelado (retenido)» en cobrado / pendiente. El ticket medio no incluye lo retenido de las canceladas.
+- **Descuadres (fallo):** el `Total` de cada inscripción debe ser la suma de sus productos activos más lo retenido de los cancelados. Si no coincide (más de 0,50 €), sale un aviso rojo en Dinero con la inscripción, su total y la suma de productos. No debería pasar nunca (p. ej., un precio editado a mano en el CRM).
 - Si se cancelan todas las semanas, la inscripción pasa a la fase Cancel y queda fuera por la fase.
 
 ## Ingresos adicionales (Madrid, desde el 27 nov; antes «Extras»)

@@ -100,10 +100,16 @@ function build(rs,ex,opt){opt=opt||{};
     while(s<=z){var tot=0;keys.forEach(function(k){if(k>=s&&k<=e)tot+=dc.get(k);});out.push([out.length,s,e,tot]);s=addDays(e,1);e=addDays(s,6);}return out;}
   function hours_series(w){var c=new Counter();rs.forEach(function(r){c.add(parseInt(r.Created_Time.slice(11,13),10),w?w(r):1);});var o=[];for(var h=0;h<24;h++)o.push([h,c.get(h)]);return o;}
   var fact=0,cobr=0;rs.forEach(function(r){fact+=nz(r.Total);cobr+=nz(r.Paid);});
+  /* dinero retenido de productos cancelados: de inscripciones activas (ya va dentro de su Total) y de canceladas (fase Cancelled, hoy fuera).
+     Es ingreso de ISL y cuenta como cobrado. */
+  var RA=new Counter();(opt.rt||[]).forEach(function(x){if(x[1])RA.add(x[0],x[1]);});
+  var CANC=(opt.canc||[]).filter(function(c){return c.ret>0;}),retC=CANC.reduce(function(a,c){return a+c.ret;},0);
+  var retA=Array.from(RA.m.values()).reduce(function(a,b){return a+b;},0);
+  fact+=retC;cobr+=retC;
   var LI={},EXT=new Counter();
   ex.forEach(function(e){var p=e[0],imp=e[1],pid=e[2],sem=e[4];var c=mcode(p);if(c&&sem)(LI[pid]=LI[pid]||[]).push([MN[c],imp||0]);else if(!c)EXT.add(pid,imp||0);/* todo lo que no es una semana de campus es un extra (también «Campus Experience Autobus…») */});
   var mcnt=new Counter(),mrev=new Counter(),extrev=0;
-  rs.forEach(function(r){var T=nz(r.Total);var e=Math.min(Math.max(EXT.get(r.id),0),T);extrev+=e;var prog=T-e;var ls=LI[r.id];
+  rs.forEach(function(r){var T=nz(r.Total);var e=Math.min(Math.max(EXT.get(r.id),0),T);extrev+=e;var ra=Math.min(RA.get(r.id),T-e);var prog=T-e-ra;var ls=LI[r.id];
     if(!ls){var m=mod(r);mcnt.add(m);mrev.add(m,prog);return;}
     var sm=ls.reduce(function(a,x){return a+x[1];},0);ls.forEach(function(x){mcnt.add(x[0]);mrev.add(x[0],prog*(sm>0?x[1]/sm:1/ls.length));});});
   var PAYMOD=new Counter();rs.forEach(function(r){PAYMOD.add(mod(r)+'\u0000'+(r.Forma_de_pago||'N/D'));});
@@ -115,7 +121,7 @@ function build(rs,ex,opt){opt=opt||{};
   var out={gen:today,
     k:{n:rs.length,hoy:dc.get(today),sem:keys.filter(function(k){return k>=mon;}).reduce(function(a,k){return a+dc.get(k);},0),
        d7:keys.filter(function(k){return k>=addDays(today,-6);}).reduce(function(a,k){return a+dc.get(k);},0),
-       fact:r2(fact),cobr:r2(cobr),pend:r2(fact-cobr),ticket:rs.length?r2(fact/rs.length):0},
+       fact:r2(fact),cobr:r2(cobr),pend:r2(fact-cobr),ticket:rs.length?r2((fact-retC)/rs.length):0},
     day:days_series(dc),week:weeks_series(dc),hour:hours_series(),
     rday:days_series(rc),rweek:weeks_series(rc),rhour:hours_series(nreg),
     mod:mcnt.most(8).map(function(e){return [e[0],e[1]];}),modrev:mrev.most(8).map(function(e){return [e[0],r2(e[1])];}),
@@ -125,10 +131,16 @@ function build(rs,ex,opt){opt=opt||{};
     prov:top(rs,provOf,80),pais:top(rs,paisOf,300),age:top(rs,age,40),muni:opt.muni?top(rs,muniOf,3000):[],
     src:top(rs,chan,40),promo:top(rs,function(r){return r.Codigo_descuento||'Sin código';},40),
     col:col,pay:top(rs,function(r){return r.Forma_de_pago||'N/D';}),
+    ret:{act:r2(retA),canc:r2(retC),nact:RA.m.size,ncanc:CANC.length},
     stage:stages.map(function(s){var a=rs.filter(function(r){return r.Stage===s;});return [s,a.length,r2(a.reduce(function(t,r){return t+nz(r.Total);},0)),r2(a.reduce(function(t,r){return t+nz(r.Paid);},0))];})};
   var wc=new Counter();
   rs.forEach(function(r){var ws=new Set((LN[r.id]||[]).map(function(x){return x[1];}));if(!ws.size)(r.Weeks||[]).forEach(function(x){ws.add(lastWord(x));});ws.forEach(function(w){wc.add('Week '+w);});});
-  out.money={extras:r2(extrev),prog:r2(Array.from(mrev.m.values()).reduce(function(a,b){return a+b;},0))};
+  /* descuadres: el Total del CRM debe ser la suma de los productos activos + lo retenido de los cancelados (si no, es un fallo a revisar) */
+  var SL=new Counter(),HL={};ex.forEach(function(e){SL.add(e[2],+e[1]||0);HL[e[2]]=1;});(opt.rt||[]).forEach(function(x){HL[x[0]]=1;});
+  var desc=[];rs.forEach(function(r){if(!HL[r.id])return;var esp=SL.get(r.id)+RA.get(r.id);if(Math.abs(nz(r.Total)-esp)>0.5)desc.push([r.Deal_Name||r.id,r2(nz(r.Total)),r2(esp),r.Stage]);});
+  (opt.canc||[]).forEach(function(c){if(!c.lines)return;var esp=c.act+c.ret;if(Math.abs(c.total-esp)>0.5)desc.push([c.name||c.id,r2(c.total),r2(esp),'Cancelled']);});
+  out.desc=desc;
+  out.money={ret:r2(retA+retC),extras:r2(extrev),prog:r2(Array.from(mrev.m.values()).reduce(function(a,b){return a+b;},0))};
   out.paymod=PAYMOD.most().map(function(e){var p=e[0].split('\u0000');return [p[0],p[1],e[1]];});
   out.tkmod=Array.from(TK.entries()).map(function(e){return [e[0],e[1][0],r2(e[1][1])];});
   /* residencias: registros internos (ONE Interno y MAX Interno) por semana */
@@ -201,7 +213,7 @@ function conv(d){
   var k=d.k,x=d.extras,fact=k.fact||1;
   var kp=[['n',k.n],['hoy',k.hoy],['sem',k.sem],['d7',k.d7],['fact',k.fact],['cobr',k.cobr],['pend',k.pend],['ticket',k.ticket],
     ['pct_cobr',pyRound(k.cobr/fact*100)],['pct_pend',pyRound(k.pend/fact*100)],
-    ['extras_tot',x.tot],['extras_ins',x.ins],['extras_ins_pct',pyRound(x.ins/Math.max(k.n,1)*100)],['extras_share',pyRound(x.tot/fact*100,1)]];
+    ['extras_tot',x.tot],['ret_tot',r2((d.ret.act||0)+(d.ret.canc||0))],['ret_act',d.ret.act],['ret_canc',d.ret.canc],['ret_nact',d.ret.nact],['ret_ncanc',d.ret.ncanc],['desc_n',(d.desc||[]).length],['extras_ins',x.ins],['extras_ins_pct',pyRound(x.ins/Math.max(k.n,1)*100)],['extras_share',pyRound(x.tot/fact*100,1)]];
   var t=[];d.day.forEach(function(e){t.push({view:'day',key:e[0],start:e[0]!=='pre'?e[0]:'',end:'',count:e[1]});});
   d.week.forEach(function(e){t.push({view:'week',key:e[0],start:e[1],end:e[2],count:e[3]});});
   d.hour.forEach(function(e){t.push({view:'hour',key:e[0],start:'',end:'',count:e[1]});});
@@ -214,11 +226,13 @@ function conv(d){
   d.campwk.forEach(function(e){dm.push({dim:'campwk',label:e[0],count:e[1],revenue:''});});
   d.modrev.forEach(function(e){dm.push({dim:'rev',label:e[0],count:e[1],revenue:''});});
   dm.push({dim:'rev',label:'Ingresos adicionales',count:d.money.extras,revenue:''});
+  if(d.money.ret)dm.push({dim:'rev',label:'Retenido por cancelaciones',count:d.money.ret,revenue:''});
   d.paymod.forEach(function(e){dm.push({dim:'paymod',label:e[0]+'|'+e[1],count:e[2],revenue:''});});
   d.tkmod.forEach(function(e){dm.push({dim:'tkmod',label:e[0],count:e[1],revenue:e[2]});});
   var pr=[];x.cats.forEach(function(c){c[4].forEach(function(p){pr.push(Object.assign({category:c[0]},p));});});
   return {kpis:kp.map(function(e){return {metric:e[0],value:e[1]};}),timeline:t,dims:dm,
-    stages:d.stage.map(function(s){return {stage:s[0],n:s[1],total:s[2],paid:s[3]};}),
+    stages:d.stage.map(function(s){return {stage:s[0],n:s[1],total:s[2],paid:s[3]};}).concat(d.ret.canc?[{stage:'Cancelled',n:d.ret.ncanc,total:d.ret.canc,paid:d.ret.canc}]:[]),
+    descuadres:(d.desc||[]).map(function(x){return {name:x[0],total:x[1],esperado:x[2],stage:x[3]};}),
     resid:d.resid||[],
     extras_cat:x.cats.map(function(c){return {category:c[0],units:c[1],amount:c[2],inscriptions:c[3],pct_insc:pyRound(c[3]/Math.max(k.n,1)*100)};}),
     extras:pr,extras_nexp:[x.nexp||{jug:0,noches:0,con:0}],
@@ -245,12 +259,12 @@ var INS=[['yepes','Yepes'],['arges','Argés']];
 var SEDES=[['andorra','Andorra'],['valencia','Valencia'],['malaga','Málaga'],['alicante','Alicante'],['almeria','Almería'],['torrevieja','Torrevieja']];
 /* inputs: {madrid:{rs,ex}, andorra:{rs,ex}, ...}; prevAtt: att anterior */
 function makeData(inputs,att){
-  var d=build(inputs.madrid.rs,inputs.madrid.ex);
+  var d=build(inputs.madrid.rs,inputs.madrid.ex,{rt:inputs.madrid.rt,canc:inputs.madrid.canc});
   var out=conv(d);out.gen=d.gen;
-  var sedes={};SEDES.forEach(function(s){var i=inputs[s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{muni:true}));o.name=s[1];sedes[s[0]]=o;});
+  var sedes={};SEDES.forEach(function(s){var i=inputs[s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{muni:true,rt:i.rt,canc:i.canc}));o.name=s[1];sedes[s[0]]=o;});
   out.sedes=sedes;
   /* institucionales (municipios): mismo cálculo que una sede, con la equipación Black */
-  var ins_sedes={};INS.forEach(function(s){var i=inputs['ins_'+s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{black:true}));o.name=s[1];ins_sedes[s[0]]=o;});
+  var ins_sedes={};INS.forEach(function(s){var i=inputs['ins_'+s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{black:true,rt:i.rt,canc:i.canc}));o.name=s[1];ins_sedes[s[0]]=o;});
   out.ins_sedes=ins_sedes;
   var nac=kitsSum(SEDES.map(function(s){return sedes[s[0]];})),insk=kitsSum(INS.map(function(s){return ins_sedes[s[0]];}));
   out.storage={nac:nac,ins:insk,general:kitsSum([out,nac,insk])};
