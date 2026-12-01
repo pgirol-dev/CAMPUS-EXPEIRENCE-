@@ -148,3 +148,9 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **Preparación pide solo welcome packs**: pack + equipaciones incluidas por modalidad. **Los extras se piden aparte** y se llevan a sede en una caja aparte.
   - **Al marcar los welcome packs como preparados** se restan los packs y los kits hechos de esa talla. Ejemplo: 20 welcome packs de talla S preparados → se restan 20 kits S y 20 packs.
   - **Tras restar, aparece una petición de kits extras** con lo que queda (ejemplo: 16 kits extras). Son los kits contratados a parte.
+- **01/12 · Inventario desde cero y kits como producto (decisiones de Pau):**
+  - El inventario volcado del Excel (y los productos creados solos a partir de él) no sirve: **se vacía y Pau crea el inventario poco a poco**. Los pedidos, envíos, peticiones y preparaciones que había eran pruebas y se borran también. Se hace con **Configuración › General › Vaciar inventario** (escribir VACIAR); la configuración no se toca.
+  - Se quitan «Cargar inventario inicial» y «Crear productos desde los artículos».
+  - **El kit es un superproducto de Ropa** que crea Pau («Nuevo kit»): nombre, qué camiseta, qué pantalón y qué medias lleva (de los productos creados) y para qué cuenta en Necesidades (kit minikit, light blue, black o equipación de portero). Todo editable y se puede borrar.
+  - Los kits **no tienen stock propio**: los kits de una talla son el mínimo de camiseta, pantalón y medias de esa talla (medias según la tabla de Configuración › Medias). Necesidades y Preparación cuentan con ellos; Preparación pide sus tres piezas por talla.
+  - Cada producto normal puede decir para qué cuenta en Necesidades (botella, mochila ONE/MAX, gymsack, gorra, portabotas, lanyard, pulsera, sudadera).
