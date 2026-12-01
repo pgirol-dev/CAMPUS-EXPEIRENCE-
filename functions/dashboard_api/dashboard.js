@@ -33,7 +33,7 @@ module.exports = function makeDashboard(zohoCoql) {
     rows.forEach(r => { if (!seen[r.id]) { seen[r.id] = 1; rs.push(r); } });
     /* inscripciones canceladas (fase Cancelled): solo cuenta el dinero retenido de sus productos cancelados */
     const RC = await coql("select id, Deal_Name, Total, Paid from Deals where ((" + base + ") and Stage = 'Cancelled')", 2000);
-    const canc = {}; RC.forEach(r => { canc[r.id] = { id: r.id, name: r.Deal_Name, total: +r.Total || 0, paid: +r.Paid || 0, ret: 0, act: 0, lines: 0 }; });
+    const canc = {}; RC.forEach(r => { canc[r.id] = { id: r.id, name: r.Deal_Name, total: +r.Total || 0, paid: +r.Paid || 0, ret: 0, act: 0, all: 0, lines: 0 }; });
     if (!rs.length && !RC.length) return { rs: [], ex: [], rt: [], canc: [] };
     const sl = {}, ex = [], rt = [];
     if (rs.length) {
@@ -46,7 +46,7 @@ module.exports = function makeDashboard(zohoCoql) {
     if (RC.length) {
       const LC = await coql("select Importe, Parent_Id, Estado, Importe_retenido from Campus_y_servicios_extra where ((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage = 'Cancelled')", 2000);
       const sc = {};
-      LC.forEach(r => { const c = canc[r.Parent_Id && r.Parent_Id.id]; if (!c || sc[r.id]) return; sc[r.id] = 1; c.lines++;
+      LC.forEach(r => { const c = canc[r.Parent_Id && r.Parent_Id.id]; if (!c || sc[r.id]) return; sc[r.id] = 1; c.lines++; c.all += +r.Importe || 0;
         if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') c.ret += +r.Importe_retenido || 0; else c.act += +r.Importe || 0; });
     }
     return { rs, ex, rt, canc: Object.values(canc) };

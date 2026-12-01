@@ -138,7 +138,8 @@ function build(rs,ex,opt){opt=opt||{};
   /* descuadres: el Total del CRM debe ser la suma de los productos activos + lo retenido de los cancelados (si no, es un fallo a revisar) */
   var SL=new Counter(),HL={};ex.forEach(function(e){SL.add(e[2],+e[1]||0);HL[e[2]]=1;});(opt.rt||[]).forEach(function(x){HL[x[0]]=1;});
   var desc=[];rs.forEach(function(r){if(!HL[r.id])return;var esp=SL.get(r.id)+RA.get(r.id);if(Math.abs(nz(r.Total)-esp)>0.5)desc.push([r.Deal_Name||r.id,r2(nz(r.Total)),r2(esp),r.Stage]);});
-  (opt.canc||[]).forEach(function(c){if(!c.lines)return;var esp=c.act+c.ret;if(Math.abs(c.total-esp)>0.5)desc.push([c.name||c.id,r2(c.total),r2(esp),'Cancelled']);});
+  /* canceladas: vale el total del proceso nuevo (activos + retenido) o el de antes (la suma de todos sus productos) */
+  (opt.canc||[]).forEach(function(c){if(!c.lines)return;var esp=c.act+c.ret;if(Math.abs(c.total-esp)>0.5&&!(c.all!=null&&Math.abs(c.total-c.all)<=0.5))desc.push([c.name||c.id,r2(c.total),r2(esp),'Cancelled']);});
   out.desc=desc;
   out.money={ret:r2(retA+retC),extras:r2(extrev),prog:r2(Array.from(mrev.m.values()).reduce(function(a,b){return a+b;},0))};
   out.paymod=PAYMOD.most().map(function(e){var p=e[0].split('\u0000');return [p[0],p[1],e[1]];});
