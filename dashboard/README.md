@@ -72,7 +72,7 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
   - Inscripciones activas con productos cancelados: su `Total` ya lleva dentro lo retenido; se separa del reparto por modalidad como partida «Retenido por cancelaciones» (el total no cambia).
   - Inscripciones canceladas del todo: van **siempre a la fase «Cancelled»** (se retenga o no); se leen aparte y solo suma su retenido (antes no contaban).
   - En Dinero: partida en el donut de Facturación total, tarjeta «Retenido por cancelaciones» (importe, % y de cuántas inscripciones) y fase «Cancelado (retenido)» en cobrado / pendiente. El ticket medio no incluye lo retenido de las canceladas.
-- **Descuadres (fallo):** el `Total` de cada inscripción debe ser la suma de sus productos activos más lo retenido de los cancelados. Si no coincide (más de 0,50 €), sale un aviso rojo en Dinero con la inscripción, su total y la suma de productos. No debería pasar nunca (p. ej., un precio editado a mano en el CRM).
+- **Descuadres (fallo):** el `Total` de cada inscripción debe ser la suma de sus productos activos más lo retenido de los cancelados. En las inscripciones en Cancelled también vale el total de antes del proceso nuevo (la suma de todos sus productos, cancelados incluidos). Si no coincide (más de 0,50 €), sale un aviso rojo en Dinero con la inscripción, su total y la suma de productos. No debería pasar nunca (p. ej., un precio editado a mano en el CRM).
 - Si se cancelan todas las semanas, la inscripción pasa a la fase Cancel y queda fuera por la fase.
 
 ## Ingresos adicionales (Madrid, desde el 27 nov; antes «Extras»)
