@@ -6729,8 +6729,8 @@ function lgNeeds(sc){const cfg=lgCfg();const N={};const add=(f,t,q)=>{if(!q)retu
   lgUnits().filter(u=>lgInScope(u,sc)).forEach(u=>{n++;const t=u.t||"?";if(!u.t)sin++;
     let kits=Object.assign({},cfg.kits[u.mod]||{});if(u.mod==="inst"){const tot=lgSum(kits);kits={};kits[cfg.inst[u.r.camp]||"black"]=tot}
     Object.entries(kits).forEach(([K,q])=>{add(K+"-kit",t,+q);if(!lgKitFor(K+"-kit"))add(K+"-med",cfg.med[t]||"?",+q)});
-    /* extras de equipación (Form 1 y Form 3): todos se entregan en la primera semana del participante */
-    if(u.first){const r=u.r;if(r.kitExtra){add("minikit-kit",t,r.kitExtra);if(!lgKitFor("minikit-kit"))add("minikit-med",cfg.med[t]||"?",r.kitExtra)}if(r.gkExtra)add("portero-cam",t,r.gkExtra);
+    /* extras de equipación (Form 1 y Form 3): todos se entregan en la primera semana del participante; en institucional son black */
+    if(u.first){const r=u.r;if(r.kitExtra){/* el extra es del mismo kit que el del jugador: black en institucional (o el que diga Configuración), minikit en el resto */const XK=u.mod==="inst"?(cfg.inst[u.r.camp]||"black"):"minikit";add(XK+"-kit",t,r.kitExtra);if(!lgKitFor(XK+"-kit"))add(XK+"-med",cfg.med[t]||"?",r.kitExtra)}if(r.gkExtra)add("portero-cam",t,r.gkExtra);
       /* la mochila extra es la que dice el producto: «Mochila Oficial Adidas ONE» (la única a la venta hoy, también para jugadores MAX) y, cuando salga, «… MAX» */
       add("mochila-one","",r.bagOne||0);add("mochila-max","",r.bagMax||0);if(r.jersey)add("jersey",t,r.jersey)}
     const off=cfg.wpOff["w"+u.w+"|"+u.mod]||[];(cfg.wp[u.mod]||[]).filter(x=>!off.includes(x)).forEach(x=>add(x,"",1))});
