@@ -155,3 +155,13 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - Los kits **no tienen stock propio**: los kits de una talla son el mínimo de camiseta, pantalón y medias de esa talla (medias según la tabla de Configuración › Medias). Necesidades y Preparación cuentan con ellos; Preparación pide sus tres piezas por talla.
   - Cada producto normal puede decir para qué cuenta en Necesidades (botella, mochila ONE/MAX, gymsack, gorra, portabotas, lanyard, pulsera, sudadera).
 - **02/12 · Kit de los extras:** los extras de equipación (Uniforme Oficial Adidas) son del kit que diga cada modalidad en Configuración › Kits y welcome packs, columna «Kit de los extras». Por defecto black en institucional (la única modalidad que va de negro) y minikit en el resto; se cambia a mano.
+- **03/12 · Ropa y Medias por partidas; kits montados (decisiones de Pau):**
+  - **Producto** (Ropa: camiseta, pantalón, portero, sudadera…; Medias en su apartado): nombre, tipo, tallas, activo. Muestra stock actual, pendiente de llegar (con fecha estimada), valor del stock y en qué kits se usa.
+  - **Partida** = cada compra, pedido o devolución de las sedes: proveedor, temporada, **diseño (año)**, descripción, estado, precio de coste, fecha de llegada / estimada y, por talla, pendientes, almacén sin serigrafiar, serigrafiadas y en serigrafía (Medias: pendientes y almacén). Siempre se puede crear a mano.
+  - Estados: Pedida (suma a pendiente), Activa (suma al stock), Retirada (a mano, no cuenta) y **Agotada** (sale sola al llegar a 0). «Recibir lo pendiente» pasa lo pendiente al almacén sin serigrafiar con la fecha de hoy. Cada cambio queda en el historial de la partida con quién y por qué.
+  - El diseño se generaliza por años: 2026 y 2027 llevan diseño 2026 y se pueden mezclar; diseños distintos, no.
+  - **La ropa suelta no sale del almacén.** Solo se gasta al **montar kits**: se elige el diseño y, por talla, cuántos kits y de qué partida salen camisetas, pantalones y medias. Solo valen piezas **serigrafiadas**; camiseta y pantalón van en la misma talla; las medias según la tabla de Configuración. Se resta de las partidas y se suma al stock del kit; el montaje queda guardado (fecha, quién, diseño y partidas).
+  - **El kit tiene stock propio** (ya no es el mínimo de sus piezas): del almacén salen kits enteros a las sedes y, si vuelven montados, vuelven al stock de kits (Devolución de sede).
+  - Solo existe el **valor del stock** (unidades × coste de cada partida; los kits, con el coste de sus piezas). Sin precio medio.
+  - Material y TBC siguen como estaban. Pendiente (fase B): que Entradas cree las partidas solas al hacer un pedido.
+

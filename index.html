@@ -2166,6 +2166,22 @@ table.lgpt tr.lgdone td{opacity:.55}
 .lgprow.open{border-color:var(--pink)}
 .lgprow .lgpt{white-space:nowrap}
 .lgpv{margin:0 0 10px 12px}
+.lgtot{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 16px;border-radius:10px;background:var(--surface-2);margin:0 0 12px;font:500 13px var(--f-body);color:var(--ink-2)}
+.lgtot b{color:var(--ink);font-weight:800}
+.lgpt small{display:block;font:600 11.5px var(--f-body);color:var(--ink-3)}
+.lgpa{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 8px;background:var(--surface)}
+.lgpa.off{opacity:.62}
+.lgpah{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.lgpah>b{font:700 14px var(--f-body)}
+.lgpam{margin-left:auto;font:700 13px var(--f-body)}
+.lgpad{margin:6px 0 0;color:var(--ink-2);font-size:13px}
+.lgdis{font:600 11.5px var(--f-body);color:var(--ink-3)}
+.lgest{display:inline-block;padding:2px 9px;border-radius:96px;font:700 11px var(--f-body)}
+.lgest.e-activa{background:color-mix(in srgb,var(--st-ok) 20%,transparent);color:var(--ink)}
+.lgest.e-pedida{background:color-mix(in srgb,var(--st-pend) 14%,transparent);color:var(--st-pend)}
+.lgest.e-agotada,.lgest.e-retirada{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink-2)}
+.lgpaq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lgpaq span{padding:4px 9px;border-radius:7px;background:var(--surface-2);font-size:12px;color:var(--ink-2)}.lgpaq span b{color:var(--ink);margin-right:6px}
+.lgpah2{margin-top:8px}.lgpah2 summary{cursor:pointer;font:600 12px var(--f-body);color:var(--ink-3)}
+.lgptq input,.lgptq select{width:100%;min-width:70px;max-width:220px}
 .lgkitb{display:inline-block;padding:1px 8px;border-radius:96px;background:var(--navy);color:var(--navy-ink);font:700 11px var(--f-body);vertical-align:1px}
 .lgprow.lgkit{background:var(--surface-2)}
 .lgwipe{margin-top:18px;box-shadow:inset 3px 0 0 var(--st-err)}
@@ -6592,6 +6608,7 @@ renderRegistros();
     db.collection("lgart").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});if(!LG.busy)LG.arts=m;lgRenderAll()},()=>{});
     db.collection("lgped").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.ped=m;lgRenderAll()},()=>{});
     ["lgpet","lgenv","lgprep"].forEach(col=>db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});if(col==="lgpet")LG.pet=m;else if(col==="lgenv")LG.env=m;else LG.prep=m;lgRenderAll()},()=>{}));
+    [["lgpart","part"],["lgkpart","kpart"]].forEach(([col,k])=>db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});if(!LG.busy)LG[k]=m;lgRenderAll()},()=>{}));
     db.collection("lgprod").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.prod=m;lgRenderAll()},()=>{});
     db.collection("lgmov").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.movs=m;lgRenderAll()},()=>{});
     db.collection("hbus").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});H.busOv=m;renderHorarios()},()=>{});
@@ -6680,9 +6697,9 @@ const LG_CURVA_STAFF={S:12,M:38,L:38,XL:12};
 const LG_MODS=[["one-ext","ONE externos"],["one-int","ONE internos"],["max-ext","MAX externos"],["max-int","MAX internos"],["nac","Nacionales"],["inst","Institucional"]];
 const LG_KITS=[["minikit","Minikit"],["lightblue","Light blue"],["black","Black"]];
 const LG_WPI=[["botella","Botella"],["mochila-one","Mochila ONE"],["mochila-max","Mochila MAX"],["gymsack","Gymsack"],["gorra","Gorra"],["portabotas","Portabotas"],["lanyard","Lanyard"],["pulsera","Pulsera"]];
-const LG_DEPS=[["ropa","Ropa"],["material","Material"],["tbc","TBC"]];
+const LG_DEPS=[["ropa","Ropa"],["medias","Medias"],["material","Material"],["tbc","TBC"]];
 /* tipo de producto: [id, nombre, departamento, tipo de talla (ropa | pie | none)] */
-const LG_TIPOS=[["kit","Kit","ropa","ropa"],["camiseta","Camiseta","ropa","ropa"],["pantalon","Pantalón","ropa","ropa"],["sudadera","Sudadera","ropa","ropa"],["jersey","Jersey","ropa","ropa"],["portero","Equipación portero","ropa","ropa"],["medias","Medias","ropa","pie"],["pack","Pack","material","none"],["botella","Botella","material","none"],["gorra","Gorra","material","none"],["mochila","Mochila","material","none"],["gymsack","Gymsack","material","none"],["portabotas","Portabotas","material","none"],["lanyard","Lanyard","material","none"],["pulsera","Pulsera","material","none"],["otro","Otro","tbc","none"]];
+const LG_TIPOS=[["kit","Kit","ropa","ropa"],["camiseta","Camiseta","ropa","ropa"],["pantalon","Pantalón","ropa","ropa"],["sudadera","Sudadera","ropa","ropa"],["jersey","Jersey","ropa","ropa"],["portero","Equipación portero","ropa","ropa"],["medias","Medias","medias","pie"],["pack","Pack","material","none"],["botella","Botella","material","none"],["gorra","Gorra","material","none"],["mochila","Mochila","material","none"],["gymsack","Gymsack","material","none"],["portabotas","Portabotas","material","none"],["lanyard","Lanyard","material","none"],["pulsera","Pulsera","material","none"],["otro","Otro","tbc","none"]];
 const LG_TAL={ropa:LG_T,pie:LG_MED,none:[""]};
 /* «Cuenta en Necesidades como»: une los productos con lo que calculan Necesidades y Preparación */
 const LG_CUBRE_KIT=[["minikit-kit","Kit minikit"],["lightblue-kit","Kit light blue"],["black-kit","Kit black"],["portero-cam","Equipación de portero (extra)"]];
@@ -6690,16 +6707,36 @@ const LG_CUBRE=[["jersey","Sudadera (extra)"],["botella","Botella"],["mochila-on
 const lgKits=()=>Object.values(LG.prod).filter(p=>p.tipo==="kit"&&p.act!==false&&p.cubre);
 const lgKitFor=f=>lgKits().find(p=>p.cubre===f)||null;
 const lgVarOf=(pid,t)=>Object.values(LG.arts).find(a=>a.pid===pid&&(a.t==="Única"?"":a.t||"")===(t||""))||null;
-/* kits que se pueden montar de una talla: el mínimo de camiseta, pantalón y medias (talla de medias según Configuración) */
-function lgKitStock(p,t,st){const c=p.comp||{};const med=lgCfg().med[t]||"";const parts=[[c.cam,t],[c.pan,t],[c.med,med]].filter(x=>x[0]);
-  const o={alm:0,seri:0,sed:0};if(!parts.length)return o;
-  ["alm","seri","sed"].forEach(k=>{o[k]=Math.min(...parts.map(([pid,tt])=>{const a=lgVarOf(pid,tt);if(!a)return 0;const s=st[a.id]||{};return k==="sed"?lgSum(s)-(+s.alm||0)-(+s.seri||0):(+s[k]||0)}))});return o}
+/* ---- Ropa y Medias: productos con partidas ----
+   Una partida es cada compra (o devolución) de un producto: proveedor, temporada, diseño (año), descripción, estado, coste,
+   fechas y, por talla, cuántas hay pendientes de llegar, en el almacén sin serigrafiar, serigrafiadas y en serigrafía.
+   La ropa suelta no sale del almacén: solo se gasta al montar kits. Las medias no se serigrafían (solo pendientes y almacén). */
+const lgPartDep=d=>d==="ropa"||d==="medias";
+const lgIsPartProd=p=>!!p&&p.tipo!=="kit"&&lgPartDep(p.dep);
+const LG_PQ={ropa:[["pend","Pendiente de llegar"],["sin","Almacén sin serigrafiar"],["ser","Almacén serigrafiadas"],["env","En serigrafía"]],medias:[["pend","Pendiente de llegar"],["sin","Almacén"]]};
+const LG_PEST=[["pedida","Pedida"],["activa","Activa"],["retirada","Retirada"]];
+const lgPartsOf=pid=>Object.values(LG.part).filter(x=>x.pid===pid).sort((a,b)=>String(a.temp||"").localeCompare(String(b.temp||""))||String(a.ca||"").localeCompare(String(b.ca||"")));
+const lgPq=(pt,t)=>Object.assign({pend:0,sin:0,ser:0,env:0},(pt.q||{})[t]||{});
+const lgPtStock=pt=>Object.keys(pt.q||{}).reduce((a,t)=>{const q=lgPq(pt,t);return a+q.sin+q.ser+q.env},0);
+const lgPtPend=pt=>Object.keys(pt.q||{}).reduce((a,t)=>a+lgPq(pt,t).pend,0);
+/* estado que se ve: «Agotada» sale sola cuando una partida activa se queda a 0 */
+const lgPtEst=pt=>pt.est==="retirada"?"retirada":pt.est==="pedida"?"pedida":(lgPtStock(pt)+lgPtPend(pt)>0?"activa":"agotada");
+const LG_PEST_N={pedida:"Pedida",activa:"Activa",retirada:"Retirada",agotada:"Agotada"};
+/* resumen de un producto: solo cuentan las partidas activas; lo pendiente, el de pedidas y activas */
+function lgProdSum(pid){const o={T:{},stock:0,pend:0,valor:0,fe:""};lgPartsOf(pid).forEach(pt=>{const e=lgPtEst(pt);if(e==="retirada")return;
+  Object.keys(pt.q||{}).forEach(t=>{const q=lgPq(pt,t);const T=o.T[t]=o.T[t]||{pend:0,sin:0,ser:0,env:0};T.pend+=q.pend;if(e==="activa"){T.sin+=q.sin;T.ser+=q.ser;T.env+=q.env}});
+  const sk=e==="activa"?lgPtStock(pt):0,pd=lgPtPend(pt);o.stock+=sk;o.pend+=pd;o.valor+=sk*(+pt.cost||0);if(pd&&pt.fe&&(!o.fe||pt.fe<o.fe))o.fe=pt.fe});return o}
+const lgUsedIn=pid=>Object.values(LG.prod).filter(k=>k.tipo==="kit"&&Object.values(k.comp||{}).includes(pid));
+/* kits: superproducto con stock propio (un artículo por talla, que se mueve como el resto: salidas a sede, devoluciones, recuentos) */
+const lgKitArtId=(kid,t)=>"a-"+kid+"-"+String(t).toLowerCase();
+const lgDisOf=pt=>String(pt.dis||pt.temp||"");
+const lgDate=d=>d?new Date(d+(d.length===10?"T12:00:00Z":"")).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):"";
 const lgTipo=id=>LG_TIPOS.find(x=>x[0]===id)||LG_TIPOS[LG_TIPOS.length-1];
 const lgDepN=id=>(LG_DEPS.find(x=>x[0]===id)||[0,"TBC"])[1];
 const lgTalN=t=>t||"Única";
 const lgTalOrd=t=>{const i=LG_T.indexOf(t);if(i>=0)return i;const j=LG_MED.indexOf(t);return j>=0?20+j:(t?90:99)};
 const LG_STAFF=[["royal","Azul royal","Monitores, supports y field coordinator"],["navy","Azul navy","Coach"],["burdeos","Burdeos","Heads y directores"]];
-const LG_LOC_K=[["ent","Entrada al almacén"],["sal","Salida a sede"],["dev","Devolución de sede"],["rec","Recuento"],["seo","Enviar a serigrafía"],["sei","Vuelta de serigrafía"],["baja","Baja (pérdida o rotura)"]];
+const LG_LOC_K=[["mon","Montaje de kits"],["ent","Entrada al almacén"],["sal","Salida a sede"],["dev","Devolución de sede"],["rec","Recuento"],["seo","Enviar a serigrafía"],["sei","Vuelta de serigrafía"],["baja","Baja (pérdida o rotura)"]];
 const LG_DEF=()=>({margin:5,objetivo:8000,unidad:"sem",
   sedes:[["vbb","VBB"],["uam","UAM"],["uem","UEM"],["villa","Villa"],["fleming","Fleming"],["luisa","Luis A."],["sa","Santa Ana"]].map(([id,n])=>({id,n})).concat(CAMPS.filter(c=>c.kind!=="madrid").map(c=>({id:"c-"+c.id,n:c.n}))),
   kits:{"one-ext":{minikit:1},"one-int":{minikit:2},"max-ext":{minikit:1,lightblue:1},"max-int":{minikit:1,lightblue:1},"nac":{minikit:1},"inst":{minikit:1}},
@@ -6709,7 +6746,7 @@ const LG_DEF=()=>({margin:5,objetivo:8000,unidad:"sem",
   med:{"128":"31-33","140":"34-36","152":"37-39","164":"37-39","S":"40-42","M":"40-42","L":"43-45","XL":"43-45"},
   mini:{talla:20,lanyard:100},staff:{},
   xk:{"one-ext":"minikit","one-int":"minikit","max-ext":"minikit","max-int":"minikit","nac":"minikit","inst":"black"}});
-const LG={doc:null,arts:{},movs:{},prod:{},pf:null,nec:{sc:"all",prev:false},inv:{q:"",cat:"ropa",nc:false,open:""},cfgTab:"gen",cfgW:1,cfgM:"one-ext",panel:"",busy:false,saveT:0};
+const LG={doc:null,arts:{},movs:{},prod:{},part:{},kpart:{},pt:null,mk:null,pf:null,nec:{sc:"all",prev:false},inv:{q:"",cat:"ropa",nc:false,open:""},cfgTab:"gen",cfgW:1,cfgM:"one-ext",panel:"",busy:false,saveT:0};
 function lgCfg(){const d=LG_DEF(),s=LG.doc||{};const o=Object.assign({},d,s);["kits","wp","med","mini","xk"].forEach(k=>{o[k]=Object.assign({},d[k],s[k]||{})});if(!Array.isArray(o.sedes)||!o.sedes.length)o.sedes=d.sedes;
   const del=new Set(o.sedesDel||[]);CAMPS.filter(c=>c.kind!=="madrid").forEach(c=>{const id="c-"+c.id;if(!del.has(id)&&!o.sedes.some(x=>x.id===id))o.sedes=o.sedes.concat([{id,n:c.n}])});return o}
 const lgCan=(k)=>CAN("logistica."+k,2);
@@ -6730,9 +6767,9 @@ const lgInScope=(u,sc)=>sc==="all"?true:sc==="mad"?u.r.camp==="mad":sc.startsWit
 function lgNeeds(sc){const cfg=lgCfg();const N={};const add=(f,t,q)=>{if(!q)return;const k=f+"|"+(t||"");N[k]=(N[k]||0)+q};let n=0,sin=0;
   lgUnits().filter(u=>lgInScope(u,sc)).forEach(u=>{n++;const t=u.t||"?";if(!u.t)sin++;
     let kits=Object.assign({},cfg.kits[u.mod]||{});if(u.mod==="inst"){const tot=lgSum(kits);kits={};kits[cfg.inst[u.r.camp]||"black"]=tot}
-    Object.entries(kits).forEach(([K,q])=>{add(K+"-kit",t,+q);if(!lgKitFor(K+"-kit"))add(K+"-med",cfg.med[t]||"?",+q)});
+    Object.entries(kits).forEach(([K,q])=>{add(K+"-kit",t,+q);const kp=lgKitFor(K+"-kit");if(!(kp&&(kp.comp||{}).med))add(K+"-med",cfg.med[t]||"?",+q)});
     /* extras de equipación (Form 1 y Form 3): todos se entregan en la primera semana del participante; en institucional son black */
-    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra);if(!lgKitFor(XK+"-kit"))add(XK+"-med",cfg.med[t]||"?",r.kitExtra)}if(r.gkExtra)add("portero-cam",t,r.gkExtra);
+    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra);const xkp=lgKitFor(XK+"-kit");if(!(xkp&&(xkp.comp||{}).med))add(XK+"-med",cfg.med[t]||"?",r.kitExtra)}if(r.gkExtra)add("portero-cam",t,r.gkExtra);
       /* la mochila extra es la que dice el producto: «Mochila Oficial Adidas ONE» (la única a la venta hoy, también para jugadores MAX) y, cuando salga, «… MAX» */
       add("mochila-one","",r.bagOne||0);add("mochila-max","",r.bagMax||0);if(r.jersey)add("jersey",t,r.jersey)}
     const off=cfg.wpOff["w"+u.w+"|"+u.mod]||[];(cfg.wp[u.mod]||[]).filter(x=>!off.includes(x)).forEach(x=>add(x,"",1))});
@@ -6747,8 +6784,7 @@ function lgFamStock(st){const F={};const add=(f,t,loc,q)=>{const k=f+"|"+(t||"")
   /* un kit = conjunto, o camiseta + pantalón */
   LG_KITS.forEach(([K])=>{[...LG_T,"?"].forEach(t=>{const g=f=>F[f+"|"+t]||{alm:0,seri:0,sed:0};const s=g(K+"-set"),c=g(K+"-cam"),p=g(K+"-pan");
     F[K+"-kit|"+t]={alm:s.alm+Math.min(c.alm,p.alm),seri:s.seri+Math.min(c.seri,p.seri),sed:s.sed+Math.min(c.sed,p.sed)}})});
-  /* kits creados como producto: lo que se puede montar con sus piezas */
-  lgKits().forEach(p=>LG_T.forEach(t=>{const k=lgKitStock(p,t,st);const o=F[p.cubre+"|"+t]=F[p.cubre+"|"+t]||{alm:0,seri:0,sed:0};o.alm+=k.alm;o.seri+=k.seri;o.sed+=k.sed}));
+  /* los kits creados como producto tienen stock propio (sus artículos llevan fam = «Cuenta en Necesidades como») y ya se suman arriba */
   /* pedidas y no recibidas (Entradas) */
   try{Object.entries(lgPending()).forEach(([k,v])=>{const o=F[k]=F[k]||{alm:0,seri:0,sed:0};o.ped=v})}catch(e){}
   return F}
@@ -6790,7 +6826,7 @@ function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const 
       b+='<tr><td class="nm"><b>'+esc(l)+"</b><small>Necesidad · stock en almacén "+lgN(ss.reduce((a,s)=>a+(s?s.alm:0),0))+(ss.some(s=>s&&s.seri)?" + "+lgN(ss.reduce((a,s)=>a+(s?s.seri:0),0))+" en serigrafía":"")+"</small></td>"+qs.map((q,i)=>cell(q,ss[i])).join("")+cell(tot,{alm:stt,seri:0,ped:ss.reduce((a,s)=>a+(s&&s.ped||0),0)})+"</tr>"});
     return any?b+"</tbody></table></div></div>":""};
   const tl=LG_T.concat(LG_KITS.some(([K])=>N[K+"-kit|?"])?["?"]:[]);
-  h+=mat("Equipaciones de jugador por talla",LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]).concat([["portero-cam","Camiseta de portero (extra)"],["jersey","Sudadera (extra)"]]),tl,"Un kit es camiseta + pantalón: el stock cuenta los conjuntos y las parejas de camiseta y pantalón de la misma talla."+(tl.includes("?")?" «?» = inscritos sin talla.":""));
+  h+=mat("Equipaciones de jugador por talla",LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]).concat([["portero-cam","Camiseta de portero (extra)"],["jersey","Sudadera (extra)"]]),tl,"El stock son los kits montados en Inventario › Ropa (camiseta + pantalón + medias del mismo diseño)."+(tl.includes("?")?" «?» = inscritos sin talla.":""));
   h+=mat("Medias",LG_KITS.map(([K,l])=>[K+"-med","Medias "+l]),LG_MED.concat(Object.keys(N).some(k=>/-med\|\?$/.test(k))?["?"]:[]),"Talla de medias según la talla de la equipación (se cambia en Configuración).");
   h+=mat("Welcome pack",LG_WPI.map(([k,l])=>[k,l]),[""],"Cada modalidad lleva su welcome pack (Configuración › Kits y welcome packs).");
   /* staff */
@@ -6810,25 +6846,141 @@ function lgStaffProp(w){const U=lgUnits().filter(u=>u.r.camp==="mad"&&u.w===w);c
   o.of=[...new Set(U.map(u=>u.mod))].length;return o}
 function lgStaffW(w){const p=lgStaffProp(w),s=(lgCfg().staff||{})["w"+w]||{};const o={};Object.keys(p).forEach(k=>o[k]=s[k]!=null&&s[k]!==""?+s[k]:p[k]);return o}
 /* inventario */
+const lgEstPill=e=>'<span class="lgest e-'+e+'">'+LG_PEST_N[e]+"</span>";
+function lgPartProdRow(p,can){const open=LG.inv.open===p.id,o=lgProdSum(p.id),med=p.dep==="medias"||p.tipo==="medias";const used=lgUsedIn(p.id);const PTS=lgPartsOf(p.id);
+  let r='<div class="lgprow'+(open?" open":"")+'" data-lgprod="'+esc(p.id)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span><b>'+esc(p.n)+"</b> <small>"+esc(lgTipo(p.tipo)[1])+" · "+PTS.length+(PTS.length===1?" partida":" partidas")+(used.length?" · en kit: "+esc(used.map(k=>k.n).join(", ")):"")+"</small></span>"+(p.act===false?'<span class="lgnc">Inactivo</span>':"")+'<span class="lgpt"><b>'+lgN(o.stock)+"</b> uds"+(o.pend?"<small>+ "+lgN(o.pend)+" pendientes"+(o.fe?" · "+esc(lgDate(o.fe)):"")+"</small>":"")+"</span></div>";
+  if(!open)return r;
+  const cols=med?[["sin","Almacén"],["pend","Pendiente"]]:[["ser","Serigrafiadas"],["sin","Sin serigrafiar"],["env","En serigrafía"],["pend","Pendiente"]];
+  const TT=(p.sz||[]).slice().sort((a,b)=>lgTalOrd(a)-lgTalOrd(b));
+  r+='<div class="lgpv"><div class="tablebox"><table class="lginv"><thead><tr><th>Talla</th>'+cols.map(c=>"<th>"+c[1]+"</th>").join("")+"<th>En stock</th></tr></thead><tbody>"
+    +TT.map(t=>{const T=o.T[t]||{pend:0,sin:0,ser:0,env:0};return '<tr><td class="nm"><b>'+esc(t)+"</b></td>"+cols.map(([k])=>"<td>"+(T[k]?lgN(T[k]):"—")+"</td>").join("")+"<td><b>"+lgN(T.sin+T.ser+T.env)+"</b></td></tr>"}).join("")+"</tbody></table></div>"
+    +'<p class="sub">Cuentan las partidas activas. Valor del stock: <b>'+eur(o.valor)+"</b>."+(used.length?" Se usa en: "+esc(used.map(k=>k.n).join(", "))+".":" No se usa en ningún kit.")+"</p>";
+  if(LG.pt&&LG.pt.pid===p.id)r+=lgPartForm(p);
+  r+='<h4 class="wide lgh">Partidas</h4>'+(PTS.length?PTS.map(pt=>{const e=lgPtEst(pt),sk=lgPtStock(pt),pd=lgPtPend(pt);const qs=Object.keys(pt.q||{}).sort((a,b)=>lgTalOrd(a)-lgTalOrd(b)).filter(t=>{const q=lgPq(pt,t);return q.pend+q.sin+q.ser+q.env});
+      return '<div class="lgpa'+(e==="retirada"||e==="agotada"?" off":"")+'"><div class="lgpah"><b>'+esc([pt.temp,pt.prov].filter(Boolean).join(" · ")||"Partida")+"</b>"+lgEstPill(e)+(pt.dis?'<span class="lgdis">Diseño '+esc(pt.dis)+"</span>":"")+'<span class="lgpam">'+(pt.cost!=null&&pt.cost!==""?eur(+pt.cost)+"/ud":"sin coste")+"</span></div>"
+        +(pt.desc?'<p class="lgpad">'+esc(pt.desc)+"</p>":"")
+        +'<p class="sub">'+lgN(sk)+" en stock"+(pd?" · "+lgN(pd)+" pendientes"+(pt.fe?" (estimada "+esc(lgDate(pt.fe))+")":""):"")+(pt.fl?" · llegó el "+esc(lgDate(pt.fl)):"")+(pt.cost?" · valor "+eur(sk*(+pt.cost)):"")+"</p>"
+        +(qs.length?'<div class="lgpaq">'+qs.map(t=>{const q=lgPq(pt,t);const parts=med?[q.sin&&lgN(q.sin)+" alm.",q.pend&&lgN(q.pend)+" pend."]:[q.ser&&lgN(q.ser)+" serigr.",q.sin&&lgN(q.sin)+" sin serigr.",q.env&&lgN(q.env)+" en serigr.",q.pend&&lgN(q.pend)+" pend."];return "<span><b>"+esc(t)+"</b>"+parts.filter(Boolean).join(" · ")+"</span>"}).join("")+"</div>":"")
+        +(can?'<div class="hea">'+(pd?'<button class="btn sm" type="button" data-lgptrec="'+esc(pt.id)+'">Recibir lo pendiente</button>':"")+'<button class="btn sm" type="button" data-lgptedit="'+esc(pt.id)+'">Editar partida</button></div>':"")
+        +((pt.h||[]).length?'<details class="lgpah2"><summary>Historial ('+pt.h.length+")</summary>"+pt.h.slice().reverse().map(x=>'<div class="lgmv"><span>'+esc(new Date(x.at).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}))+(x.by?" · "+esc(x.by):"")+"</span><b>"+esc(x.txt)+"</b></div>").join("")+"</details>":"")+"</div>"}).join(""):'<p class="sub">Sin partidas. Añade la primera con «Nueva partida»: cada compra, pedido o devolución de las sedes es una partida.</p>')
+  +(can&&!LG.pt?'<div class="hea"><button class="btn primary sm" type="button" data-lgptnew="'+esc(p.id)+'">Nueva partida</button><button class="btn sm" type="button" data-lgpedit="'+esc(p.id)+'">Editar producto</button></div>':"")+"</div>";
+  return r}
+function lgPartForm(p){const f=LG.pt,med=p.dep==="medias"||p.tipo==="medias";const cols=LG_PQ[med?"medias":"ropa"];const TT=(p.sz||[]).slice().sort((a,b)=>lgTalOrd(a)-lgTalOrd(b));
+  const provs=[...new Set(["Adidas","CSE","FutbolEmotion","Guerrero"].concat(Object.values(LG.part).map(x=>x.prov).filter(Boolean)))];
+  const y=new Date().getFullYear();
+  return '<div class="lgpform"><h4 class="wide lgh">'+(f.id?"Editar partida":"Nueva partida")+'</h4><div class="lgform">'
+    +'<label>Proveedor<input id="lgPtProv" list="lgPtProvL" maxlength="40" value="'+esc(f.prov||"")+'"><datalist id="lgPtProvL">'+provs.map(x=>'<option value="'+esc(x)+'">').join("")+"</datalist></label>"
+    +'<label>Temporada<input id="lgPtTemp" inputmode="numeric" maxlength="4" value="'+esc(f.temp||"")+'" placeholder="'+y+'"></label>'
+    +(med?"":'<label>Diseño (año)<input id="lgPtDis" inputmode="numeric" maxlength="4" value="'+esc(f.dis||"")+'" placeholder="Igual que la temporada"></label>')
+    +'<label>Estado<select id="lgPtEst">'+LG_PEST.map(([k,l])=>'<option value="'+k+'"'+((f.est||"activa")===k?" selected":"")+">"+l+"</option>").join("")+"</select></label>"
+    +'<label>Precio de coste (€/ud)<input id="lgPtCost" inputmode="decimal" value="'+(f.cost==null||f.cost===""?"":String(f.cost).replace(".",","))+'"></label>'
+    +'<label>Fecha de llegada<input id="lgPtFl" type="date" value="'+esc(f.fl||"")+'"></label>'
+    +'<label>Fecha estimada<input id="lgPtFe" type="date" value="'+esc(f.fe||"")+'"></label>'
+    +'<label class="w">Descripción<input id="lgPtDesc" maxlength="200" value="'+esc(f.desc||"")+'" placeholder="Ej.: equipaciones con líneas amarillas compradas a CSE"></label></div>'
+    +'<div class="tablebox"><table class="lginv lgptq"><thead><tr><th>Talla</th>'+cols.map(c=>"<th>"+c[1]+"</th>").join("")+"</tr></thead><tbody>"
+    +TT.map(t=>{const q=lgPq(f,t);return '<tr><td class="nm"><b>'+esc(t)+"</b></td>"+cols.map(([k])=>'<td><input type="number" min="0" step="1" inputmode="numeric" data-lgpq="'+esc(t)+"|"+k+'" value="'+(q[k]||"")+'" aria-label="'+esc(t)+" "+k+'"></td>').join("")+"</tr>"}).join("")+"</tbody></table></div>"
+    +(f.id?'<label class="lgform w">Motivo del cambio<input id="lgPtNote" maxlength="120" placeholder="Ej.: recuento, devolución de VBB, vuelta de serigrafía"></label>':"")
+    +'<div class="hea"><button class="btn primary" type="button" data-lgptsave>Guardar partida</button><button class="btn" type="button" data-lgptcancel>Cancelar</button>'+(f.id?'<button class="btn" type="button" data-lgptdel style="margin-left:auto">'+(f.delAsk?"Pulsa otra vez para borrar":"Borrar partida")+"</button>":"")+"</div></div>"}
+function lgPtRead(){const f=LG.pt;if(!f)return;const g=id=>{const e=$(id);return e?e.value.trim():null};
+  [["prov","lgPtProv"],["temp","lgPtTemp"],["dis","lgPtDis"],["est","lgPtEst"],["fl","lgPtFl"],["fe","lgPtFe"],["desc","lgPtDesc"],["note","lgPtNote"]].forEach(([k,id])=>{const v=g(id);if(v!==null)f[k]=v});
+  const c=g("lgPtCost");if(c!==null)f.cost=c===""?"":Math.round(parseFloat(c.replace(/\./g,"").replace(",","."))*100)/100;
+  const q={};document.querySelectorAll("[data-lgpq]").forEach(x=>{const [t,k]=x.dataset.lgpq.split("|");const v=Math.max(0,Math.round(+x.value||0));q[t]=q[t]||{};if(v)q[t][k]=v});f.q=q}
+const lgPtCan=()=>lgCan("inventario")||lgCan("configuracion");
+async function lgPtPut(id,d,txt){const me=await ingMe().catch(()=>({}));const by=(me&&(me.name||me.email))||"";d=Object.assign({},d);delete d.id;delete d.delAsk;delete d.note;
+  d.h=(d.h||[]).concat([{at:new Date().toISOString(),by,txt}]).slice(-60);LG.part[id]=Object.assign({id},d);
+  await saved("lgpart:"+id,()=>S.db.collection("lgpart").doc(id).set(d),"partida")}
+async function lgPtSave(){if(!lgPtCan()){CE_SOLO_LECTURA();return}if(!S.db){toast("No se puede guardar en esta vista");return}lgPtRead();const f=LG.pt;
+  if(f.cost!==""&&f.cost!=null&&!(f.cost>=0)){toast("El precio de coste no es un número");return}
+  const tot=Object.values(f.q).reduce((a,o)=>a+lgSum(o),0);if(!tot&&!f.id){toast("Pon las cantidades de alguna talla");return}
+  const id=f.id||("pt"+Date.now().toString(36)+Math.random().toString(36).slice(2,5));const o=f.id?LG.part[f.id]||{}:{};
+  const d=Object.assign({},o,{pid:f.pid,prov:f.prov||"",temp:f.temp||"",dis:f.dis||f.temp||"",desc:f.desc||"",est:f.est||"activa",cost:f.cost,fl:f.fl||"",fe:f.fe||"",q:f.q});
+  if(!f.id){d.ca=new Date().toISOString();d.cb=S.me||""}
+  const txt=f.id?"Editada"+(f.note?": "+f.note:"")+" · "+lgN(tot)+" uds":"Creada con "+lgN(tot)+" uds";
+  try{await lgPtPut(id,d,txt);LG.pt=null;toast("Partida guardada");renderLgInv()}catch(e){toast("No se pudo guardar la partida")}}
+async function lgPtReceive(id){if(!lgPtCan()){CE_SOLO_LECTURA();return}const pt=LG.part[id];if(!pt)return;const q=JSON.parse(JSON.stringify(pt.q||{}));let n=0;
+  Object.keys(q).forEach(t=>{const x=q[t];if(x.pend){n+=x.pend;x.sin=(x.sin||0)+x.pend;delete x.pend}});if(!n)return;
+  try{await lgPtPut(id,Object.assign({},pt,{q,est:"activa",fl:new Date().toISOString().slice(0,10)}),"Recibidas "+lgN(n)+" uds (pasan al almacén sin serigrafiar)");toast("Recibido: "+lgN(n)+" uds");renderLgInv()}catch(e){toast("No se pudo guardar")}}
+async function lgPtDel(){const f=LG.pt;if(!f||!f.id)return;if(!lgPtCan()){CE_SOLO_LECTURA();return}
+  if(Object.values(LG.kpart).some(k=>(k.rows||[]).some(r=>r.cam===f.id||r.pan===f.id||r.med===f.id))){toast("No se puede borrar: se han montado kits con esta partida. Ponla como retirada");return}
+  if(!f.delAsk){lgPtRead();f.delAsk=true;renderLgInv();return}
+  try{await S.db.collection("lgpart").doc(f.id).delete();delete LG.part[f.id];LG.pt=null;toast("Partida borrada");renderLgInv()}catch(e){toast("No se pudo borrar")}}
+/* ---- kits: fila, montaje ---- */
+function lgKitRow(p,st,can){const c=p.comp||{},open=LG.inv.open===p.id;const cfg=lgCfg();const PN=id=>(LG.prod[id]||{}).n;
+  const arts=LG_T.map(t=>LG.arts[lgKitArtId(p.id,t)]);const alm=a=>a?(+((st[a.id]||{}).alm)||0):0;const sed=a=>{if(!a)return 0;const s=st[a.id]||{};return lgSum(s)-(+s.alm||0)};
+  const tot=arts.reduce((x,a)=>x+alm(a),0);
+  const parts=[["cam","camiseta"],["pan","pantalón"],["med","medias"]].filter(([k])=>c[k]||k!=="med").map(([k,l])=>c[k]?(PN(c[k])||"(producto borrado)"):"sin "+l);
+  let r='<div class="lgprow lgkit'+(open?" open":"")+'" data-lgprod="'+esc(p.id)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span><b>'+esc(p.n)+'</b> <span class="lgkitb">Kit</span> <small>'+esc(parts.join(" + "))+(p.cubre?" · cuenta como "+esc((LG_CUBRE_KIT.find(x=>x[0]===p.cubre)||[,p.cubre])[1]):"")+"</small></span>"+(p.act===false?'<span class="lgnc">Inactivo</span>':"")+'<span class="lgpt"><b>'+lgN(tot)+"</b> kits montados</span></div>";
+  if(!open)return r;
+  const avail=(pid,t,k)=>pid?lgPartsOf(pid).filter(pt=>lgPtEst(pt)==="activa").reduce((a,pt)=>a+lgPq(pt,t)[k],0):0;
+  r+='<div class="lgpv"><div class="tablebox"><table class="lginv"><thead><tr><th>Talla</th><th>Montados en almacén</th><th>En sedes</th><th>Camisetas serigrafiadas</th><th>Pantalones serigrafiados</th>'+(c.med?"<th>Medias</th>":"")+"</tr></thead><tbody>"
+    +LG_T.map((t,i)=>{const a=arts[i];return "<tr"+(a?' data-lgart="'+esc(a.id)+'"':"")+'><td class="nm"><b>'+t+"</b></td><td><b>"+lgN(alm(a))+"</b></td><td>"+(sed(a)?lgN(sed(a)):"—")+"</td><td>"+lgN(avail(c.cam,t,"ser"))+"</td><td>"+lgN(avail(c.pan,t,"ser"))+"</td>"+(c.med?"<td>"+lgN(avail(c.med,cfg.med[t],"sin"))+' <small class="muted">'+esc(cfg.med[t]||"")+"</small></td>":"")+"</tr>"}).join("")+"</tbody></table></div>"
+    +'<p class="sub">Del almacén solo salen kits montados. Pulsa una talla para mandarla a una sede, registrar una devolución o contarla. Las piezas que se ven son las serigrafiadas de partidas activas, las únicas que sirven para montar.</p>';
+  if(LG.mk&&LG.mk.kid===p.id)r+=lgMkForm(p);
+  else if(can||lgCan("inventario"))r+='<div class="hea"><button class="btn primary sm" type="button" data-lgmk="'+esc(p.id)+'">Montar kits</button>'+(can?'<button class="btn sm" type="button" data-lgpedit="'+esc(p.id)+'">Editar kit</button>':"")+"</div>";
+  const M=Object.values(LG.kpart).filter(k=>k.kid===p.id).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  if(M.length)r+='<h4 class="wide lgh">Montajes</h4>'+M.map(k=>{const n=(k.rows||[]).reduce((a,x)=>a+x.n,0);const pn=id=>{const pt=LG.part[id];return pt?[pt.temp,pt.prov].filter(Boolean).join(" "):"—"};
+    return '<div class="lgpa"><div class="lgpah"><b>'+lgN(n)+" kits</b><span class=\"lgdis\">Diseño "+esc(k.dis||"—")+'</span><span class="lgpam">'+esc(new Date(k.at).toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}))+(k.by?" · "+esc(k.by):"")+"</span></div>"+(k.note?'<p class="lgpad">'+esc(k.note)+"</p>":"")+'<div class="lgpaq">'+(k.rows||[]).map(x=>"<span><b>"+esc(x.t)+"</b>"+lgN(x.n)+" · cam. "+esc(pn(x.cam))+" · pant. "+esc(pn(x.pan))+(x.med?" · medias "+esc(pn(x.med)):"")+"</span>").join("")+"</div></div>"}).join("");
+  return r+"</div>"}
+/* valor de los kits montados que quedan (almacén y sedes): coste medio por kit de sus montajes (camiseta + pantalón + medias de cada partida) */
+function lgKitVal(kid,st){const M=Object.values(LG.kpart).filter(k=>k.kid===kid);let n0=0,v0=0;const c=id=>+((LG.part[id]||{}).cost)||0;
+  M.forEach(k=>(k.rows||[]).forEach(r=>{n0+=r.n;v0+=r.n*(c(r.cam)+c(r.pan)+(r.med?c(r.med):0))}));
+  const n=LG_T.reduce((a,t)=>{const x=LG.arts[lgKitArtId(kid,t)];return a+(x?lgSum(st[x.id]||{}):0)},0);return {n,v:n0?Math.round(n*v0/n0*100)/100:0}}
+function lgMkOpts(pid,t,k,dis,cur){const L=pid?lgPartsOf(pid).filter(pt=>lgPtEst(pt)==="activa"&&(dis==null||lgDisOf(pt)===dis)&&(lgPq(pt,t)[k]>0||pt.id===cur)):[];
+  return L.map(pt=>'<option value="'+esc(pt.id)+'"'+(pt.id===cur?" selected":"")+">"+esc([pt.temp,pt.prov].filter(Boolean).join(" · ")||"Partida")+" — "+lgN(lgPq(pt,t)[k])+"</option>").join("")}
+function lgMkForm(p){const f=LG.mk,c=p.comp||{},cfg=lgCfg();
+  /* diseños con camisetas y pantalones serigrafiados de la misma talla; primero el que permite montar más */
+  const serBy=(pid,d)=>{const o={};if(pid)lgPartsOf(pid).filter(pt=>lgPtEst(pt)==="activa"&&lgDisOf(pt)===d).forEach(pt=>LG_T.forEach(t=>o[t]=(o[t]||0)+lgPq(pt,t).ser));return o};
+  const cap=d=>{const a=serBy(c.cam,d),b=serBy(c.pan,d);return LG_T.reduce((x,t)=>x+Math.min(a[t]||0,b[t]||0),0)};
+  const dset=[...new Set([c.cam,c.pan].flatMap(pid=>pid?lgPartsOf(pid).filter(pt=>lgPtEst(pt)==="activa").map(lgDisOf):[]))].filter(d=>d&&cap(d)>0).sort((x,y)=>cap(y)-cap(x)||y.localeCompare(x));
+  const dis=f.dis&&dset.includes(f.dis)?f.dis:dset[0]||"";f.dis=dis;
+  const first=(pid,t,k,d)=>{const pt=pid&&lgPartsOf(pid).find(pt=>lgPtEst(pt)==="activa"&&(d==null||lgDisOf(pt)===d)&&lgPq(pt,t)[k]>0);return pt?pt.id:""};
+  return '<div class="lgpform"><h4 class="wide lgh">Montar kits</h4><div class="lgform"><label>Diseño<select id="lgMkDis">'+(dset.length?dset.map(d=>'<option value="'+esc(d)+'"'+(d===dis?" selected":"")+">"+esc(d)+" · hasta "+lgN(cap(d))+" kits</option>").join(""):'<option value="">No hay camisetas y pantalones serigrafiados del mismo diseño</option>')+'</select></label><label class="w">Nota<input id="lgMkNote" maxlength="120" value="'+esc(f.note||"")+'" placeholder="Opcional"></label></div>'
+    +'<p class="sub">Camiseta y pantalón tienen que ser del mismo diseño y estar serigrafiados; la talla del pantalón es la de la camiseta. Lo montado se resta de cada partida y se suma a los kits del almacén.</p>'
+    +'<div class="tablebox"><table class="lginv lgptq"><thead><tr><th>Talla</th><th>Kits</th><th>Camisetas de</th><th>Pantalones de</th>'+(c.med?"<th>Medias de</th>":"")+"</tr></thead><tbody>"
+    +LG_T.map(t=>{const R=f.rows[t]=f.rows[t]||{};if(!R.cam||!(LG.part[R.cam]&&lgDisOf(LG.part[R.cam])===dis))R.cam=first(c.cam,t,"ser",dis);if(!R.pan||!(LG.part[R.pan]&&lgDisOf(LG.part[R.pan])===dis))R.pan=first(c.pan,t,"ser",dis);const mt=cfg.med[t];if(c.med&&!R.med)R.med=first(c.med,mt,"sin",null);
+      return '<tr><td class="nm"><b>'+t+'</b></td><td><input type="number" min="0" step="1" inputmode="numeric" data-lgmkn="'+t+'" value="'+(R.n||"")+'" aria-label="Kits de la talla '+t+'"></td>'
+        +'<td><select data-lgmks="'+t+'|cam"><option value="">—</option>'+lgMkOpts(c.cam,t,"ser",dis,R.cam)+"</select></td>"
+        +'<td><select data-lgmks="'+t+'|pan"><option value="">—</option>'+lgMkOpts(c.pan,t,"ser",dis,R.pan)+"</select></td>"
+        +(c.med?'<td><select data-lgmks="'+t+'|med"><option value="">—</option>'+lgMkOpts(c.med,mt,"sin",null,R.med)+'</select> <small class="muted">'+esc(mt||"")+"</small></td>":"")+"</tr>"}).join("")+"</tbody></table></div>"
+    +'<div class="hea"><button class="btn primary" type="button" data-lgmksave>Montar</button><button class="btn" type="button" data-lgmkcancel>Cancelar</button></div></div>'}
+function lgMkRead(){const f=LG.mk;if(!f)return;const d=$("lgMkDis");if(d)f.dis=d.value;const n=$("lgMkNote");if(n)f.note=n.value.trim();
+  document.querySelectorAll("[data-lgmkn]").forEach(x=>{const R=f.rows[x.dataset.lgmkn]=f.rows[x.dataset.lgmkn]||{};R.n=Math.max(0,Math.round(+x.value||0))});
+  document.querySelectorAll("[data-lgmks]").forEach(x=>{const [t,k]=x.dataset.lgmks.split("|");const R=f.rows[t]=f.rows[t]||{};R[k]=x.value})}
+async function lgMkSave(){if(!lgPtCan()){CE_SOLO_LECTURA();return}if(!S.db){toast("No se puede guardar en esta vista");return}lgMkRead();const f=LG.mk,p=LG.prod[f.kid];if(!p)return;const c=p.comp||{},cfg=lgCfg();
+  const rows=LG_T.map(t=>Object.assign({t},f.rows[t]||{})).filter(r=>r.n>0);if(!rows.length){toast("Pon cuántos kits montas en alguna talla");return}
+  /* lo que se resta de cada partida, por talla y por columna */
+  const take={};const put=(id,t,k,n)=>{take[id]=take[id]||{};const o=take[id][t]=take[id][t]||{};o[k]=(o[k]||0)+n};
+  for(const r of rows){if(!r.cam||!r.pan){toast("Talla "+r.t+": elige la partida de camisetas y la de pantalones");return}if(c.med&&!r.med){toast("Talla "+r.t+": elige la partida de medias");return}
+    const pc=LG.part[r.cam],pp=LG.part[r.pan];if(!pc||!pp||lgDisOf(pc)!==lgDisOf(pp)){toast("Talla "+r.t+": camiseta y pantalón tienen que ser del mismo diseño");return}
+    put(r.cam,r.t,"ser",r.n);put(r.pan,r.t,"ser",r.n);if(c.med){r.mt=cfg.med[r.t]||"";put(r.med,r.mt,"sin",r.n)}}
+  for(const [id,T] of Object.entries(take)){const pt=LG.part[id];for(const [t,o] of Object.entries(T))for(const [k,n] of Object.entries(o)){const have=lgPq(pt,t)[k];if(n>have){toast("No hay bastantes en «"+[pt.temp,pt.prov].filter(Boolean).join(" ")+"» talla "+t+": "+lgN(have)+(k==="ser"?" serigrafiadas":" en almacén")+", pides "+lgN(n));return}}}
+  const me=await ingMe().catch(()=>({}));const by=(me&&(me.name||me.email))||"";const kid="km"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);const tot=rows.reduce((a,r)=>a+r.n,0);
+  LG.busy=true;try{
+    for(const [id,T] of Object.entries(take)){const pt=LG.part[id];const q=JSON.parse(JSON.stringify(pt.q||{}));let n=0;Object.entries(T).forEach(([t,o])=>Object.entries(o).forEach(([k,v])=>{q[t]=q[t]||{};q[t][k]=(q[t][k]||0)-v;n+=v}));
+      await lgPtPut(id,Object.assign({},pt,{q}),"Montaje de "+lgN(tot)+" «"+p.n+"»: salen "+lgN(n)+" uds")}
+    const doc={kid:p.id,dis:f.dis||"",note:f.note||"",at:new Date().toISOString(),by,rows:rows.map(r=>({t:r.t,n:r.n,cam:r.cam,pan:r.pan,med:r.med||"",mt:r.mt||""}))};
+    await saved("lgkpart:"+kid,()=>S.db.collection("lgkpart").doc(kid).set(doc),"montaje");LG.kpart[kid]=Object.assign({id:kid},doc);
+    for(const r of rows){const aid=lgKitArtId(p.id,r.t);if(!LG.arts[aid]){const a={cat:"Ropa",ub:"",ini:{},n:p.n,t:r.t,pid:p.id,fam:p.cubre||""};await S.db.collection("lgart").doc(aid).set(a);LG.arts[aid]=Object.assign({id:aid},a)}
+      await lgMove({k:"mon",a:aid,q:r.n,from:null,to:"alm",note:"Montaje "+(f.dis?"diseño "+f.dis:"")},lgCan("inventario")?"inventario":"configuracion")}
+    LG.mk=null;toast("Montados "+lgN(tot)+" kits")}catch(e){toast("No se pudo completar el montaje: revisa las partidas")}LG.busy=false;renderLgInv()}
 function renderLgInv(){if($("view-lginv").hidden)return;const st=lgStockAll();const A=Object.values(LG.arts);const cats=[...new Set(A.map(a=>a.cat))];
   const P=Object.values(LG.prod),un=A.filter(x=>!x.pid),can=lgCan("configuracion"),dep=LG.inv.cat||"ropa";
   $("lgInvCats").innerHTML=LG_DEPS.map(([k,l])=>'<button type="button" class="incpill" data-lgcat="'+k+'" aria-pressed="'+(dep===k)+'">'+esc(l)+' <span class="n">'+P.filter(p=>p.dep===k).length+'</span></button>').join("");
   const q=LG.inv.q.trim().toLowerCase();
-  const L=P.filter(p=>p.dep===dep&&(!q||(p.n+" "+lgTipo(p.tipo)[1]+" "+(p.col||"")+" "+(p.prov||"")).toLowerCase().includes(q))).sort((x,y)=>(LG_TIPOS.findIndex(t=>t[0]===x.tipo)-LG_TIPOS.findIndex(t=>t[0]===y.tipo))||x.n.localeCompare(y.n,"es"));
+  const L=P.filter(p=>(p.dep===dep||(dep==="medias"&&p.dep==="ropa"&&p.tipo==="medias"))&&(!q||(p.n+" "+lgTipo(p.tipo)[1]+" "+(p.col||"")+" "+(p.prov||"")).toLowerCase().includes(q))).sort((x,y)=>(LG_TIPOS.findIndex(t=>t[0]===x.tipo)-LG_TIPOS.findIndex(t=>t[0]===y.tipo))||x.n.localeCompare(y.n,"es"));
   $("lgInvCount").textContent=L.length+" productos";
   let h="";
   if(un.length)h+='<div class="lgal hot">'+un.length+' artículos sin producto (del inventario antiguo). Se quitan con «Vaciar inventario» en Configuración › General.</div>';
   if(can&&!LG.pf)h+='<div class="hea"><button class="btn primary" type="button" data-lgnewprod>Nuevo producto</button>'+(dep==="ropa"?'<button class="btn" type="button" data-lgnewkit>Nuevo kit</button>':"")+"</div>";
   if(LG.pf)h+=lgProdForm();
-  if(!P.length&&!un.length)h+='<div class="eqempty"><h3 class="wide" style="margin:0">Todavía no hay productos</h3><p>Crea el primero con «Nuevo producto». Los kits se crean después, con «Nuevo kit», eligiendo su camiseta, su pantalón y sus medias.</p></div>';
+  if(!P.length&&!un.length)h+='<div class="eqempty"><h3 class="wide" style="margin:0">Todavía no hay productos</h3><p>Crea el primero con «Nuevo producto» y añádele sus partidas. Los kits se crean después, con «Nuevo kit», y se montan desde el kit.</p></div>';
   const PN=id=>(LG.prod[id]||{}).n;
-  const kitRow=p=>{const c=p.comp||{},open=LG.inv.open===p.id;const cfg=lgCfg();const tot=LG_T.reduce((a,t)=>a+lgKitStock(p,t,st).alm,0);
-    const parts=[["cam","Camiseta"],["pan","Pantalón"],["med","Medias"]].map(([k,l])=>c[k]?(PN(c[k])||"(producto borrado)"):"sin "+l.toLowerCase());
-    let r='<div class="lgprow lgkit'+(open?" open":"")+'" data-lgprod="'+esc(p.id)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span><b>'+esc(p.n)+'</b> <span class="lgkitb">Kit</span> <small>'+esc(parts.join(" + "))+(p.cubre?" · cuenta como "+esc((LG_CUBRE_KIT.find(x=>x[0]===p.cubre)||[,p.cubre])[1]):"")+"</small></span>"+(p.act===false?'<span class="lgnc">Inactivo</span>':"")+'<span class="lgpt"><b>'+lgN(tot)+"</b> kits</span></div>";
-    if(open){const v=(pid,t)=>{const a=pid&&lgVarOf(pid,t);return a?lgN(+((st[a.id]||{}).alm)||0):"—"};
-      r+='<div class="tablebox lgpv"><table class="lginv"><thead><tr><th>Talla</th><th>Camiseta</th><th>Pantalón</th><th>Medias</th><th>Kits en almacén</th></tr></thead><tbody>'+LG_T.map(t=>'<tr><td class="nm"><b>'+t+"</b></td><td>"+v(c.cam,t)+"</td><td>"+v(c.pan,t)+"</td><td>"+v(c.med,cfg.med[t])+' <small class="muted">'+esc(cfg.med[t]||"")+"</small></td><td><b>"+lgN(lgKitStock(p,t,st).alm)+"</b></td></tr>").join("")+'</tbody></table><p class="sub">Los kits salen de lo que haya de cada pieza en el almacén: no tienen stock propio. La talla de medias de cada talla se cambia en Configuración › Medias.</p>'+(can?'<div class="hea"><button class="btn sm" type="button" data-lgpedit="'+esc(p.id)+'">Editar kit</button></div>':"")+"</div>"}
-    return r};
-  h+=L.map(p=>{if(p.tipo==="kit")return kitRow(p);const vs=lgProdVars(p.id),open=LG.inv.open===p.id,tot=lgProdTot(p.id);
+  if(lgPartDep(dep)){const V=L.filter(lgIsPartProd).reduce((a,p)=>{const o=lgProdSum(p.id);a.s+=o.stock;a.p+=o.pend;a.v+=o.valor;return a},{s:0,p:0,v:0});
+    const K=dep==="ropa"?L.filter(p=>p.tipo==="kit").reduce((a,p)=>{const k=lgKitVal(p.id,st);a.n+=k.n;a.v+=k.v;return a},{n:0,v:0}):{n:0,v:0};
+    if(V.s||V.p||K.n)h+='<div class="lgtot"><span><b>'+lgN(V.s)+"</b> uds sueltas en stock</span>"+(K.n?"<span><b>"+lgN(K.n)+"</b> kits montados</span>":"")+(V.p?"<span><b>"+lgN(V.p)+"</b> pendientes de llegar</span>":"")+"<span>Valor del stock <b>"+eur(V.v+K.v)+"</b>"+(K.v?' <small class="muted">(kits '+eur(K.v)+")</small>":"")+"</span></div>"}
+  const kitRow=p=>lgKitRow(p,st,can);
+  const partRow=p=>lgPartProdRow(p,can);
+  h+=L.map(p=>{if(p.tipo==="kit")return kitRow(p);if(lgIsPartProd(p))return partRow(p);const vs=lgProdVars(p.id),open=LG.inv.open===p.id,tot=lgProdTot(p.id);
     let r='<div class="lgprow'+(open?" open":"")+'" data-lgprod="'+esc(p.id)+'" role="button" tabindex="0" aria-expanded="'+open+'"><span><b>'+esc(p.n)+"</b> <small>"+esc(lgTipo(p.tipo)[1])+(p.col?" · "+esc(p.col):"")+(p.prov?" · "+esc(p.prov):"")+"</small></span>"+(p.act===false?'<span class="lgnc">Inactivo</span>':"")+'<span class="lgpt"><b>'+lgN(tot)+"</b> uds</span></div>";
     if(open){r+='<div class="tablebox lgpv"><table class="lginv"><thead><tr><th>Talla</th><th>Ubicación</th><th>Almacén</th><th>Serigrafía</th><th>En sedes</th><th>Total</th></tr></thead><tbody>'+vs.slice().sort((x,y)=>lgTalOrd(x.t)-lgTalOrd(y.t)).map(v=>{const sv=st[v.id]||{};const sed=lgSum(sv)-(+sv.alm||0)-(+sv.seri||0);return '<tr data-lgart="'+esc(v.id)+'"><td class="nm"><b>'+esc(lgTalN(v.t))+"</b>"+(v.nc?' <span class="lgnc">Sin contar</span>':"")+"</td><td>"+esc(v.ub||"—")+"</td><td><b>"+lgN(+sv.alm||0)+"</b></td><td>"+(sv.seri?lgN(sv.seri):"—")+"</td><td>"+(sed?lgN(sed):"—")+"</td><td>"+lgN(lgSum(sv))+"</td></tr>"}).join("")+"</tbody></table>"+(can?'<div class="hea"><button class="btn sm" type="button" data-lgpedit="'+esc(p.id)+'">Editar producto</button></div>':"")+"</div>"}
     return r}).join("");
@@ -6841,21 +6993,22 @@ function lgKitForm(){const f=LG.pf,c=f.comp||{};const P=Object.values(LG.prod).f
   const sel=(k,l,tipos)=>{const o=P.filter(p=>tipos.includes(p.tipo));return '<label>'+l+'<select id="lgKf_'+k+'"><option value="">— Elige —</option>'+o.map(p=>'<option value="'+esc(p.id)+'"'+(c[k]===p.id?" selected":"")+">"+esc(p.n)+(p.col?" · "+esc(p.col):"")+"</option>").join("")+"</select></label>"};
   return '<div class="lgpform"><h4 class="wide lgh">'+(f.id?"Editar kit":"Nuevo kit")+'</h4><div class="lgform">'
     +'<label class="w">Nombre<input id="lgPfN" maxlength="90" value="'+esc(f.n||"")+'" placeholder="Ej.: Minikit 2027"></label>'
-    +sel("cam","Camiseta",["camiseta","portero"])+sel("pan","Pantalón",["pantalon"])+sel("med","Medias",["medias"])
+    +sel("cam","Camiseta",["camiseta","portero"])+sel("pan","Pantalón",["pantalon"])+sel("med","Medias (opcional)",["medias"])
     +'<label>Cuenta en Necesidades como<select id="lgPfCub"><option value="">No cuenta</option>'+LG_CUBRE_KIT.map(([k,l])=>'<option value="'+k+'"'+(f.cubre===k?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>"
     +'<label class="chk"><input type="checkbox" id="lgPfAct"'+(f.act!==false?" checked":"")+"> Activo</label></div>"
-    +(P.length?"":'<p class="sub">Primero crea los productos de camiseta, pantalón y medias.</p>')
+    +(P.length?"":'<p class="sub">Primero crea los productos de camiseta y pantalón (y las medias en su apartado).</p>')
     +'<div class="hea"><button class="btn primary" type="button" data-lgpsave>Guardar kit</button><button class="btn" type="button" data-lgpcancel>Cancelar</button>'+(f.id?'<button class="btn" type="button" data-lgpdel style="margin-left:auto">Borrar kit</button>':"")+"</div></div>"}
-function lgProdForm(){const f=LG.pf;if(f.tipo==="kit")return lgKitForm();const tp=lgTipo(f.tipo);const dep=f.dep||tp[2];const tipos=LG_TIPOS.filter(x=>x[2]===dep&&x[0]!=="kit");const tal=LG_TAL[tp[3]]||[""];
+function lgProdForm(){const f=LG.pf;if(f.tipo==="kit")return lgKitForm();const tp=lgTipo(f.tipo);const dep=f.dep||tp[2];const PD=lgPartDep(dep);const tipos=LG_TIPOS.filter(x=>x[2]===dep&&x[0]!=="kit");const tal=LG_TAL[tp[3]]||[""];
   const provs=[...new Set(["Adidas","FutbolEmotion","Guerrero","China (Curry)"].concat(Object.values(LG.prod).map(p=>p.prov).filter(Boolean)))];
   return '<div class="lgpform"><h4 class="wide lgh">'+(f.id?"Editar producto":"Nuevo producto")+'</h4><div class="lgform">'
     +'<label>Departamento<select id="lgPfDep">'+LG_DEPS.map(([k,l])=>'<option value="'+k+'"'+(dep===k?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>"
     +'<label>Tipo<select id="lgPfTipo">'+tipos.map(x=>'<option value="'+x[0]+'"'+(f.tipo===x[0]?" selected":"")+">"+esc(x[1])+"</option>").join("")+"</select></label>"
     +'<label class="w">Nombre<input id="lgPfN" maxlength="90" value="'+esc(f.n||"")+'" placeholder="Ej.: Pantalón corto"></label>'
-    +'<label>Color<input id="lgPfCol" maxlength="30" value="'+esc(f.col||"")+'"></label>'
+    +(PD?"":'<label>Color<input id="lgPfCol" maxlength="30" value="'+esc(f.col||"")+'"></label>'
     +'<label>Proveedor<input id="lgPfProv" list="lgPfProvL" maxlength="40" value="'+esc(f.prov||"")+'"><datalist id="lgPfProvL">'+provs.map(p=>'<option value="'+esc(p)+'">').join("")+"</datalist></label>"
-    +'<label>Cuenta en Necesidades como<select id="lgPfCub"><option value="">No cuenta</option>'+LG_CUBRE.map(([k,l])=>'<option value="'+k+'"'+(f.cubre===k?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>"
-    +'<label class="chk"><input type="checkbox" id="lgPfAct"'+(f.act!==false?" checked":"")+"> Activo (se puede pedir)</label></div>"
+    +'<label>Cuenta en Necesidades como<select id="lgPfCub"><option value="">No cuenta</option>'+LG_CUBRE.map(([k,l])=>'<option value="'+k+'"'+(f.cubre===k?" selected":"")+">"+esc(l)+"</option>").join("")+"</select></label>")
+    +'<label class="chk"><input type="checkbox" id="lgPfAct"'+(f.act!==false?" checked":"")+"> Activo</label></div>"
+    +(PD?'<p class="sub">El proveedor, la temporada, el coste y las cantidades van en cada partida: se añaden al abrir el producto.</p>':"")
     +(tal[0]!==""?'<span class="inclab">Tallas</span><div class="lgdcs">'+tal.map(t=>'<label class="lgdc"><input type="checkbox" data-lgpt="'+esc(t)+'"'+((f.sz||[]).includes(t)?" checked":"")+"> "+esc(t)+"</label>").join("")+"</div>":"")
     +'<div class="hea"><button class="btn primary" type="button" data-lgpsave>Guardar producto</button><button class="btn" type="button" data-lgpcancel>Cancelar</button>'+(f.id?'<button class="btn" type="button" data-lgpdel style="margin-left:auto">Borrar producto</button>':"")+"</div></div></div>"}
 function lgPfRead(){const f=LG.pf;if(!f)return;const g=id=>{const e=$(id);return e?e.value:""};
@@ -6868,9 +7021,18 @@ async function lgProdSave(){if(!lgCan("configuracion")){CE_SOLO_LECTURA();return
     if(f.cubre){const o=lgKits().find(p=>p.cubre===f.cubre&&p.id!==f.id);if(o&&f.act!==false){toast("Ya hay un kit activo que cuenta como «"+(LG_CUBRE_KIT.find(x=>x[0]===f.cubre)||[,""])[1]+"»: "+o.n);return}}
     const id=f.id||("k-"+lgSlug(f.n)+"-"+Date.now().toString(36).slice(-4));const d={n:f.n,dep:"ropa",tipo:"kit",comp:{cam:c.cam||"",pan:c.pan||"",med:c.med||""},cubre:f.cubre||"",act:f.act!==false,sz:LG_T};
     if(!f.id){d.ca=new Date().toISOString();d.cb=S.me||""}else{const o=LG.prod[f.id]||{};if(o.ca){d.ca=o.ca;d.cb=o.cb||""}}
-    try{await S.db.collection("lgprod").doc(id).set(d);LG.pf=null;LG.inv.open=id;toast("Kit guardado");renderLgInv()}catch(e){toast("No se pudo guardar el kit")}return}
+    if(!c.cam||!c.pan){toast("Un kit lleva camiseta y pantalón");return}
+    try{await S.db.collection("lgprod").doc(id).set(d);
+      for(const t of LG_T){const aid=lgKitArtId(id,t);const o=LG.arts[aid];const a=Object.assign({},o||{cat:"Ropa",ub:"",ini:{}},{n:f.n,t,pid:id,fam:d.cubre});delete a.id;if(!o||o.n!==a.n||o.fam!==a.fam)await S.db.collection("lgart").doc(aid).set(a)}
+      LG.pf=null;LG.inv.open=id;toast("Kit guardado");renderLgInv()}catch(e){toast("No se pudo guardar el kit")}return}
   const tp=lgTipo(f.tipo);const dep=f.dep||tp[2];const tal=LG_TAL[tp[3]]||[""];
   const sizes=tp[3]==="none"?[""]:(f.sz||[]).filter(t=>tal.includes(t));if(!sizes.length){toast("Marca al menos una talla");return}
+  if(lgPartDep(dep)){/* Ropa y Medias: el stock va en las partidas, no en artículos */
+    const used=f.id?lgPartsOf(f.id).flatMap(pt=>Object.keys(pt.q||{}).filter(t=>{const q=lgPq(pt,t);return q.pend+q.sin+q.ser+q.env>0})):[];
+    const miss=used.find(t=>!sizes.includes(t));if(miss){toast("No se puede quitar la talla "+miss+": tiene unidades en alguna partida");return}
+    const id=f.id||("p-"+lgSlug(f.n+"-"+f.tipo)+"-"+Date.now().toString(36).slice(-4));const prod={n:f.n,dep,tipo:f.tipo,act:f.act!==false,sz:sizes};
+    if(!f.id){prod.ca=new Date().toISOString();prod.cb=S.me||""}else{const o=LG.prod[f.id]||{};if(o.ca){prod.ca=o.ca;prod.cb=o.cb||""}}
+    try{await S.db.collection("lgprod").doc(id).set(prod);LG.pf=null;LG.inv.open=id;toast("Producto guardado");renderLgInv()}catch(e){toast("No se pudo guardar el producto")}return}
   const id=f.id||("p-"+lgSlug(f.n+"-"+f.tipo+"-"+(f.col||""))+"-"+Date.now().toString(36).slice(-4));
   const vars=lgProdVars(id),have=new Set(vars.map(v=>v.t));const st=lgStockAll();
   const blocked=vars.filter(v=>!sizes.includes(v.t)&&lgSum(st[v.id]||{})>0);
@@ -6884,6 +7046,8 @@ async function lgProdSave(){if(!lgCan("configuracion")){CE_SOLO_LECTURA();return
     LG.pf=null;LG.inv.open=id;toast("Producto guardado");renderLgInv()}
   catch(e){toast("No se pudo guardar el producto")}}
 async function lgProdDel(){const f=LG.pf;if(!f||!f.id)return;if(!lgCan("configuracion")){CE_SOLO_LECTURA();return}
+  if(f.tipo==="kit"){const st=lgStockAll();if(lgProdVars(f.id).some(v=>lgSum(st[v.id]||{})>0)){toast("No se puede borrar: hay kits montados. Haz antes una baja o un recuento a 0");return}}
+  if(lgIsPartProd(f)&&lgPartsOf(f.id).length){toast("No se puede borrar: tiene partidas. Borra antes las partidas");return}
   if(f.tipo!=="kit"){const st=lgStockAll();if(lgProdVars(f.id).some(v=>lgSum(st[v.id]||{})>0)){toast("No se puede borrar: tiene stock. Haz antes una baja o un recuento a 0");return}
     const k=Object.values(LG.prod).find(p=>p.tipo==="kit"&&Object.values(p.comp||{}).includes(f.id));if(k){toast("No se puede borrar: lo usa el kit «"+k.n+"»");return}}
   if(!LG.pf.delAsk){LG.pf.delAsk=true;lgPfRead();renderLgInv();toast("Pulsa otra vez «Borrar» para confirmar");return}
@@ -6891,23 +7055,34 @@ async function lgProdDel(){const f=LG.pf;if(!f||!f.id)return;if(!lgCan("configur
 /* vaciar el inventario (y los pedidos, envíos, peticiones y preparaciones): solo quien puede cambiar la configuración */
 async function lgWipe(){if(!lgCan("configuracion")){CE_SOLO_LECTURA();return}if(!S.db){toast("No se puede guardar en esta vista");return}
   const t=$("lgWipeTxt");if(!t||t.value.trim().toUpperCase()!=="VACIAR"){if(t)t.focus();toast("Escribe VACIAR para confirmar");return}
-  const J=[["lgprod",LG.prod],["lgart",LG.arts],["lgmov",LG.movs],["lgped",LG.ped],["lgenv",LG.env],["lgpet",LG.pet],["lgprep",LG.prep]];
+  const J=[["lgprod",LG.prod],["lgpart",LG.part],["lgkpart",LG.kpart],["lgart",LG.arts],["lgmov",LG.movs],["lgped",LG.ped],["lgenv",LG.env],["lgpet",LG.pet],["lgprep",LG.prep]];
   const all=[];J.forEach(([c,m])=>Object.keys(m||{}).forEach(id=>all.push([c,id])));if(!all.length){toast("El inventario ya está vacío");return}
   LG.busy=true;renderLgCfg();let ok=0;
   for(let i=0;i<all.length;i+=20){await Promise.all(all.slice(i,i+20).map(([c,id])=>S.db.collection(c).doc(id).delete().then(()=>ok++).catch(()=>{})));setStatus("Vaciando… "+ok+"/"+all.length)}
   LG.busy=false;setStatus(ok===all.length?"Inventario vacío":"Borrados "+ok+" de "+all.length+": vuelve a pulsar para el resto");renderLgCfg()}
 $("view-lginv").addEventListener("click",e=>{let b;
+  if((b=e.target.closest("[data-lgptnew]"))){LG.pt={pid:b.dataset.lgptnew,est:"activa",q:{}};renderLgInv();return}
+  if((b=e.target.closest("[data-lgptedit]"))){const pt=LG.part[b.dataset.lgptedit];if(!pt)return;LG.pt=JSON.parse(JSON.stringify(pt));renderLgInv();return}
+  if((b=e.target.closest("[data-lgptrec]"))){lgPtReceive(b.dataset.lgptrec);return}
+  if((b=e.target.closest("[data-lgptsave]"))){lgPtSave();return}
+  if((b=e.target.closest("[data-lgptcancel]"))){LG.pt=null;renderLgInv();return}
+  if((b=e.target.closest("[data-lgptdel]"))){lgPtDel();return}
+  if((b=e.target.closest("[data-lgmk]"))){LG.mk={kid:b.dataset.lgmk,rows:{},dis:""};renderLgInv();return}
+  if((b=e.target.closest("[data-lgmksave]"))){lgMkSave();return}
+  if((b=e.target.closest("[data-lgmkcancel]"))){LG.mk=null;renderLgInv();return}
   if((b=e.target.closest("[data-lgnewkit]"))){LG.pf={dep:"ropa",tipo:"kit",comp:{},act:true};renderLgInv();return}
   if((b=e.target.closest("[data-lgpdel]"))){lgProdDel();return}
-  if((b=e.target.closest("[data-lgnewprod]"))){LG.pf={dep:LG.inv.cat||"ropa",tipo:"",sz:[]};LG.pf.tipo=(LG_TIPOS.find(x=>x[2]===LG.pf.dep)||LG_TIPOS[0])[0];renderLgInv();return}
+  if((b=e.target.closest("[data-lgnewprod]"))){LG.pf={dep:LG.inv.cat||"ropa",tipo:"",sz:[]};LG.pf.tipo=(LG_TIPOS.find(x=>x[2]===LG.pf.dep&&x[0]!=="kit")||LG_TIPOS[1])[0];renderLgInv();return}
   if((b=e.target.closest("[data-lgpedit]"))){const p=LG.prod[b.dataset.lgpedit];if(!p)return;LG.pf=Object.assign({},p,{id:b.dataset.lgpedit,sz:lgProdVars(p.id).map(v=>v.t)});renderLgInv();return}
   if((b=e.target.closest("[data-lgpcancel]"))){LG.pf=null;renderLgInv();return}
   if((b=e.target.closest("[data-lgpsave]"))){lgProdSave();return}
   if((b=e.target.closest("[data-lgart]"))){LG.panel=b.dataset.lgart;lgPanelRender();return}
-  if((b=e.target.closest("[data-lgprod]"))){if(LG.pf)return;LG.inv.open=LG.inv.open===b.dataset.lgprod?"":b.dataset.lgprod;renderLgInv();return}
+  if((b=e.target.closest("[data-lgprod]"))){if(LG.pf||LG.pt||LG.mk)return;LG.inv.open=LG.inv.open===b.dataset.lgprod?"":b.dataset.lgprod;renderLgInv();return}
 });
-$("view-lginv").addEventListener("change",e=>{const t=e.target;if(!LG.pf)return;
-  if(t.id==="lgPfDep"){lgPfRead();LG.pf.dep=t.value;LG.pf.tipo=(LG_TIPOS.find(x=>x[2]===t.value)||LG_TIPOS[0])[0];LG.pf.sz=[];renderLgInv()}
+$("view-lginv").addEventListener("change",e=>{const t=e.target;
+  if(LG.mk&&(t.id==="lgMkDis")){lgMkRead();renderLgInv();return}
+  if(!LG.pf)return;
+  if(t.id==="lgPfDep"){lgPfRead();LG.pf.dep=t.value;LG.pf.tipo=(LG_TIPOS.find(x=>x[2]===t.value&&x[0]!=="kit")||LG_TIPOS[1])[0];LG.pf.sz=[];renderLgInv()}
   else if(t.id==="lgPfTipo"){lgPfRead();LG.pf.tipo=t.value;LG.pf.dep=lgTipo(t.value)[2];LG.pf.sz=[];renderLgInv()}});
 function lgPanelRender(){const a=LG.arts[LG.panel];const p=$("lgPanel");if(!a){p.hidden=true;$("lgScrim").hidden=true;return}p.hidden=false;$("lgScrim").hidden=false;
   const st=lgStockAll()[a.id]||{};const cfg=lgCfg();const ro=!lgCan("inventario");
@@ -6941,8 +7116,8 @@ function renderLgCfg(){if($("view-lgcfg").hidden)return;const c=lgCfg();const ro
   $("lgCfgTabs").innerHTML=tabs.map(([k,l])=>'<button type="button" role="tab" data-lgct="'+k+'" aria-selected="'+(LG.cfgTab===k)+'" aria-pressed="'+(LG.cfgTab===k)+'">'+l+"</button>").join("");
   let h="";const T=LG.cfgTab;
   if(T==="gen")h='<div class="lgform lgcard"><label>Margen de seguridad (%)<input type="number" min="0" max="100" step="1" data-lgc="margin" value="'+c.margin+'"'+dis+'></label><label>Objetivo de la temporada (registros)<input type="number" min="0" step="100" data-lgc="objetivo" value="'+c.objetivo+'"'+dis+'></label><label>Se calcula<select data-lgc="unidad"'+dis+'><option value="insc"'+(c.unidad==="insc"?" selected":"")+'>Un kit y un welcome pack por inscripción</option><option value="sem"'+(c.unidad==="sem"?" selected":"")+'>Un kit y un welcome pack por cada semana inscrita</option></select></label><label>Stock mínimo en sede por talla<input type="number" min="0" data-lgc="mini.talla" value="'+c.mini.talla+'"'+dis+'></label><label>Stock mínimo de lanyards por color<input type="number" min="0" data-lgc="mini.lanyard" value="'+c.mini.lanyard+'"'+dis+'></label></div><p class="sub">El stock mínimo en sede se usará en Envíos a sedes (próximamente) para proponer reposiciones.</p>';
-  if(T==="gen"&&!ro){const n=[LG.prod,LG.arts,LG.movs,LG.ped,LG.env,LG.pet,LG.prep].reduce((a,m)=>a+Object.keys(m||{}).length,0);
-    h+='<div class="lgcard lgwipe"><h4 class="wide lgh">Vaciar inventario</h4><p class="sub">Borra todos los productos, kits, tallas, movimientos, pedidos, envíos, peticiones y preparaciones ('+nfmt(n)+' registros). La configuración no se toca. Queda copia en la papelera del servidor.</p><div class="filters"><input id="lgWipeTxt" placeholder="Escribe VACIAR" autocomplete="off" aria-label="Escribe VACIAR para confirmar"><button class="btn" type="button" data-lgwipe'+(LG.busy||!n?" disabled":"")+'>'+(LG.busy?"Vaciando…":"Vaciar inventario")+"</button></div></div>"}
+  if(T==="gen"&&!ro){const n=[LG.prod,LG.part,LG.kpart,LG.arts,LG.movs,LG.ped,LG.env,LG.pet,LG.prep].reduce((a,m)=>a+Object.keys(m||{}).length,0);
+    h+='<div class="lgcard lgwipe"><h4 class="wide lgh">Vaciar inventario</h4><p class="sub">Borra todos los productos, partidas, kits, montajes, tallas, movimientos, pedidos, envíos, peticiones y preparaciones ('+nfmt(n)+' registros). La configuración no se toca. Queda copia en la papelera del servidor.</p><div class="filters"><input id="lgWipeTxt" placeholder="Escribe VACIAR" autocomplete="off" aria-label="Escribe VACIAR para confirmar"><button class="btn" type="button" data-lgwipe'+(LG.busy||!n?" disabled":"")+'>'+(LG.busy?"Vaciando…":"Vaciar inventario")+"</button></div></div>"}
   if(T==="kits"){h='<div class="tablebox"><table class="lgcfgt"><thead><tr><th>Modalidad</th>'+LG_KITS.map(([,l])=>"<th>"+l+"</th>").join("")+"<th>Kit de los extras</th>"+LG_WPI.map(([,l])=>"<th>"+l+"</th>").join("")+"</tr></thead><tbody>";
     LG_MODS.forEach(([m,l])=>{h+='<tr><td class="nm"><b>'+l+"</b></td>"+LG_KITS.map(([K])=>'<td><input class="lgnum" type="number" min="0" max="5" data-lgkit="'+m+"|"+K+'" value="'+((c.kits[m]||{})[K]||0)+'"'+dis+"></td>").join("")+'<td><select data-lgxk="'+m+'"'+dis+">"+LG_KITS.map(([K,l])=>'<option value="'+K+'"'+((c.xk[m]||"minikit")===K?" selected":"")+">"+l+"</option>").join("")+"</select></td>"+LG_WPI.map(([k])=>'<td><input type="checkbox" data-lgwp="'+m+"|"+k+'"'+((c.wp[m]||[]).includes(k)?" checked":"")+dis+"></td>").join("")+"</tr>"});
     h+='</tbody></table></div><p class="sub">Número de kits de cada tipo, de qué kit son los extras que se compran (Uniforme Oficial Adidas) y lo que lleva el welcome pack de cada modalidad. Cada kit lleva sus medias. En institucional, el tipo de kit se elige por campus:</p>';
@@ -7202,7 +7377,7 @@ function lgPickArt(f,t,st){const tt=t||"";const C=Object.values(LG.arts).filter(
   C.sort((a,b)=>(+((st[b.id]||{}).alm)||0)-(+((st[a.id]||{}).alm)||0));return C[0]||null}
 function lgPrepList(sc){const {N}=lgNeeds(sc);const st=lgStockAll();const out=[];const order=k=>{const f=k.split("|")[0];return f.endsWith("-kit")?0:f.endsWith("-med")?1:f.startsWith("portero")||f==="jersey"?2:3};
   Object.keys(N).sort((a,b)=>order(a)-order(b)||a.localeCompare(b)).forEach(k=>{const [f,t]=k.split("|");const q=N[k];if(!q)return;
-    const kp=lgKitFor(f);if(kp){const c=kp.comp||{};[["cam","camiseta",t],["pan","pantalón",t],["med","medias",lgCfg().med[t]||""]].forEach(([x,l,tt])=>{if(c[x])out.push({k:k+"|"+x,f,t:tt,q,a:lgVarOf(c[x],tt),lbl:l})});return}
+    const kp=lgKitFor(f);if(kp){out.push({k,f,t,q,a:Object.values(LG.arts).find(a=>a.pid===kp.id&&a.t===t)||null,lbl:"kit montado"});return}
     if(f.endsWith("-kit")){/* kit: conjunto si hay; si no, camiseta + pantalón */const set=lgPickArt(f.replace("-kit","-set"),t,st);const hs=set?(+((st[set.id]||{}).alm)||0):0;
       if(set&&hs>=q){out.push({k,f,t,q,a:set});return}
       const c=lgPickArt(f.replace("-kit","-cam"),t,st),p=lgPickArt(f.replace("-kit","-pan"),t,st);
