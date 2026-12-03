@@ -178,4 +178,10 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **Productos:** Equipaciones (Ropa y Medias) y Material (Material y TBC, como estaban).
   - Cada producto de Ropa dice si es de **Jugador o Staff**; la de staff va igual que la de jugador (con partidas) y también tendrá sus kits.
   - **Filtros** en Equipaciones y Kits: para (jugador/staff), tipo, diseño, proveedor, stock y activos.
+- **03/12 · Kits rehechos (decisión de Pau):**
+  - **El kit dice qué productos lleva:** nombre, Jugador o Staff, qué camiseta, qué pantalón y qué medias (solo productos de su misma clase, jugador o staff) y a qué necesidad cuenta.
+  - **Cada partida de kits es un montaje:** se elige de qué **partida** de cada producto salen las camisetas, los pantalones y las medias, y cuántos kits se han montado de cada talla. El pantalón solo puede ser de una partida del **mismo diseño** que la camiseta; solo cuentan las serigrafiadas. Al lado de cada talla sale el máximo que permiten esas partidas («Montar el máximo» lo rellena).
+  - Al guardar, se resta de las partidas y los kits entran en el almacén. La partida queda con fecha, quién, diseño y de qué partidas salió.
+  - **Deshacer partida:** devuelve las piezas a sus partidas y saca los kits del almacén (solo si siguen todos en el almacén).
+  - Dentro del kit se ven los kits del almacén por talla (pulsando una talla se manda a sede, se registra una devolución o se cuenta).
 
