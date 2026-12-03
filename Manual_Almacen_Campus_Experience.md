@@ -173,4 +173,9 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - Años y fechas desde **2025** (antes no existía el proyecto).
   - Una partida hecha **a mano** solo lleva almacén sin serigrafiar y serigrafiadas: **sin pendientes, sin fecha estimada y sin «en serigrafía»**. Lo pendiente y la fecha estimada solo vendrán de Entradas.
   - **Serigrafía, después de crear la partida:** «Enviar a serigrafía» (de sin serigrafiar a en serigrafía) y «Vuelta de serigrafía» (de en serigrafía a serigrafiadas), por talla. Queda en el historial.
+- **03/12 · Estructura del inventario (decisión de Pau):**
+  - **Superproductos:** Kits (de jugador y de staff).
+  - **Productos:** Equipaciones (Ropa y Medias) y Material (Material y TBC, como estaban).
+  - Cada producto de Ropa dice si es de **Jugador o Staff**; la de staff va igual que la de jugador (con partidas) y también tendrá sus kits.
+  - **Filtros** en Equipaciones y Kits: para (jugador/staff), tipo, diseño, proveedor, stock y activos.
 
