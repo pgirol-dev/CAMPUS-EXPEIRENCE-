@@ -2733,8 +2733,8 @@ const CAMPS=[{id:"mad",n:"Madrid",kind:"madrid",ev:[EVENT]},
   {id:"alm",n:"Almería",kind:"nac",ev:["Campus Experience Almería 2027","Campus Experience Almeria 2027"]},
   {id:"ali",n:"Alicante",kind:"nac",ev:["Campus Experience Alicante 2027"]},
   {id:"tor",n:"Torrevieja",kind:"nac",ev:["Campus Experience Torrevieja 2027"]}
-  ,{id:"yep",n:"Yepes",kind:"inst",ev:["Campus Experience Institucional Yepes 2027"]},
-  {id:"arg",n:"Argés",kind:"inst",ev:["Campus Experience Institucional Argés 2027","Campus Experience Institucional Arges 2027"]}
+  ,{id:"yep",n:"Yepes",kind:"inst",bank:"san",ev:["Campus Experience Institucional Yepes 2027"]},
+  {id:"arg",n:"Argés",kind:"inst",bank:"san",ev:["Campus Experience Institucional Argés 2027","Campus Experience Institucional Arges 2027"]}
   // institucionales: el nombre del evento en Zoho (Event_Name). Las inscripciones de prueba siguen las mismas reglas de estado que el resto
 ];
 const EVS="("+CAMPS.flatMap(c=>c.ev).map(e=>"'"+e.replace(/'/g,"\\'")+"'").join(",")+")";
@@ -6366,9 +6366,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-incfrom]")
    (aaaammddhhmm, en UTC); si no la trae, se usa la hora en que Books registró la factura y se marca como aproximada.
    Cuadrar un día guarda quién y cuándo, el total y las facturas de ese momento: si después cambia, el día pasa a «Revisar». */
 var ING={f:"pend",q:"",camp:"",open:new Set(),docs:{},me:null,bank:"san",mv:{},mvOpen:null,sel:new Set()};
-/* bancos: Santander (Madrid y nacionales), Sabadell (institucionales), LaCaixa (Andorra, que factura en ISL Agency) */
-const ING_BANKS=[["san","Santander","Madrid y nacionales"],["sab","Sabadell","Institucionales"],["cai","LaCaixa","Andorra"]];
-const ingBankOf=o=>(o.i||o.cn)._org===BOOKS_ORG_AND?"cai":sedeOfCamp(o.camp)==="inst"?"sab":"san";
+/* bancos: Santander (Madrid, nacionales, Yepes y Argés), Sabadell (el resto de institucionales), LaCaixa (Andorra, que factura en ISL Agency). Un campus puede llevar su banco en CAMPS (bank) */
+const ING_BANKS=[["san","Santander","Madrid, nacionales, Yepes y Argés"],["sab","Sabadell","Otros institucionales"],["cai","LaCaixa","Andorra"]];
+const ingCampBank=id=>{const c=CAMPS.find(x=>x.id===id);return c&&c.bank?c.bank:sedeOfCamp(id)==="inst"?"sab":"san"};
+const ingBankOf=o=>(o.i||o.cn)._org===BOOKS_ORG_AND?"cai":ingCampBank(o.camp);
 const ingDocKey=(bank,day)=>bank==="san"?"d"+day:"d"+day+"-"+bank;
 const ING_TZ=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 function ingLocal(d){const p={};ING_TZ.formatToParts(d).forEach(x=>{p[x.type]=x.value});return {y:+p.year,m:+p.month,d:+p.day,h:+p.hour%24,mi:+p.minute}}
@@ -6417,7 +6418,7 @@ function renderIngresos(){
   document.documentElement.classList.toggle("no-ing-edit",!ingEdit());
   $("ingSub").textContent=INV.busy?"Leyendo Zoho Books…":"Cobros de Zoho Books por día de la plataforma de pago (de 23:00 a 22:59)"+(INV.at?" · actualizado a las "+INV.at.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"");
   $("ingRefresh").disabled=INV.busy;
-  const cs=CAMPS.filter(c=>ING.bank==="sab"?c.kind==="inst":c.kind!=="inst");$("ingCamp").innerHTML='<option value="">Todos los campus</option>'+cs.map(c=>'<option value="'+c.id+'"'+(ING.camp===c.id?" selected":"")+">"+esc(c.n)+"</option>").join("");
+  const cs=CAMPS.filter(c=>ING.bank==="cai"?true:ingCampBank(c.id)===ING.bank);$("ingCamp").innerHTML='<option value="">Todos los campus</option>'+cs.map(c=>'<option value="'+c.id+'"'+(ING.camp===c.id?" selected":"")+">"+esc(c.n)+"</option>").join("");
   if(INV.err&&!INV.list){$("ingBank").innerHTML="";$("ingBoxes").innerHTML="";$("ingCount").textContent="";$("ingList").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin datos de Zoho Books</h3><p>'+esc(INV.err)+"</p></div>";return}
   if(!INV.list){$("ingBoxes").innerHTML="";$("ingCount").textContent="";$("ingList").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Cargando cobros…</h3></div>';return}
   if(!CN.list&&!CN.busy&&!CN.err&&S.mcp)try{loadCN(false)}catch(e){}
