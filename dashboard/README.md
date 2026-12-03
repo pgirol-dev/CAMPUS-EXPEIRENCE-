@@ -65,6 +65,10 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 ## Captación (30 nov)
 - Origen de los jugadores y Códigos de descuento muestran el **top 20** (antes top 10). Las posiciones sin datos salen vacías y se irán llenando. La primera ocupa dos columnas dentro de la rejilla para que las 20 cajas queden cuadradas (7 filas de 3). Los datos ya traían hasta 40 entradas (`src` y `promo` en `ce_engine.js`).
 
+## Nacionalidad y país de residencia (3 dic)
+- **Nacionalidades** (Perfil) cuenta la **nacionalidad** del jugador (`Nationality`); el **mapamundi** de la Portada y los mapas de calor cuentan el **país donde vive** (dirección del contacto). Por eso pueden no coincidir: un jugador de nacionalidad francesa que vive en EE. UU. suma a EE. UU. en el mapamundi y a Francia en Nacionalidades.
+- Las nacionalidades se unifican con la misma tabla de nombres que los países (`natOf` con `PAIS_AL`): «Estados Unidos de América» y «Estados Unidos» cuentan juntas, igual que «Spain» y «España».
+
 ## Productos cancelados (30 nov)
 - Cada producto de una inscripción (`Campus_y_servicios_extra`) tiene el campo **`Estado`** (Confirmado, Cancelado, Pendiente de pago, Diferencia pendiente). Las líneas con **Estado = «Cancelado»** se descartan al leerlas en `dashboard.js` (en el código, no en el `where` de COQL): una semana cancelada no cuenta (registros, jugadores por semana, equipaciones, residencias…) y un extra cancelado no suma ni unidades ni importe.
 - La facturación sale del `Total` del pedido, que en el CRM ya descuenta lo cancelado (comprobado con Rayan Ibrahim: 2.734,75 € = suma de sus productos confirmados).
