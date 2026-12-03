@@ -94,8 +94,8 @@ const COLS = {
   /* logística: configuración, artículos (con su inventario inicial) y movimientos de stock */
   lgcfg: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.envios") >= 2 },
   lgart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 || lvl(u, "logistica.configuracion") >= 2 },
-  /* productos (Fase 1): se crean y cambian con el permiso de configuración */
-  lgprod: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 },
+  /* productos y kits: los crean y cambian quienes editan Inventario o Configuración */
+  lgprod: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.inventario") >= 2 },
   /* partidas de Ropa y Medias (cada compra o devolución de un producto, con sus tallas, estado de serigrafía y coste) y montajes de kits */
   lgpart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 || lvl(u, "logistica.configuracion") >= 2 },
   lgkpart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.configuracion") >= 2 },

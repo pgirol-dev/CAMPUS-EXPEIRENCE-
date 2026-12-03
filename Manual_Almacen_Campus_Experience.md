@@ -164,4 +164,13 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **El kit tiene stock propio** (ya no es el mínimo de sus piezas): del almacén salen kits enteros a las sedes y, si vuelven montados, vuelven al stock de kits (Devolución de sede).
   - Solo existe el **valor del stock** (unidades × coste de cada partida; los kits, con el coste de sus piezas). Sin precio medio.
   - Material y TBC siguen como estaban. Pendiente (fase B): que Entradas cree las partidas solas al hacer un pedido.
+- **03/12 (tarde) · Ajustes de Pau tras probarlo:**
+  - Inventario con pestañas **Ropa, Medias, Kits, Material y TBC**. Los kits son un departamento propio. El producto se crea siempre en la pestaña en la que estás (no se pregunta el departamento).
+  - Tipos de Ropa: solo **camiseta, pantalón y jersey**. En Medias no hay tipo.
+  - Botón **«Todas»** para marcar todas las tallas del producto.
+  - Quien edita Inventario (o Configuración) puede crear y editar productos, partidas y kits: «Editar producto» al final del producto y «Editar partida» en cada partida.
+  - **Proveedores** en Configuración › Proveedores; en la partida se eligen de esa lista.
+  - Años y fechas desde **2025** (antes no existía el proyecto).
+  - Una partida hecha **a mano** solo lleva almacén sin serigrafiar y serigrafiadas: **sin pendientes, sin fecha estimada y sin «en serigrafía»**. Lo pendiente y la fecha estimada solo vendrán de Entradas.
+  - **Serigrafía, después de crear la partida:** «Enviar a serigrafía» (de sin serigrafiar a en serigrafía) y «Vuelta de serigrafía» (de en serigrafía a serigrafiadas), por talla. Queda en el historial.
 
