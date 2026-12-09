@@ -3854,12 +3854,16 @@ function dayDate(n,dow){const d=weekMonday(n);d.setUTCDate(d.getUTCDate()+(dow==
 /* simulador: grupos ficticios a partir del nº de equipos (mismo reparto en grupos de 3, 4 o 2 que en Equipos) */
 const SIM_PLAYERS={ONE:16,MAX:14};
 function groupSizes(n){const z=[];if(n<=4&&n!==3){if(n)z.push(n)}else{let k=Math.floor(n/3),r=n%3;if(r===1){k--;for(let i=0;i<k;i++)z.push(3);z.push(4)}else{for(let i=0;i<k;i++)z.push(3);if(r===2)z.push(2)}}return z}
+/* campus (nacionales e institucionales): cada equipo es un grupo, con los nombres de la lista de campus y sus plazas (18 o 20) */
+const simCap=(week,prog)=>hNac(week)?capFor(week,prog):SIM_PLAYERS[prog];
 function simGroups(week,ap){const T=(H.simTeams[hw(week)]||{});const prog=ap.split("|")[0];let off=0;
+  if(hNac(week)){for(const [p,m] of APARTADOS){const a2=p+"|"+m;if(a2===ap)break;off+=+T[apKey(a2)]||0}const n=+T[apKey(ap)]||0;const names=TEAM_DB.NAC||[];
+    return Array.from({length:n},(_,i)=>({name:names[off+i]||("Equipo "+(off+i+1)),teams:1,size:simCap(week,prog)}))}
   for(const [p,m] of APARTADOS){const a2=p+"|"+m;if(a2===ap)break;if(p===prog)off+=groupSizes(+T[apKey(a2)]||0).length}
   const names=TEAM_DB[prog]||TEAM_DB.ONE;return groupSizes(+T[apKey(ap)]||0).map((z,i)=>({name:names[off+i]||("Grupo "+(off+i+1)),teams:z,size:z*SIM_PLAYERS[prog]}))}
 function apGroupsFull(week,ap){if(H.sim)return simGroups(week,ap);const d=EQ.docs[hw(week)+"-"+apKey(ap)];return d&&Array.isArray(d.groups)?d.groups.map(g=>{const T=(g.teams||[]).filter(t=>t&&t.length);return {name:String(g.name||""),teams:T.length,size:T.reduce((a,t)=>a+t.length,0)}}).filter(g=>g.teams):[]}
 function apGroups(week,ap){return apGroupsFull(week,ap).map(g=>g.name)}
-function apCount(week,ap){if(H.sim)return (+(H.simTeams[hw(week)]||{})[apKey(ap)]||0)*SIM_PLAYERS[ap.split("|")[0]];if(hNac(week))return rowsFor(week,ap).length;return S.rows.filter(r=>r.weeks.some(w=>w.n===week&&w.prog+"|"+w.mod===ap)).length}
+function apCount(week,ap){if(H.sim)return (+(H.simTeams[hw(week)]||{})[apKey(ap)]||0)*simCap(week,ap.split("|")[0]);if(hNac(week))return rowsFor(week,ap).length;return S.rows.filter(r=>r.weeks.some(w=>w.n===week&&w.prog+"|"+w.mod===ap)).length}
 /* orden de las columnas en Horarios: media jornada, jornada completa e internos; dentro de cada una, primero ONE y luego MAX */
 const H_ORDER=["ONE|Media Jornada","MAX|Media Jornada","ONE|Jornada Completa","MAX|Jornada Completa","ONE|Interno","MAX|Interno"];
 const H_APS=()=>H_ORDER.filter(ap=>APARTADOS.some(([p,m])=>p+"|"+m===ap));
@@ -4366,9 +4370,9 @@ function genDay(week,dow,opts){opts=opts||{};const cfg=wkCfg(week);const st=newS
 const CAT_API=()=>!!(window.CE_API&&window.CE_ACL);
 function renderModeBar(){const el=$("hModeBar");if(!el)return;const w=CW();
   if(H.sim){const has=weekDays(w).some(d=>APARTADOS.some(([p,m])=>H.simDocs[hKey(w,d,p+"|"+m)]));
-    el.className="hmodebar sim";el.innerHTML='<span class="hmb-t">Simulador · Week '+w+'</span><span class="hmb-s">Se guarda, pero no es el horario real. Cuando esté listo, pásalo a Horarios.</span>'+(has&&hCanEditReal()?'<button type="button" class="btn primary" data-sim2real>Pasar al horario real</button>':"")+(CAT_API()?'<button type="button" class="btn" data-hhist>Historial y papelera</button>':"")}
+    el.className="hmodebar sim";el.innerHTML='<span class="hmb-t">Simulador · '+esc(hWL(w))+'</span><span class="hmb-s">Se guarda, pero no es el horario real. Cuando esté listo, pásalo a Horarios.</span>'+(has&&hCanEditReal()?'<button type="button" class="btn primary" data-sim2real>Pasar al horario real</button>':"")+(CAT_API()?'<button type="button" class="btn" data-hhist>Historial y papelera</button>':"")}
   else{el.className="hmodebar real";el.innerHTML='<span class="hmb-t">Horario real · '+(hNac(w)?esc((campById(String(w).slice(2))||{}).n||""):"Week "+w)+'</span><span class="hmb-s">Lo que cambies aquí es lo que verá el equipo. Todo se guarda solo.</span>'+(CAT_API()?'<button type="button" class="btn" data-hhist>Historial y papelera</button>':"")}}
-function hCanEditReal(){return !window.CE_ACL||!!window.CE_ACL.admin||(((window.CE_ACL.perms||{})["horarios.semanas"]||0)>=2)}
+function hCanEditReal(){return !window.CE_ACL||!!window.CE_ACL.admin||(((window.CE_ACL.perms||{})[hNac(CW())?"horarios.campus":"horarios.semanas"]||0)>=2)}
 /* simulador → horario real: copia los horarios de la semana (con los nombres de los grupos reales, por orden si no coinciden),
    las instalaciones y los buses. Lo que hubiera en el horario real queda en el historial. */
 async function sim2real(){const w=CW();if(!H.sim||!S.db)return;
@@ -4382,7 +4386,7 @@ async function sim2real(){const w=CW();if(!H.sim||!S.db)return;
   try{await Promise.all(jobs.map(j=>hSaveAp(...j)));
     const cfg=H.simCfg[hw(w)];if(cfg){const c=clone(cfg);c.v=4;c.updatedAt=new Date().toISOString();if(S.me)c.updatedBy=S.me;H.wk[hw(w)]=c;await saved("hweek:"+hw(w),()=>S.db.collection("hweek").doc(hw(w)).set(c),"instalaciones de la semana")}
     for(const [k,ov] of Object.entries(H.simBus).filter(([k])=>k.startsWith(hw(w)+"-"))){H.busOv[k]=ov;await saved("hbus:"+k,()=>S.db.collection("hbus").doc(k).set(ov),"buses")}
-    setStatus("Guardado");toast("Week "+w+" pasada al horario real"+(miss.length?". Sin equipos reales aún en "+miss.map(MODSHORT).join(", ")+": se ha copiado con los nombres del simulador":""))}
+    setStatus("Guardado");toast(hWL(w)+" pasado al horario real"+(miss.length?". Sin equipos reales aún en "+miss.map(MODSHORT).join(", ")+": se ha copiado con los nombres del simulador":""))}
   catch(e){setStatus(e&&e.code==="permission_denied"?"No tienes permiso para cambiar el horario real":"No se pudo pasar. Vuelve a intentarlo.")}
   renderHorarios()}
 /* historial (versiones anteriores de cada día) y papelera: solo en el software operativo (servidor) */
@@ -4400,7 +4404,7 @@ function renderHHist(){let el=$("hHist");if(!el){el=document.createElement("asid
   el.hidden=!HH.open;$("incScrim")&&($("incScrim").hidden=!HH.open&&!INC.panel);if(!HH.open)return;
   const ap2=k=>{const m=/-d(\d)-(.+)$/.exec(k);if(!m)return k;const ap=APARTADOS.map(([p,q])=>p+"|"+q).find(x=>apKey(x)===m[2]);return DOWS[+m[1]]+" · "+(ap?MODSHORT(ap):m[2])};
   const f=d=>new Date(d).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-  let h='<div class="ipx"><span class="tt"><b>Historial y papelera</b><small>'+(H.sim?"Simulador":"Horario real")+" · Week "+CW()+" · "+DOWS[H.dow]+'</small></span><button type="button" class="x" data-hhclose aria-label="Cerrar">×</button></div>'+
+  let h='<div class="ipx"><span class="tt"><b>Historial y papelera</b><small>'+(H.sim?"Simulador":"Horario real")+" · "+esc(hWL(CW()))+" · "+DOWS[H.dow]+'</small></span><button type="button" class="x" data-hhclose aria-label="Cerrar">×</button></div>'+
     '<div class="ipb"><div class="seg"><button type="button" data-hhtab="hist" aria-pressed="'+(HH.tab==="hist")+'">Versiones del día</button><button type="button" data-hhtab="trash" aria-pressed="'+(HH.tab==="trash")+'">Papelera'+(HH.trash&&HH.trash.length?" ("+HH.trash.length+")":"")+"</button></div>";
   if(HH.busy)h+='<p class="ic-none">Cargando…</p>';else if(HH.err)h+='<p class="ic-none">'+esc(HH.err)+"</p>";
   else if(HH.tab==="hist"){const L=(HH.vers&&HH.vers.list)||[];
@@ -4422,7 +4426,7 @@ async function hHistClick(e){let b;
   if((b=e.target.closest("[data-hhempty]"))){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="¿Vaciar para siempre? Pulsa otra vez";return}
     try{await window.CE_API("DELETE","/api/trash");hHistLoad()}catch(err){toast(err.message||"No se pudo vaciar")}}}
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-sim2real]")){const b=e.target.closest("[data-sim2real]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sustituye el horario real de la Week "+CW()+". ¿Seguro?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="Pasar al horario real"}},6000);return}sim2real();return}
+  if(e.target.closest("[data-sim2real]")){const b=e.target.closest("[data-sim2real]");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Sustituye el horario real de "+hWL(CW())+". ¿Seguro?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="Pasar al horario real"}},6000);return}sim2real();return}
   if(e.target.closest("[data-hhist]")){HH.open=true;HH.tab="hist";if($("incScrim"))$("incScrim").hidden=false;renderHHist();hHistLoad();return}});
 /* ---------- guardar ----------
    Cada escritura pasa por saved(): si falla, queda un aviso rojo fijo con «Reintentar» y el navegador avisa antes de cerrar. */
@@ -4475,12 +4479,13 @@ function hKeepScroll(board,paint){const old=board.querySelector(".hscroll");cons
   if(keep&&(window.scrollY!==wy||window.scrollX!==wx))window.scrollTo(wx,wy)}
 function renderHorarios(){try{sbSync()}catch(e){}
   if($("view-horarios").hidden)return;
-  if(hNac(H.week)&&(H.view==="buses"||H.view==="sim"))H.view="grid";H.sim=H.view==="sim";if(H.sim&&!H.simWeek)H.simWeek=(typeof H.week==="number"&&H.week)||1;
+  if(hNac(H.week)&&H.view==="buses")H.view="grid";H.sim=H.view==="sim";if(H.sim&&!H.simWeek)H.simWeek=H.week||1;
+  if(H.sim&&hNac(H.simWeek)&&!["grid","res","inst"].includes(H.simView))H.simView="grid";
   const L0=!H.week;
   $("hWeekGrid").hidden=!L0;$("hBody").hidden=L0;$("hMode").hidden=L0;$("hMode").classList.toggle("nac",hNac(CW()));
   if(!L0)try{renderModeBar()}catch(e){}
   const VL={inst:"Instalaciones",buses:"Buses"};
-  $("hCrumbs").innerHTML=L0?"":'<button type="button" data-hback>Semanas</button><span class="sep">›</span><span class="cur">'+(H.sim?"Simulador · Week "+CW()+(VW()==="inst"?" · Instalaciones":" · "+DOWS[H.dow]+" "+dayDate(CW(),H.dow)):esc(hWL(CW()))+(VW()==="inst"?" · Instalaciones":" · "+DOWS[H.dow]+" "+dayDate(CW(),H.dow)+({buses:" · Buses",res:" · Ocupación"}[VW()]||"")))+"</span>";
+  $("hCrumbs").innerHTML=L0?"":'<button type="button" data-hback>Semanas</button><span class="sep">›</span><span class="cur">'+(H.sim?"Simulador · "+esc(hWL(CW()))+(VW()==="inst"?" · Instalaciones":" · "+DOWS[H.dow]+" "+dayDate(CW(),H.dow)):esc(hWL(CW()))+(VW()==="inst"?" · Instalaciones":" · "+DOWS[H.dow]+" "+dayDate(CW(),H.dow)+({buses:" · Buses",res:" · Ocupación"}[VW()]||"")))+"</span>";
   $("hMode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.hview===H.view?"true":"false"));
   if(L0){let h="";for(let n=1;n<=9;n++){const days=weekDays(n);const done=days.filter(d=>dayComplete(n,d)).length;const ok=S.rows.length&&hWeekComplete(n);
       h+='<button class="wkbox hwk'+(ok?" done":"")+'" type="button" data-hweek="'+n+'">'+(ok?'<span class="okc" aria-label="Semana completa" title="Horarios completos y sin avisos">✓</span>':"")+'<span class="wd">'+(weekDates(n)||"&nbsp;")+'</span><span class="wt">Week '+n+'</span><span class="wteams">'+(S.rows.length?(days.length?done+" de "+days.length+" días listos":"Sin inscritos"):"&nbsp;")+"</span></button>"}
@@ -4580,7 +4585,7 @@ function simXlsx(w){const days=simExportData(w);const X=s=>String(s).replace(/&/
   const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="'+(nF+cats.length)+'">'+fonts+'</fonts><fills count="'+(4+cats.length)+'">'+fills+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC8C8C8"/></left><right style="thin"><color rgb="FFC8C8C8"/></right><top style="thin"><color rgb="FFC8C8C8"/></top><bottom style="thin"><color rgb="FFC8C8C8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+(5+cats.length)+'">'+xfs+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const sty=c=>5+cats.indexOf(c);
   const sheets=days.map(D=>{const rows={};const put=(r,c,v,s)=>{(rows[r]=rows[r]||{})[c]={v,s}};const merges=[];
-    put(1,0,"Campus Experience · Simulación",4);put(2,0,"Week "+w+" · "+D.name+" "+D.date,3);
+    put(1,0,"Campus Experience · Simulación",4);put(2,0,hWL(w)+" · "+D.name+" "+D.date,3);
     put(3,0,"Hora",1);D.cols.forEach((c,i)=>put(3,i+1,c.mod+" · "+c.g,1));
     const R0=4,nS=(D.mx-D.mn)/15;
     for(let k=0;k<nS;k++){const t=D.mn+k*15;put(R0+k,0,t%60===0?ts(t):"",2)}
@@ -4648,19 +4653,24 @@ async function simDownload(){const w=CW();const f=H.dlFmt;if(!f||!S.dl)return;H.
   catch(e){const c=e&&e.code;H.dlMsg=c==="declined"?"":c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":c==="extension_not_enabled"||c==="rejected_extension"?"Este formato no se puede descargar aquí.":"No se pudo descargar en esta vista."}
   finally{H.dlBusy=false;renderDl()}}
 /* ---------- SIMULADOR ---------- */
-function simStatus(w){return weekDays(w).some(d=>APARTADOS.some(([p,m])=>H.simDocs[hKey(w,d,p+"|"+m)]))?'Simulación generada con los datos actuales':'<b>Pulsa «Generar horario»</b> para crear la simulación de la Week '+w+"."}
+function simStatus(w){const has=weekDays(w).some(d=>APARTADOS.some(([p,m])=>H.simDocs[hKey(w,d,p+"|"+m)]));
+  if(hNac(w))return has?"Simulación de "+esc(hWL(w))+" en marcha":"<b>Pon el nº de equipos</b> y monta el horario a mano con «Modificar manualmente».";
+  return has?'Simulación generada con los datos actuales':'<b>Pulsa «Generar horario»</b> para crear la simulación de la Week '+w+"."}
 function renderSimPanel(){const w=CW();const T=H.simTeams[hw(w)]||{};const el=$("hSim");
   if(el.dataset.w===String(w)&&el.querySelector("[data-simt]")){ // actualiza sin reconstruir: no se pierde lo que se está escribiendo
     el.querySelectorAll("[data-simt]").forEach(i=>{if(i!==document.activeElement)i.value=+T[i.dataset.simt]||0});
-    el.querySelectorAll("[data-simw]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.simw===w)));
+    el.querySelectorAll("[data-simw]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.simw===String(w))));
     el.querySelectorAll("[data-simv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.simv===H.simView)));
     const st=el.querySelector(".simst");if(st)st.innerHTML=simStatus(w);return}
   el.dataset.w=String(w);
   let h='<div class="simh"><div class="simrow"><span class="il2">Semana</span><div class="seg">';
-  for(let n=1;n<=9;n++)h+='<button type="button" data-simw="'+n+'" aria-pressed="'+(n===w)+'">W'+n+"</button>";
-  h+='</div></div><div class="simrow"><span class="il2">Nº de equipos</span><div class="simteams">'+APARTADOS.map(([p,m])=>{const ap=p+"|"+m;return '<label class="stn p-'+p+'"><span>'+esc(MODSHORT(ap))+'</span><input type="number" min="0" max="60" value="'+(+T[apKey(ap)]||0)+'" data-simt="'+apKey(ap)+'" aria-label="Equipos de '+esc(apLabel(p,m))+'"></label>'}).join("")+
-    '</div><span class="sub">Datos ficticios: no tocan inscritos, equipos ni horarios reales. Plazas estimadas: '+SIM_PLAYERS.ONE+' por equipo ONE y '+SIM_PLAYERS.MAX+' por equipo MAX.</span></div>';
-  h+='<div class="simrow"><span class="il2">Ver</span><div class="seg">'+[["grid","Horario"],["res","Ocupación"],["need","Necesidades"],["buses","Buses"],["inst","Instalaciones"]].map(([k,l])=>'<button type="button" data-simv="'+k+'" aria-pressed="'+(H.simView===k)+'">'+l+"</button>").join("")+'</div>'+'<span class="sub simst">'+simStatus(w)+"</span></div></div>";
+  for(let n=1;n<=9;n++)h+='<button type="button" data-simw="'+n+'" aria-pressed="'+(String(n)===String(w))+'">W'+n+"</button>";
+  h+="</div></div>";
+  [["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const C=CAMPS.filter(c=>c.kind===k&&hCan("horarios.campus"));if(C.length)h+='<div class="simrow"><span class="il2">'+l+'</span><div class="seg">'+C.map(c=>'<button type="button" data-simw="c:'+c.id+'" aria-pressed="'+("c:"+c.id===String(w))+'">'+esc(c.n)+"</button>").join("")+"</div></div>"});
+  const NACs=hNac(w);
+  h+='<div class="simrow"><span class="il2">Nº de equipos</span><div class="simteams">'+APARTADOS.map(([p,m])=>{const ap=p+"|"+m;return '<label class="stn p-'+p+'"><span>'+esc(MODSHORT(ap))+'</span><input type="number" min="0" max="60" value="'+(+T[apKey(ap)]||0)+'" data-simt="'+apKey(ap)+'" aria-label="Equipos de '+esc(apLabel(p,m))+'"></label>'}).join("")+
+    '</div><span class="sub">Datos ficticios: no tocan inscritos, equipos ni horarios reales. '+(NACs?"En el campus cada equipo es un grupo de hasta "+simCap(w,"ONE")+" jugadores, con los nombres de la lista de campus. El horario se hace a mano, como el real.":"Plazas estimadas: "+SIM_PLAYERS.ONE+" por equipo ONE y "+SIM_PLAYERS.MAX+" por equipo MAX.")+'</span></div>';
+  h+='<div class="simrow"><span class="il2">Ver</span><div class="seg">'+[["grid","Horario"],["res","Ocupación"],["need","Necesidades"],["buses","Buses"],["inst","Instalaciones"]].filter(([k])=>!NACs||k==="grid"||k==="res"||k==="inst").map(([k,l])=>'<button type="button" data-simv="'+k+'" aria-pressed="'+(H.simView===k)+'">'+l+"</button>").join("")+'</div>'+'<span class="sub simst">'+simStatus(w)+"</span></div></div>";
   $("hSim").innerHTML=h}
 /* periodos de uso: une tramos separados por 30 min o menos */
 function usePeriods(set){const t=[...set].sort((a,b)=>a-b);const out=[];t.forEach(x=>{const L=out[out.length-1];if(L&&x<=L[1]+30)L[1]=Math.max(L[1],x+15);else out.push([x,x+15])});return out.map(p=>ts(p[0])+"–"+ts(p[1]))}
@@ -5014,7 +5024,7 @@ function hEditClose(){H.edit=null;const b=$("hEdit");if(b)b.hidden=true}
   $("hCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-hback]")){H.week=0;H.manual=false;H.open="";hEditClose();renderHorarios();window.scrollTo(0,0)}});
   $("hDays").addEventListener("click",e=>{const b=e.target.closest("[data-hdow]");if(!b||b.disabled)return;H.dow=+b.dataset.hdow;H.confirm="";hEditClose();renderHorarios()});
   $("hMode").addEventListener("click",e=>{const b=e.target.closest("[data-hview]");if(!b)return;H.view=b.dataset.hview;hEditClose();renderHorarios()});
-  $("hSim").addEventListener("click",e=>{let b;if((b=e.target.closest("[data-simw]"))){H.simWeek=+b.dataset.simw;const d=weekDays(H.simWeek)[0];H.dow=d==null?1:d;renderHorarios();return}
+  $("hSim").addEventListener("click",e=>{let b;if((b=e.target.closest("[data-simw]"))){const v=b.dataset.simw;H.simWeek=isCampKey(v)?v:+v;if(hNac(H.simWeek)&&!["grid","res","inst"].includes(H.simView))H.simView="grid";const d=weekDays(H.simWeek)[0];H.dow=d==null?1:d;renderHorarios();return}
     if((b=e.target.closest("[data-simv]"))){H.simView=b.dataset.simv;renderHorarios();return}});
   $("hSim").addEventListener("input",e=>{const el=e.target.closest("[data-simt]");if(!el||el.value==="")return;const w=CW();const T=(H.simTeams[hw(w)]=H.simTeams[hw(w)]||{});T[el.dataset.simt]=Math.max(0,parseInt(el.value,10)||0);H.simDirty=Date.now()});
   $("hSim").addEventListener("change",e=>{const el=e.target.closest("[data-simt]");if(!el)return;const w=CW();const T=(H.simTeams[hw(w)]=H.simTeams[hw(w)]||{});T[el.dataset.simt]=Math.max(0,parseInt(el.value,10)||0);H.simDirty=Date.now();
