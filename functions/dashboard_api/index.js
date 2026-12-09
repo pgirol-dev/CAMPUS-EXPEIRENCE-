@@ -92,7 +92,8 @@ async function dashGet(st, force) {
   const age = Date.now() - DASH.t;
   if (DASH.data && age < (force ? 60000 : CFG.ttl)) return { data: DASH.data };
   if (!DASH.busy) DASH.busy = (async () => {
-    const D = await dashBuild(dashN(DASH.data));
+    let subs = null; try { subs = await st.docs.list("subvenciones"); } catch (e) {} // apartado Subvenciones del software operativo
+    const D = await dashBuild(dashN(DASH.data), { subs });
     const now = Date.now();
     await st.docs.put("dash", "data", D, null); await st.meta.set("dash_ts", String(now));
     DASH.data = D; DASH.t = now; return D;

@@ -62,6 +62,14 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 - **Diseño:** mapa a todo el ancho en proyección Miller (la Equal Earth se veía deformada), color por tramos (1, 2–4, 5–9, 10–19, 20 o más); debajo, tarjeta marino con el número de países e internacionales y ranking de los 8 primeros (resalta el país en el mapa). **Sin banderas** (decisión de Pau).
 - Contornos: `countries.geo.json` (johan/world.geo.json), simplificados e incrustados (`W_GEO`); Andorra, Singapur y Baréin como punto.
 
+## Institucionales (Yepes, Argés…) (9 dic)
+- **Semana:** en el CRM la semana es «Week navidad» (3 días, la misma para los dos municipios). El cálculo reconoce semanas con nombre (`WK_NAMED` en `ce_engine.js`: navidad = semana 0, «Semana de Navidad» / «Navidad» en pantalla). Cada institucional se hace en una sola semana; las gráficas muestran solo las semanas con datos.
+- **Dinero:** solo Facturación total (donut: Inscripciones · Ingresos adicionales · **Subvención institucional**) y Ticket medio (facturación total con la subvención / jugadores). Sin cobrado / pendiente ni forma de pago (se paga al contado).
+- **Subvención institucional:** se lee de la colección `subvenciones` del software operativo (apartado Subvenciones del «Resumen económico del ejercicio 2027»): documentos del ejercicio 2027 en estado «Aprobada» (o «Cobrada»), sumados por municipio (`campus`). Cuenta como facturado y cobrado. Mientras no haya, Dinero avisa «pendiente de anotar». Detalle en el doc del proyecto «Petición · Subvenciones institucionales».
+- **Ingresos adicionales:** solo Extras (equipación Black, portero, mochila Adidas ONE y jersey Adidas). Sin CPP ni servicios adicionales.
+- **Captación:** solo Origen de los jugadores.
+- **Equipaciones:** 1 equipación **Black** por niño inscrito; **kit de bienvenida** incluido (gymsack, botella y gorra, 1 de cada por niño, talla única; selector «Kit de bienvenida»); la **mochila** y el **portero** solo como extra; jersey extra con la talla del jugador. Tallas: las de la inscripción.
+
 ## Captación (30 nov)
 - Origen de los jugadores y Códigos de descuento muestran el **top 20** (antes top 10). Las posiciones sin datos salen vacías y se irán llenando. La primera ocupa dos columnas dentro de la rejilla para que las 20 cajas queden cuadradas (7 filas de 3). Los datos ya traían hasta 40 entradas (`src` y `promo` en `ce_engine.js`).
 
