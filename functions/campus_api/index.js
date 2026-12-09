@@ -44,7 +44,7 @@ const CATALOG = [
   { k: "atencion", b: "Atención al público", l: "Atención al público", subs: [["bbdd", "Base de datos"], ["limpieza", "Limpieza"], ["estadisticas", "Estadísticas"]] },
   { k: "logistica", b: "Logística", l: "Logística", subs: [["necesidades", "Necesidades"], ["inventario", "Inventario"], ["entradas", "Entradas"], ["preparacion", "Preparación"], ["envios", "Envíos a sedes"], ["peticiones", "Peticiones (responsables de sede)"], ["configuracion", "Configuración"]] },
   { k: "marketing", b: "Marketing", l: "Marketing", subs: [["general", "Marketing"]] },
-  { k: "rrhh", b: "Recursos Humanos", l: "Recursos Humanos", subs: [["general", "Recursos Humanos"]] },
+  { k: "rrhh", b: "Recursos Humanos", l: "Recursos Humanos", subs: [["trabajadores", "Base de datos de trabajadores"]] },
   // Dashboard › Residencias: todos los usuarios ven el dashboard; «Editar» permite cambiar bloqueos y asignaciones (lo comprueba dashboard_api). No quitar.
   { k: "dashboard", b: "Dashboard", l: "Residencias", subs: [["residencias", "Bloqueos y asignaciones de residencias"]] },
 ];
@@ -175,6 +175,30 @@ async function zohoCoql(q) {
   if (status === 204) return { data: [], info: { count: 0, more_records: false } };
   if (status >= 400) { const col = json && json.details && json.details.column_name; throw Object.assign(new Error(((json && (json.message || json.code)) || "Error de Zoho " + status) + (col ? " [campo: " + col + "]" : "")), { status: 502, column: col || null }); }
   return json;
+}
+
+/* ---------- Recursos Humanos: base de datos de trabajadores (Zoho CRM, solo lectura) ----------
+   Los datos sensibles (DNI, nº de Seguridad Social, fecha de nacimiento, domicilio, salud) NO salen del CRM: no se piden nunca.
+   Del IBAN solo sale del servidor «•••• 1234» (los 4 últimos), para comprobar que es el correcto.
+   Las consultas libres al CRM (/api/zoho/coql) no pueden leer Trabajadores, Llamamientos ni Documentos del trabajador. */
+const RRHH_MODS = /\bfrom\s+(trabajadores|llamamientos|documentos_del_trabajador)\b/i;
+const RRHH_F = ["Name","Apellidos","Email","Tel_fono","Municipio","Ciudad_Provincia","Pa_s","Nacionalidad","Nivel_de_estudios","Titulaci_n_espec_fica","Nivel_de_ingl_s",
+  "Talla_de_camiseta","Talla_de_pantal_n","Talla_de_pie","Estado_del_contrato","Tipo_de_contrato","Categor_a_o_posici_n","Fecha_de_antig_edad","Identificador","D_as_trabajados","Vacaciones_devengadas",
+  "Cese_ltimo_llamamiento","ltimo_evento","Carpeta_WorkDrive","Foto_DNI_por_delante","Foto_DNI_por_detr_s","CV","Cert_delitos_sexuales","Cad_delitos_sexuales","Contrato_base","Llamamientos_y_altas_SS",
+  "Cert_empresa_y_finiquito","N_minas","Manual_de_PRL","Protocolo_acoso","Protocolo_infancia","Bolet_n_informaci_n_PRL","Bolet_n_formaci_n_PRL","Cuestionario_PRL","Certificado_PRL","Cad_certificado_PRL",
+  "Certificado_m_dico","Cad_certificado_m_dico","Bolet_n_EPIs","Cad_bolet_n_EPIs","C_digo_de_conducta","LOPD_confidencialidad","LOPD_im_genes","Recib_protocolo_acoso"];
+const RRHH = { at: 0, v: null };
+async function rrhhAll(q) { let out = [], off = 0; for (let i = 0; i < 10; i++) { const j = await zohoCoql(q + " limit " + off + ", 2000"); const d = (j && j.data) || []; out = out.concat(d); if (!(j && j.info && j.info.more_records)) break; off += 2000; } return out; }
+async function rrhhLoad(force) {
+  if (!force && RRHH.v && Date.now() - RRHH.at < 60000) return RRHH.v;
+  const [w, ib, docs, calls] = await Promise.all([
+    rrhhAll("select " + RRHH_F.join(", ") + " from Trabajadores where id is not null"),
+    rrhhAll("select IBAN from Trabajadores where id is not null"),
+    rrhhAll("select Trabajador, Nombre_del_documento, Tipo_de_documento, Carpeta, Fecha_de_expedici_n, Fecha_de_caducidad, Estado_de_firma, Estado_de_revisi_n, Archivo_WorkDrive from Documentos_del_trabajador where id is not null"),
+    rrhhAll("select Trabajador, Nombre_del_Llamamiento, Evento, Proyecto, Fecha_de_alta, Fecha_de_cese, Tipo_de_jornada, Horario, D_as_trabajados, Estado from LLamamientos where id is not null")]);
+  const last4 = {}; ib.forEach(r => { const s = String(r.IBAN || "").replace(/\s+/g, ""); if (s.length >= 4) last4[r.id] = s.slice(-4); });
+  const v = { workers: w.map(r => Object.assign({}, r, { iban4: last4[r.id] || "" })), docs, calls, at: new Date().toISOString() };
+  RRHH.v = v; RRHH.at = Date.now(); return v;
 }
 async function zohoActiveUsers(force) {
   if (!force && Z.users && Date.now() - Z.usersAt < 5 * 60000) return Z.users;
@@ -587,10 +611,16 @@ async function handle(req, res) {
     try { return send(res, 200, { payload: await booksCreditNotes(org, page, from) }); }
     catch (e) { return fail(res, e.status || 502, e.message || "Error al consultar Zoho Books"); }
   }
+  if (p === "/api/rrhh/trabajadores" && M === "GET") {
+    if (lvl(U, "rrhh.trabajadores") < 1) return fail(res, 403, "Sin acceso a la base de datos de trabajadores.");
+    try { return send(res, 200, await rrhhLoad(url.searchParams.get("refresh") === "1")); }
+    catch (e) { return fail(res, e.status || 502, e.message || "Error al consultar Zoho"); }
+  }
   if (p === "/api/zoho/coql" && M === "POST") {
     if (!canZoho(U)) return fail(res, 403, "Sin acceso a los datos de Zoho.");
     const b = await readBody(req, 20000); const q = String(b.select_query || "").trim();
     if (!/^select\s/i.test(q) || q.length > 6000 || q.includes(";")) return fail(res, 400, "Consulta no permitida.");
+    if (RRHH_MODS.test(q)) return fail(res, 403, "Los datos de los trabajadores solo se leen desde Recursos Humanos.");
     const hit = Z.cache.get(q); if (hit && !b.refresh && Date.now() - hit.t < 60000) return send(res, 200, { payload: hit.v });
     try { const v = await zohoCoql(q); Z.cache.set(q, { t: Date.now(), v }); if (Z.cache.size > 300) Z.cache.delete(Z.cache.keys().next().value); return send(res, 200, { payload: v }); }
     catch (e) { return fail(res, e.status || 502, e.message || "Error al consultar Zoho"); }

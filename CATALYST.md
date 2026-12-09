@@ -270,3 +270,10 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 - 30/11: colección **`invrsp`** (conversación de cada error de facturación; protegida con historial y papelera). Un documento por inscripción (`d<id del deal>`): `since` (fecha del error al que responde; un error nuevo empieza conversación nueva), `msgs` (`at`, `by`, `byName`, `side` «cont» o «att», `text`) y `updatedAt`. Leer: Contabilidad › Facturas o Atención › Limpieza. Escribir: Atención › Limpieza (editar) o Contabilidad › Facturas (editar).
 - 30/11: la consulta de posibles clientes (`Q_FA`, módulo `Leads`) ya no filtra por `Converted__s`: lee todos desde el 01/11/2026 (con `Owner`) y la etiqueta decide la lista: «CE Form Abandonado» → Form abandonado; «CE Dossier Lead» → Leads ESP/ENG.
 - 30/11: volcado **`seed/attc_x-leads.json`** (Leads del Excel «Master BBDD Call Center», pestañas Lead esp y Lead eng): se carga en `attc/x-leads` la primera vez que alguien abre Atención al público, igual que `x-b26` y `x-27`. Cada lead: `n` nombre, `e` email, `t` teléfono, `f` fecha del lead, `l` esp/eng, `att` y `log` (estado, fecha, observaciones, ronda). Clave del lead en el software: `e-` + 14 primeros caracteres del SHA-1 del email (o del teléfono si no hay email).
+
+## Recursos Humanos (09/12/2026)
+- `GET /api/rrhh/trabajadores` (permiso `rrhh.trabajadores` ≥ 1; `?refresh=1` relee): devuelve `{workers, docs, calls, at}` de los módulos de Zoho CRM `Trabajadores`, `Documentos_del_trabajador` y `LLamamientos`, con caché de 60 s.
+- Campos que se leen: los de `RRHH_F` en `functions/campus_api/index.js` (contacto, formación, tallas, contrato y documentación). **No se leen** DNI, nº de Seguridad Social, fecha de nacimiento, domicilio, código postal, alergias ni problemas médicos. El IBAN se lee en el servidor y solo sale `iban4` (los 4 últimos dígitos).
+- `/api/zoho/coql` rechaza (403) cualquier consulta `from Trabajadores`, `from LLamamientos` o `from Documentos_del_trabajador`.
+- El permiso `rrhh.general` pasa a `rrhh.trabajadores` («Base de datos de trabajadores»): hay que volver a darlo en Administración › Usuarios.
+

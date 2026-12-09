@@ -2207,6 +2207,23 @@ table.lgpt tr.lgdone td{opacity:.55}
 .lgfil select{min-width:120px}
 .lgpara{display:inline-block;padding:1px 8px;border-radius:96px;font:700 11px var(--f-body);vertical-align:1px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink-2)}
 .lgpara.p-staff{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--ink)}
+/* Recursos Humanos */
+.rrgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pbx.rr-act::before{background:var(--st-ok)}.pbx.rr-ina::before{background:var(--st-soft)}.pbx.rr-baja::before{background:var(--st-pend)}
+.rrt td small{display:block;color:var(--ink-3);font-size:11.5px;font-weight:500}
+.rrr{cursor:pointer}.rrr:hover td{background:var(--surface-2)}.rrr.open td{background:var(--surface-2)}
+.rrr:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+.rrem{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrdoc{display:inline-block;padding:2px 9px;border-radius:96px;font:700 11.5px var(--f-body)}
+.rrdoc.ok{background:color-mix(in srgb,var(--st-ok) 20%,transparent)}.rrdoc.falta,.rrdoc.pronto{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink-2)}.rrdoc.cad{background:var(--st-err);color:#fff}
+.rrsoon{font:700 11px var(--f-body);color:var(--st-pend)}
+.rrdet>td{padding:16px 18px!important;background:var(--surface)!important}
+.rrf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 26px}
+@media(max-width:900px){.rrf{grid-template-columns:1fr}}
+.rrkv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.rrkv span{color:var(--ink-3)}.rrkv b{text-align:right;font-weight:600}
+.rrpriv{font-size:12px;color:var(--ink-3);margin:10px 0 0}
+.rrdl{list-style:none;margin:0;padding:0}.rrdl li{display:flex;justify-content:space-between;gap:10px;padding:5px 0 5px 10px;border-bottom:1px solid var(--line);font-size:13px;box-shadow:inset 3px 0 0 var(--st-ok)}
+.rrdl li b{font-weight:600;white-space:nowrap}.rrdl li.d-falta{box-shadow:inset 3px 0 0 var(--st-soft);color:var(--ink-2)}.rrdl li.d-cad{box-shadow:inset 3px 0 0 var(--st-err)}.rrdl li.d-cad b{color:var(--st-err)}.rrdl li.d-pronto{box-shadow:inset 3px 0 0 var(--st-pend)}
 .lgkrec{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;margin:2px 0 14px;color:var(--ink)}
 .lgkrec b{font:600 11.5px var(--f-body);color:var(--ink-3);display:block;margin-bottom:2px}
 .lgkst{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
@@ -2676,7 +2693,10 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div id="lgCfgBody" class="stack"></div>
   </section>
   <section id="view-rrhh" class="stack" hidden>
-    <div class="soonpanel"><h2>Coming soon</h2><p class="wide" style="font-weight:900;font-style:italic;text-transform:uppercase">Recursos Humanos</p></div>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Trabajadores</h2><span class="sub" id="rrSub">Base de datos de trabajadores de Zoho CRM</span></div><button class="btn" type="button" id="rrRefresh">Actualizar</button></div>
+    <div class="paygrid rrgrid" id="rrBoxes" role="group" aria-label="Lista"></div>
+    <div class="filters"><input type="search" id="rrQ" placeholder="Buscar nombre, email, teléfono o identificador" aria-label="Buscar"><select id="rrCat" aria-label="Categoría"></select><select id="rrTipo" aria-label="Tipo de contrato"></select><select id="rrDoc" aria-label="Documentación"><option value="">Toda la documentación</option><option value="ok">Completa</option><option value="falta">Incompleta</option><option value="cad">Caducada o por caducar</option></select><span class="count" id="rrCount"></span></div>
+    <div id="rrList" class="stack"></div>
   </section>
   <section id="view-facturas" class="stack" hidden>
     <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Facturas</h2><span class="sub" id="invSub"></span></div><button class="btn" type="button" id="invRefresh">Actualizar facturas</button></div>
@@ -3342,6 +3362,7 @@ function show(v){
   if(v==="bbdd")try{renderBbdd()}catch(e){}
   if(v==="limpieza")try{renderLimpieza()}catch(e){}
   if(v==="attstats")try{renderAttStats()}catch(e){}
+  if(v==="rrhh")try{renderRrhh();if(!RR.data&&!RR.busy)rrLoad(false)}catch(e){}
   if(["logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].includes(v))try{lgRenderAll()}catch(e){}
   try{if(window.__hub)window.__hub(v)}catch(e){}
   window.scrollTo(0,0);try{sbSync()}catch(e){}
@@ -7555,11 +7576,92 @@ $("lgPetQ").addEventListener("input",e=>{LG.pe.q=e.target.value;renderLgPet()});
 
 const CHEV=SVG('<path d="m9 6 6 6-6 6"/>');
 const SB_LBL={inicio:"Inicio",temporada:"Campus Experience 2027",registros:"Registros",operativa:"Operativa",horarios:"Horarios",equipos:"Equipos",buses:"Buses",administracion:"Administración",pagos:"Contabilidad",facturas:"Facturas",ingresos:"Cuentas",incidencias:"Incidencias",atencion:"Atención al público",bbdd:"Base de datos",limpieza:"Limpieza",attstats:"Estadísticas",logistica:"Logística",lgnec:"Necesidades",lginv:"Inventario",lgent:"Entradas",lgprep:"Preparación",lgenv:"Envíos a sedes",lgpet:"Peticiones",lgcfg:"Configuración",marketing:"Marketing",rrhh:"Recursos Humanos",admin:"Usuarios y accesos"};
+
+/* ===================== RECURSOS HUMANOS · TRABAJADORES =====================
+   Base de datos del módulo «Trabajadores» de Zoho CRM (solo lectura), con sus «Documentos del trabajador» y «Llamamientos».
+   Tres listas: Activos (FD - Activo e indefinidos), Inactivos y Bajas (voluntaria o despido).
+   Los datos sensibles (DNI, nº de Seguridad Social, fecha de nacimiento, domicilio, alergias y problemas médicos) no se leen:
+   solo se consultan en el CRM. Del IBAN solo llegan los 4 últimos dígitos, recortados en el servidor. */
+const RR={data:null,busy:false,err:"",l:"act",q:"",cat:"",tipo:"",doc:"",open:""};
+const RR_F=["Name","Apellidos","Email","Tel_fono","Municipio","Ciudad_Provincia","Pa_s","Nacionalidad","Nivel_de_estudios","Titulaci_n_espec_fica","Nivel_de_ingl_s","Talla_de_camiseta","Talla_de_pantal_n","Talla_de_pie","Estado_del_contrato","Tipo_de_contrato","Categor_a_o_posici_n","Fecha_de_antig_edad","Identificador","D_as_trabajados","Vacaciones_devengadas","Cese_ltimo_llamamiento","ltimo_evento","Carpeta_WorkDrive","Foto_DNI_por_delante","Foto_DNI_por_detr_s","CV","Cert_delitos_sexuales","Cad_delitos_sexuales","Contrato_base","Llamamientos_y_altas_SS","Cert_empresa_y_finiquito","N_minas","Manual_de_PRL","Protocolo_acoso","Protocolo_infancia","Bolet_n_informaci_n_PRL","Bolet_n_formaci_n_PRL","Cuestionario_PRL","Certificado_PRL","Cad_certificado_PRL","Certificado_m_dico","Cad_certificado_m_dico","Bolet_n_EPIs","Cad_bolet_n_EPIs","C_digo_de_conducta","LOPD_confidencialidad","LOPD_im_genes","Recib_protocolo_acoso"];
+/* documentación: la misma para todos. [campo, nombre, campo de caducidad] */
+const RR_DOCS=[["Foto_DNI_por_delante","Foto DNI por delante"],["Foto_DNI_por_detr_s","Foto DNI por detrás"],["CV","CV"],["Cert_delitos_sexuales","Certificado de delitos sexuales","Cad_delitos_sexuales"],["Contrato_base","Contrato base"],["Llamamientos_y_altas_SS","Llamamientos y altas SS"],["Cert_empresa_y_finiquito","Certificado de empresa y finiquito"],["N_minas","Nóminas"],["Manual_de_PRL","Manual de PRL"],["Protocolo_acoso","Protocolo de acoso"],["Recib_protocolo_acoso","Recibí protocolo de acoso"],["Protocolo_infancia","Protocolo de infancia"],["Bolet_n_informaci_n_PRL","Boletín de información PRL"],["Bolet_n_formaci_n_PRL","Boletín de formación PRL"],["Cuestionario_PRL","Cuestionario PRL"],["Certificado_PRL","Certificado PRL","Cad_certificado_PRL"],["Certificado_m_dico","Certificado médico","Cad_certificado_m_dico"],["Bolet_n_EPIs","Boletín EPIs","Cad_bolet_n_EPIs"],["C_digo_de_conducta","Código de conducta"],["LOPD_confidencialidad","LOPD confidencialidad"],["LOPD_im_genes","LOPD imágenes"]];
+const rrN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const RR_SOON=30; /* días: «caduca pronto» */
+const RR_LISTS=[["act","Activos","Contrato activo o indefinido"],["ina","Inactivos","Fijos discontinuos sin llamamiento"],["baja","Bajas","Baja voluntaria o despido"]];
+const rrList=w=>{const e=String(w.Estado_del_contrato||"").toUpperCase();return /BAJA/.test(e)?"baja":/ACTIVO/.test(e)&&!/INACTIVO/.test(e)||/INDEFINIDO/.test(e)?"act":"ina"};
+const rrName=w=>[w.Name,w.Apellidos].filter(Boolean).join(" ").trim()||"(sin nombre)";
+const rrDay=d=>{if(!d)return null;const t=new Date(d+"T12:00:00");return isNaN(t)?null:t};
+const rrDate=d=>{const t=rrDay(d);return t?t.toLocaleDateString("es-ES",{day:"numeric",month:"short",year:"numeric"}):""};
+/* estado de cada documento: ok, falta, cad (caducado) o pronto (caduca en 30 días) */
+function rrDocSt(w,[k,,c]){if(!w[k])return "falta";if(c){const t=rrDay(w[c]);if(t){const dd=(t-new Date())/864e5;if(dd<0)return "cad";if(dd<=RR_SOON)return "pronto"}}return "ok"}
+function rrDocSum(w){const o={ok:0,falta:0,cad:0,pronto:0};RR_DOCS.forEach(d=>o[rrDocSt(w,d)]++);o.n=RR_DOCS.length;return o}
+async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
+  try{let v;
+    if(window.CE_API){v=await window.CE_API("GET","/api/rrhh/trabajadores"+(force?"?refresh=1":""))}
+    else{/* demo: mismos campos, sin IBAN (solo en el software operativo) */
+      for(let i=0;i<60&&!S.mcp;i++)await new Promise(r=>setTimeout(r,250));if(!S.mcp)throw new Error("No hay conexión con Zoho CRM");
+      const opt=force?{cache:{refresh:true}}:undefined;
+      const rows=x=>x&&x.rows||[];
+      const [w,docs,calls]=await Promise.all([fetchAll("select "+RR_F.join(", ")+" from Trabajadores where id is not null",opt).then(rows),
+        fetchAll("select Trabajador, Nombre_del_documento, Tipo_de_documento, Carpeta, Fecha_de_expedici_n, Fecha_de_caducidad, Estado_de_firma, Estado_de_revisi_n, Archivo_WorkDrive from Documentos_del_trabajador where id is not null",opt).then(rows).catch(()=>[]),
+        fetchAll("select Trabajador, Nombre_del_Llamamiento, Evento, Proyecto, Fecha_de_alta, Fecha_de_cese, Tipo_de_jornada, Horario, D_as_trabajados, Estado from LLamamientos where id is not null",opt).then(rows).catch(()=>[])]);
+      v={workers:w.map(r=>Object.assign({},r,{iban4:null})),docs,calls,at:new Date().toISOString()}}
+    const by=(L)=>{const o={};(L||[]).forEach(x=>{const id=x.Trabajador&&(x.Trabajador.id||x.Trabajador);if(id)(o[id]=o[id]||[]).push(x)});return o};
+    RR.data={W:v.workers||[],D:by(v.docs),C:by(v.calls),at:v.at}}
+  catch(e){RR.err=(e&&e.message)||"No se pudo leer la base de datos de trabajadores"}
+  RR.busy=false;renderRrhh()}
+function renderRrhh(){if($("view-rrhh").hidden)return;const D=RR.data;
+  $("rrSub").textContent=D?nfmt(D.W.length)+" trabajadores en Zoho CRM · leído a las "+new Date(D.at).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):RR.busy?"Leyendo la base de datos de Zoho CRM…":"Base de datos de trabajadores de Zoho CRM";
+  if(!D){$("rrBoxes").innerHTML="";$("rrList").innerHTML=RR.err?'<div class="eqempty"><h3 class="wide" style="margin:0">No se pudo leer</h3><p>'+esc(RR.err)+'</p></div>':'<div class="eqempty"><p>Cargando trabajadores…</p></div>';return}
+  const W=D.W;const cnt={act:0,ina:0,baja:0};const cad={act:0,ina:0,baja:0};W.forEach(w=>{const l=rrList(w);cnt[l]++;const s=rrDocSum(w);if(s.cad||s.pronto)cad[l]++});
+  $("rrBoxes").innerHTML=RR_LISTS.map(([k,t,sub])=>'<button type="button" class="pbx rr-'+k+'" data-rrl="'+k+'" aria-pressed="'+(RR.l===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+nfmt(cnt[k])+'</span><span class="ps2">'+sub+"</span>"+(cad[k]?'<span class="perr">'+cad[k]+" con documentos caducados o por caducar</span>":"")+"</button>").join("");
+  const L0=W.filter(w=>rrList(w)===RR.l);
+  const opts=(id,cur,vals,all)=>{const u=[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));$(id).innerHTML='<option value="">'+all+"</option>"+u.map(v=>'<option'+(v===cur?" selected":"")+">"+esc(v)+"</option>").join("")};
+  opts("rrCat",RR.cat,L0.map(w=>w.Categor_a_o_posici_n),"Todas las categorías");opts("rrTipo",RR.tipo,L0.map(w=>w.Tipo_de_contrato),"Todos los contratos");$("rrDoc").value=RR.doc;
+  const q=rrN(RR.q);
+  const L=L0.filter(w=>{if(RR.cat&&w.Categor_a_o_posici_n!==RR.cat)return false;if(RR.tipo&&w.Tipo_de_contrato!==RR.tipo)return false;
+    if(RR.doc){const s=rrDocSum(w);if(RR.doc==="ok"&&(s.falta||s.cad))return false;if(RR.doc==="falta"&&!s.falta)return false;if(RR.doc==="cad"&&!(s.cad||s.pronto))return false}
+    if(q&&!rrN([rrName(w),w.Email,w.Tel_fono,w.Identificador,w.Categor_a_o_posici_n].join(" ")).includes(q))return false;return true})
+    .sort((a,b)=>rrName(a).localeCompare(rrName(b),"es"));
+  $("rrCount").textContent=nfmt(L.length)+(L.length===1?" trabajador":" trabajadores");
+  if(!L.length){$("rrList").innerHTML='<div class="eqempty"><p>No hay trabajadores con estos filtros.</p></div>';return}
+  const MAX=300;const show=L.slice(0,MAX);
+  $("rrList").innerHTML='<div class="tablebox"><table class="rrt"><thead><tr><th>Nombre</th><th>Categoría</th><th>Contrato</th><th>Teléfono</th><th>Email</th><th>Documentación</th><th>Último evento</th></tr></thead><tbody>'
+    +show.map(w=>{const s=rrDocSum(w),op=RR.open===w.id;const ev=w.ltimo_evento&&(w.ltimo_evento.name||"");
+      return '<tr class="rrr'+(op?" open":"")+'" data-rrw="'+esc(w.id)+'" tabindex="0" aria-expanded="'+op+'"><td class="nm"><b>'+esc(rrName(w))+"</b>"+(w.Identificador?"<small>"+esc(w.Identificador)+"</small>":"")+"</td><td>"+esc(w.Categor_a_o_posici_n||"—")+"</td><td>"+esc(w.Tipo_de_contrato||"—")+"<small>"+esc(w.Estado_del_contrato||"")+"</small></td><td>"+esc(w.Tel_fono||"—")+'</td><td class="rrem">'+esc(w.Email||"—")+"</td><td>"+rrDocPill(s)+"</td><td>"+esc(ev||"—")+"</td></tr>"
+        +(op?'<tr class="rrdet"><td colspan="7">'+rrFicha(w)+"</td></tr>":"")}).join("")+"</tbody></table></div>"
+    +(L.length>MAX?'<p class="sub">Se muestran los primeros '+MAX+" de "+nfmt(L.length)+". Usa el buscador o los filtros para encontrar el resto.</p>":"")}
+function rrDocPill(s){const done=s.ok+s.pronto;return '<span class="rrdoc'+(s.cad?" cad":s.falta?" falta":s.pronto?" pronto":" ok")+'">'+done+"/"+s.n+"</span>"+(s.cad?' <span class="epill">'+s.cad+" caducado"+(s.cad>1?"s":"")+"</span>":"")+(s.pronto?' <span class="rrsoon">'+s.pronto+" caduca"+(s.pronto>1?"n":"")+" pronto</span>":"")}
+function rrFicha(w){const D=RR.data;const docs=D.D[w.id]||[],calls=D.C[w.id]||[];const crm="https://crm.zoho.eu/crm/islagency/tab/CustomModule37/"+encodeURIComponent(w.id);
+  const kv=(l,v)=>'<div class="rrkv"><span>'+l+"</span><b>"+(v==null||v===""?"—":esc(String(v)))+"</b></div>";
+  const ib=w.iban4===null?'<div class="rrkv"><span>IBAN</span><b class="muted">Solo en el software operativo</b></div>':kv("IBAN",w.iban4?"•••• "+w.iban4:"");
+  let h='<div class="rrf"><div class="rrcol"><h4 class="lgh">Contacto</h4>'+kv("Email",w.Email)+kv("Teléfono",w.Tel_fono)+kv("Municipio",[w.Municipio,w.Ciudad_Provincia].filter(Boolean).join(", "))+kv("País",w.Pa_s)+kv("Nacionalidad",w.Nacionalidad)
+    +'<h4 class="lgh">Formación</h4>'+kv("Nivel de estudios",w.Nivel_de_estudios)+kv("Titulación",w.Titulaci_n_espec_fica)+kv("Inglés",w.Nivel_de_ingl_s)
+    +'<h4 class="lgh">Tallas</h4>'+kv("Camiseta",w.Talla_de_camiseta)+kv("Pantalón",w.Talla_de_pantal_n)+kv("Pie",w.Talla_de_pie)+"</div>"
+    +'<div class="rrcol"><h4 class="lgh">Contrato</h4>'+kv("Categoría",w.Categor_a_o_posici_n)+kv("Tipo",w.Tipo_de_contrato)+kv("Estado",w.Estado_del_contrato)+kv("Antigüedad",rrDate(w.Fecha_de_antig_edad))
+    +kv("Días trabajados",w.D_as_trabajados)+kv("Vacaciones devengadas",w.Vacaciones_devengadas)+kv("Cese del último llamamiento",rrDate(w.Cese_ltimo_llamamiento))+kv("Último evento",w.ltimo_evento&&w.ltimo_evento.name)+ib
+    +'<p class="rrpriv">DNI, nº de Seguridad Social, fecha de nacimiento, domicilio y datos de salud solo se consultan en el CRM.</p>'
+    +'<div class="hea"><a class="btn sm" href="'+crm+'" target="_blank" rel="noopener">Abrir en Zoho CRM</a>'+(w.Carpeta_WorkDrive?'<a class="btn sm" href="'+esc(w.Carpeta_WorkDrive)+'" target="_blank" rel="noopener">Carpeta de WorkDrive</a>':"")+"</div></div>"
+    +'<div class="rrcol"><h4 class="lgh">Documentación</h4><ul class="rrdl">'+RR_DOCS.map(d=>{const st=rrDocSt(w,d);const c=d[2]&&w[d[2]];return '<li class="d-'+st+'"><span>'+esc(d[1])+"</span><b>"+({ok:"Sí",falta:"Falta",cad:"Caducado",pronto:"Caduca pronto"}[st])+(c?" · "+esc(rrDate(c)):"")+"</b></li>"}).join("")+"</ul></div></div>";
+  if(docs.length)h+='<h4 class="lgh">Documentos subidos</h4><div class="lgpaq">'+docs.map(x=>{const n=x.Nombre_del_documento||x.Tipo_de_documento||"Documento";const lk=x.Archivo_WorkDrive;return "<span><b>"+esc(n)+"</b>"+esc([x.Carpeta,x.Estado_de_revisi_n,x.Estado_de_firma&&x.Estado_de_firma!=="No aplica"?x.Estado_de_firma:"",x.Fecha_de_caducidad?"caduca "+rrDate(x.Fecha_de_caducidad):""].filter(Boolean).join(" · "))+(lk?' · <a href="'+esc(lk)+'" target="_blank" rel="noopener">Abrir</a>':"")+"</span>"}).join("")+"</div>";
+  h+='<h4 class="lgh">Llamamientos</h4>'+(calls.length?'<div class="lgpaq">'+calls.sort((a,b)=>String(b.Fecha_de_alta||"").localeCompare(String(a.Fecha_de_alta||""))).map(x=>"<span><b>"+esc((x.Evento&&x.Evento.name)||x.Proyecto||x.Nombre_del_Llamamiento||"Llamamiento")+"</b>"+esc([x.Estado,x.Tipo_de_jornada,x.Fecha_de_alta?rrDate(x.Fecha_de_alta)+(x.Fecha_de_cese?" – "+rrDate(x.Fecha_de_cese):""):""].filter(Boolean).join(" · "))+"</span>").join("")+"</div>":'<p class="sub">Sin llamamientos todavía.</p>');
+  return h}
+$("view-rrhh").addEventListener("click",e=>{let b;
+  if((b=e.target.closest("[data-rrl]"))){RR.l=b.dataset.rrl;RR.open="";RR.cat="";RR.tipo="";renderRrhh();return}
+  if(e.target.closest("#rrRefresh")){rrLoad(true);return}
+  if(e.target.closest(".rrdet a"))return;
+  if((b=e.target.closest("[data-rrw]"))){RR.open=RR.open===b.dataset.rrw?"":b.dataset.rrw;renderRrhh();return}});
+$("view-rrhh").addEventListener("keydown",e=>{const b=e.target.closest("[data-rrw]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.click()}});
+$("rrQ").addEventListener("input",e=>{RR.q=e.target.value;renderRrhh()});
+["rrCat","rrTipo","rrDoc"].forEach(id=>$(id).addEventListener("change",e=>{RR[{rrCat:"cat",rrTipo:"tipo",rrDoc:"doc"}[id]]=e.target.value;renderRrhh()}));
+/* si se entra directamente en #rrhh, la pantalla se abre antes de que exista este código */
+try{if(!$("view-rrhh").hidden){renderRrhh();if(!RR.data&&!RR.busy)rrLoad(false)}}catch(e){}
 /* bloques de la temporada y a qué bloque pertenece cada pantalla */
 const SEASON=2027;
 const GRP_OF={inicio:"inicio",temporada:"temporada",registros:"registros",operativa:"operativa",horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",administracion:"administracion",pagos:"administracion",facturas:"administracion",ingresos:"administracion",atencion:"atencion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",logistica:"logistica",lgnec:"logistica",lginv:"logistica",lgent:"logistica",lgprep:"logistica",lgenv:"logistica",lgpet:"logistica",lgcfg:"logistica",marketing:"marketing",rrhh:"rrhh",admin:"admin"};
 const BLOCKS=[["registros",[]],["operativa",["horarios","equipos","buses","incidencias"]],["administracion",["pagos","facturas","ingresos"]],["atencion",["bbdd","limpieza","attstats"]],["logistica",["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"]],["marketing",[]],["rrhh",[]]];
-const SOON=new Set(["marketing","rrhh"]);
+const SOON=new Set(["marketing"]);
 /* ===== ACCESOS: solo cuando el software corre en el servidor propio (window.CE_ACL) ===== */
 const ACL=window.CE_ACL||null;
 const CAN=(k,min)=>!ACL||!!ACL.admin||(((ACL.perms||{})[k]||0)>=(min||1));
