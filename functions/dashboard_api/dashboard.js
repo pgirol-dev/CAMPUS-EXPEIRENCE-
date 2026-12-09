@@ -52,11 +52,12 @@ module.exports = function makeDashboard(zohoCoql) {
     return { rs, ex, rt, canc: Object.values(canc) };
   }
   /* prevN: registros de Madrid de la última versión buena (si baja más de un 10 %, no se acepta) */
-  return async function build(prevN) {
+  return async function build(prevN, extra) {
     const res = await Promise.all(SEDES.map(s => sede(s[1])));
     const inp = {}; SEDES.forEach((s, i) => { inp[s[0]] = res[i]; });
     const ri = await Promise.all(INS.map(s => sede(s[1], "Ubicacion_Institucionales")));
     INS.forEach((s, i) => { inp["ins_" + s[0]] = ri[i]; });
+    inp.subs = (extra && extra.subs) || null; // subvenciones del software operativo
     const D = CE.makeData(inp, null); // Atención al público ya no forma parte del dashboard
     const errs = CE.check(D, prevN ? Math.floor(prevN * 0.9) : 0);
     if (errs.length) throw Object.assign(new Error("Los datos no cuadran: " + errs.join(" · ")), { status: 502 });

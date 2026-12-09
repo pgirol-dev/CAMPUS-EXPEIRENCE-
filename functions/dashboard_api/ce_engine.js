@@ -13,7 +13,10 @@ Counter.prototype.most=function(n){var a=Array.from(this.m.entries());a.sort(fun
 function madridToday(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p;}
 function addDays(iso,n){var d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function weekday(iso){return (new Date(iso+'T00:00:00Z').getUTCDay()+6)%7;}
-function lastWord(s){var p=String(s).trim().split(/\s+/);return parseInt(p[p.length-1],10);}
+/* semanas especiales con nombre en el CRM (p. ej. «Week navidad» de los institucionales): código propio, antes de la semana 1 */
+var WK_NAMED={navidad:0};
+function lastWord(s){var p=String(s).trim().split(/\s+/),w=p[p.length-1],n=parseInt(w,10);if(!isNaN(n))return n;var k=String(w||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return WK_NAMED.hasOwnProperty(k)?WK_NAMED[k]:NaN;}
+function wkLabel(w){return w===0?'Week Navidad':'Week '+w;}
 var COLN={'Titulares carnet madridista (junior o premium)':'Madridistas','Socios RM':'Socios','Empleados RM y Fundación RM':'Empleados'};
 function chan(r){
   var s=(r.utm_source||'').trim().toLowerCase(),m=(r.utm_medium||'').trim().toLowerCase();
@@ -106,6 +109,8 @@ function build(rs,ex,opt){opt=opt||{};
   var CANC=(opt.canc||[]).filter(function(c){return c.ret>0;}),retC=CANC.reduce(function(a,c){return a+c.ret;},0);
   var retA=Array.from(RA.m.values()).reduce(function(a,b){return a+b;},0);
   fact+=retC;cobr+=retC;
+  /* subvención institucional aprobada (se anota en el software operativo, apartado Subvenciones) */
+  var SUB=+opt.sub||0;fact+=SUB;cobr+=SUB;
   var LI={},EXT=new Counter();
   ex.forEach(function(e){var p=e[0],imp=e[1],pid=e[2],sem=e[4];var c=mcode(p);if(c&&sem)(LI[pid]=LI[pid]||[]).push([MN[c],imp||0]);else if(!c)EXT.add(pid,imp||0);/* todo lo que no es una semana de campus es un extra (también «Campus Experience Autobus…») */});
   var mcnt=new Counter(),mrev=new Counter(),extrev=0;
@@ -121,7 +126,7 @@ function build(rs,ex,opt){opt=opt||{};
   var out={gen:today,
     k:{n:rs.length,hoy:dc.get(today),sem:keys.filter(function(k){return k>=mon;}).reduce(function(a,k){return a+dc.get(k);},0),
        d7:keys.filter(function(k){return k>=addDays(today,-6);}).reduce(function(a,k){return a+dc.get(k);},0),
-       fact:r2(fact),cobr:r2(cobr),pend:r2(fact-cobr),ticket:rs.length?r2((fact-retC)/rs.length):0},
+       fact:r2(fact),cobr:r2(cobr),pend:r2(fact-cobr),ticket:rs.length?r2((fact-retC)/rs.length):0,sub:r2(SUB)},
     day:days_series(dc),week:weeks_series(dc),hour:hours_series(),
     rday:days_series(rc),rweek:weeks_series(rc),rhour:hours_series(nreg),
     mod:mcnt.most(8).map(function(e){return [e[0],e[1]];}),modrev:mrev.most(8).map(function(e){return [e[0],r2(e[1])];}),
@@ -134,14 +139,14 @@ function build(rs,ex,opt){opt=opt||{};
     ret:{act:r2(retA),canc:r2(retC),nact:RA.m.size,ncanc:CANC.length},
     stage:stages.map(function(s){var a=rs.filter(function(r){return r.Stage===s;});return [s,a.length,r2(a.reduce(function(t,r){return t+nz(r.Total);},0)),r2(a.reduce(function(t,r){return t+nz(r.Paid);},0))];})};
   var wc=new Counter();
-  rs.forEach(function(r){var ws=new Set((LN[r.id]||[]).map(function(x){return x[1];}));if(!ws.size)(r.Weeks||[]).forEach(function(x){ws.add(lastWord(x));});ws.forEach(function(w){wc.add('Week '+w);});});
+  rs.forEach(function(r){var ws=new Set((LN[r.id]||[]).map(function(x){return x[1];}));if(!ws.size)(r.Weeks||[]).forEach(function(x){ws.add(lastWord(x));});ws.forEach(function(w){wc.add(wkLabel(w));});});
   /* descuadres: el Total del CRM debe ser la suma de los productos activos + lo retenido de los cancelados (si no, es un fallo a revisar) */
   var SL=new Counter(),HL={};ex.forEach(function(e){SL.add(e[2],+e[1]||0);HL[e[2]]=1;});(opt.rt||[]).forEach(function(x){HL[x[0]]=1;});
   var desc=[];rs.forEach(function(r){if(!HL[r.id])return;var esp=SL.get(r.id)+RA.get(r.id);if(Math.abs(nz(r.Total)-esp)>0.5)desc.push([r.Deal_Name||r.id,r2(nz(r.Total)),r2(esp),r.Stage]);});
   /* canceladas: vale el total del proceso nuevo (activos + retenido) o el de antes (la suma de todos sus productos) */
   (opt.canc||[]).forEach(function(c){if(!c.lines)return;var esp=c.act+c.ret;if(Math.abs(c.total-esp)>0.5&&!(c.all!=null&&Math.abs(c.total-c.all)<=0.5))desc.push([c.name||c.id,r2(c.total),r2(esp),'Cancelled']);});
   out.desc=desc;
-  out.money={ret:r2(retA+retC),extras:r2(extrev),prog:r2(Array.from(mrev.m.values()).reduce(function(a,b){return a+b;},0))};
+  out.money={sub:r2(SUB),ret:r2(retA+retC),extras:r2(extrev),prog:r2(Array.from(mrev.m.values()).reduce(function(a,b){return a+b;},0))};
   out.paymod=PAYMOD.most().map(function(e){var p=e[0].split('\u0000');return [p[0],p[1],e[1]];});
   out.tkmod=Array.from(TK.entries()).map(function(e){return [e[0],e[1][0],r2(e[1][1])];});
   /* residencias: registros internos (ONE Interno y MAX Interno) por semana */
@@ -187,18 +192,20 @@ function build(rs,ex,opt){opt=opt||{};
   var RB={};rs.forEach(function(r){RB[r.id]=r;});
   var cells={};function cell(w){return cells[w]=cells[w]||new Counter();}
   function tl(pid){var t=RB[pid].Talla_equipacion;return SZ.indexOf(t)>=0?t:'Sin talla';}
-  Object.keys(LN).forEach(function(pid){if(!RB[pid])return;LN[pid].forEach(function(x){if(opt.black){cell(x[1]).add('Black|'+tl(pid),1);return;}var b=INC[x[0]];cell(x[1]).add('Blanca|'+tl(pid),b[0]);cell(x[1]).add('Light blue|'+tl(pid),b[1]);});});
+  /* institucionales: una equipación Black por niño inscrito y el kit de bienvenida (gymsack, botella y gorra), en su semana */
+  if(opt.black)Object.keys(LN).forEach(function(pid){if(!RB[pid]||!LN[pid].length)return;var w=Math.min.apply(null,LN[pid].map(function(x){return x[1];}));cell(w).add('Black|'+tl(pid),1);['Gym','Botella','Gorra'].forEach(function(k){cell(w).add(k+'|Única',1);});});
+  Object.keys(LN).forEach(function(pid){if(!RB[pid]||opt.black)return;LN[pid].forEach(function(x){var b=INC[x[0]];cell(x[1]).add('Blanca|'+tl(pid),b[0]);cell(x[1]).add('Light blue|'+tl(pid),b[1]);});});
   /* mochila incluida: 1 por semana contratada (ONE en los programas ONE, nacionales e institucionales; MAX en los MAX) */
-  Object.keys(LN).forEach(function(pid){if(!RB[pid])return;LN[pid].forEach(function(x){cell(x[1]).add((x[0]==='MI'||x[0]==='MJ'?'MochMAX':'MochONE')+'|Única',1);});});
+  Object.keys(LN).forEach(function(pid){if(!RB[pid]||opt.black)return;LN[pid].forEach(function(x){cell(x[1]).add((x[0]==='MI'||x[0]==='MJ'?'MochMAX':'MochONE')+'|Única',1);});});
   ex.forEach(function(e){var p=e[0],pid=e[2];if((p!=='Uniforme Oficial Adidas'&&p!=='Uniforme Portero Oficial Adidas')||!RB[pid]||!(LN[pid]&&LN[pid].length))return;
     var first=Math.min.apply(null,LN[pid].map(function(x){return x[1];}));var u=Math.max(1,+e[5]||1);cell(first).add((p==='Uniforme Oficial Adidas'?(opt.black?'Black':'Blanca'):'Portero')+'|'+tl(pid),u);if(p==='Uniforme Oficial Adidas')cell(first).add('Compra|'+tl(pid),u);});
   /* mochilas y jerseys comprados aparte: en la primera semana del jugador, por su Cantidad; el jersey con la talla del jugador */
   ex.forEach(function(e){var p=String(e[0]||''),pid=e[2],q=p.toLowerCase();if(!RB[pid]||!(LN[pid]&&LN[pid].length))return;var isM=q.indexOf('mochila')===0,isJ=q.indexOf('jersey')===0;if(!isM&&!isJ)return;
     var first=Math.min.apply(null,LN[pid].map(function(x){return x[1];})),u=Math.max(1,+e[5]||1);
     if(isM){cell(first).add((/\bmax\b/i.test(p)?'MochMAX':'MochONE')+'|Única',u);cell(first).add('MochCompra|Única',u);}else cell(first).add('Jersey|'+tl(pid),u);});
-  var KT=['Blanca','Light blue','Portero','Black','Compra','MochONE','MochMAX','Jersey','MochCompra']; /* Compra: minikits/Black comprados aparte (ya sumados en su tipo; no suma al total) */
+  var KT=['Blanca','Light blue','Portero','Black','Compra','MochONE','MochMAX','Jersey','MochCompra','Gym','Botella','Gorra']; /* Compra: minikits/Black comprados aparte (ya sumados en su tipo; no suma al total) */
   var anySin=Object.keys(cells).some(function(w){return Array.from(cells[w].m.keys()).some(function(k){return k.split('|')[1]==='Sin talla';});});
-  var SZX=SZ.concat(anySin?['Sin talla']:[]).concat(['Única']);var WK=[1,2,3,4,5,6,7,8,9];
+  var SZX=SZ.concat(anySin?['Sin talla']:[]).concat(['Única']);var WK=(cells[0]?[0]:[]).concat([1,2,3,4,5,6,7,8,9]);
   function cg(w,k,t){return cells[w]?cells[w].get(k+'|'+t):0;}
   function wsum(w,k){if(!cells[w])return 0;var s=0;cells[w].m.forEach(function(v,key){if(key.split('|')[0]===k)s+=v;});return s;}
   out.kits={week:WK.map(function(w){return [w].concat(KT.map(function(k){return wsum(w,k);}));}),
@@ -214,7 +221,7 @@ function conv(d){
   var k=d.k,x=d.extras,fact=k.fact||1;
   var kp=[['n',k.n],['hoy',k.hoy],['sem',k.sem],['d7',k.d7],['fact',k.fact],['cobr',k.cobr],['pend',k.pend],['ticket',k.ticket],
     ['pct_cobr',pyRound(k.cobr/fact*100)],['pct_pend',pyRound(k.pend/fact*100)],
-    ['extras_tot',x.tot],['ret_tot',r2((d.ret.act||0)+(d.ret.canc||0))],['ret_act',d.ret.act],['ret_canc',d.ret.canc],['ret_nact',d.ret.nact],['ret_ncanc',d.ret.ncanc],['desc_n',(d.desc||[]).length],['extras_ins',x.ins],['extras_ins_pct',pyRound(x.ins/Math.max(k.n,1)*100)],['extras_share',pyRound(x.tot/fact*100,1)]];
+    ['extras_tot',x.tot],['sub',k.sub||0],['ret_tot',r2((d.ret.act||0)+(d.ret.canc||0))],['ret_act',d.ret.act],['ret_canc',d.ret.canc],['ret_nact',d.ret.nact],['ret_ncanc',d.ret.ncanc],['desc_n',(d.desc||[]).length],['extras_ins',x.ins],['extras_ins_pct',pyRound(x.ins/Math.max(k.n,1)*100)],['extras_share',pyRound(x.tot/fact*100,1)]];
   var t=[];d.day.forEach(function(e){t.push({view:'day',key:e[0],start:e[0]!=='pre'?e[0]:'',end:'',count:e[1]});});
   d.week.forEach(function(e){t.push({view:'week',key:e[0],start:e[1],end:e[2],count:e[3]});});
   d.hour.forEach(function(e){t.push({view:'hour',key:e[0],start:'',end:'',count:e[1]});});
@@ -228,6 +235,7 @@ function conv(d){
   d.modrev.forEach(function(e){dm.push({dim:'rev',label:e[0],count:e[1],revenue:''});});
   dm.push({dim:'rev',label:'Ingresos adicionales',count:d.money.extras,revenue:''});
   if(d.money.ret)dm.push({dim:'rev',label:'Retenido por cancelaciones',count:d.money.ret,revenue:''});
+  if(d.money.sub)dm.push({dim:'rev',label:'Subvención institucional',count:d.money.sub,revenue:''});
   d.paymod.forEach(function(e){dm.push({dim:'paymod',label:e[0]+'|'+e[1],count:e[2],revenue:''});});
   d.tkmod.forEach(function(e){dm.push({dim:'tkmod',label:e[0],count:e[1],revenue:e[2]});});
   var pr=[];x.cats.forEach(function(c){c[4].forEach(function(p){pr.push(Object.assign({category:c[0]},p));});});
@@ -237,13 +245,13 @@ function conv(d){
     resid:d.resid||[],
     extras_cat:x.cats.map(function(c){return {category:c[0],units:c[1],amount:c[2],inscriptions:c[3],pct_insc:pyRound(c[3]/Math.max(k.n,1)*100)};}),
     extras:pr,extras_nexp:[x.nexp||{jug:0,noches:0,con:0}],
-    kits_week:d.kits.week.map(function(e){return {week:e[0],blanca:e[1],light_blue:e[2],portero:e[3],black:e[4],compra:e[5]||0,moch_one:e[6]||0,moch_max:e[7]||0,jersey:e[8]||0,moch_compra:e[9]||0};}),
-    kits_size:d.kits.size.map(function(e){return {talla:e[0],blanca:e[1],light_blue:e[2],portero:e[3],black:e[4],compra:e[5]||0,moch_one:e[6]||0,moch_max:e[7]||0,jersey:e[8]||0,moch_compra:e[9]||0};}),
-    kits_matrix:d.kits.matrix.map(function(e){return {week:e[0],talla:e[1],blanca:e[2],light_blue:e[3],portero:e[4],black:e[5],compra:e[6]||0,moch_one:e[7]||0,moch_max:e[8]||0,jersey:e[9]||0,moch_compra:e[10]||0};})};
+    kits_week:d.kits.week.map(function(e){return {week:e[0],blanca:e[1],light_blue:e[2],portero:e[3],black:e[4],compra:e[5]||0,moch_one:e[6]||0,moch_max:e[7]||0,jersey:e[8]||0,moch_compra:e[9]||0,gym:e[10]||0,botella:e[11]||0,gorra:e[12]||0};}),
+    kits_size:d.kits.size.map(function(e){return {talla:e[0],blanca:e[1],light_blue:e[2],portero:e[3],black:e[4],compra:e[5]||0,moch_one:e[6]||0,moch_max:e[7]||0,jersey:e[8]||0,moch_compra:e[9]||0,gym:e[10]||0,botella:e[11]||0,gorra:e[12]||0};}),
+    kits_matrix:d.kits.matrix.map(function(e){return {week:e[0],talla:e[1],blanca:e[2],light_blue:e[3],portero:e[4],black:e[5],compra:e[6]||0,moch_one:e[7]||0,moch_max:e[8]||0,jersey:e[9]||0,moch_compra:e[10]||0,gym:e[11]||0,botella:e[12]||0,gorra:e[13]||0};})};
 }
 function kitsSum(sets){
   var W=new Map(),S=new Map(),M=new Map(),n=0,sz=[];
-  var F=['blanca','light_blue','portero','black','compra','moch_one','moch_max','jersey','moch_compra'];
+  var F=['blanca','light_blue','portero','black','compra','moch_one','moch_max','jersey','moch_compra','gym','botella','gorra'];
   function add(map,key,r){var a=map.get(key);if(!a){a=F.map(function(){return 0;});map.set(key,a);}F.forEach(function(k,i){a[i]+=(+r[k]||0);});}
   sets.forEach(function(o){var nk=(o.kpis||[]).filter(function(r){return r.metric==='n';})[0];n+=nk?nk.value:0;
     o.kits_week.forEach(function(r){add(W,r.week,r);});
@@ -259,13 +267,19 @@ function kitsSum(sets){
 var INS=[['yepes','Yepes'],['arges','Argés']];
 var SEDES=[['andorra','Andorra'],['valencia','Valencia'],['malaga','Málaga'],['alicante','Alicante'],['almeria','Almería'],['torrevieja','Torrevieja']];
 /* inputs: {madrid:{rs,ex}, andorra:{rs,ex}, ...}; prevAtt: att anterior */
+/* subvenciones institucionales del software operativo (colección «subvenciones»): solo las aprobadas del ejercicio 2027,
+   sumadas por municipio (por su clave o su nombre: «yepes», «Yepes», «Argés»…) */
+function subsFor(docs){var out={};if(!docs)return out;var key=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');};
+  Object.values(docs).forEach(function(d){if(!d||typeof d!=='object')return;if(d.ejercicio&&+d.ejercicio!==2027)return;var est=key(d.estado);if(est&&est!=='aprobada'&&est!=='aprobado'&&est!=='cobrada'&&est!=='cobrado')return;
+    var k=key(d.campus||d.institucional||d.municipio);var imp=+d.importe||0;if(!k||!imp)return;out[k]=(out[k]||0)+imp;});return out;}
 function makeData(inputs,att){
   var d=build(inputs.madrid.rs,inputs.madrid.ex,{rt:inputs.madrid.rt,canc:inputs.madrid.canc});
   var out=conv(d);out.gen=d.gen;
   var sedes={};SEDES.forEach(function(s){var i=inputs[s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{muni:true,rt:i.rt,canc:i.canc}));o.name=s[1];sedes[s[0]]=o;});
   out.sedes=sedes;
   /* institucionales (municipios): mismo cálculo que una sede, con la equipación Black */
-  var ins_sedes={};INS.forEach(function(s){var i=inputs['ins_'+s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{black:true,rt:i.rt,canc:i.canc}));o.name=s[1];ins_sedes[s[0]]=o;});
+  var SUBS=subsFor(inputs.subs);
+  var ins_sedes={};INS.forEach(function(s){var i=inputs['ins_'+s[0]]||{rs:[],ex:[]};var o=conv(build(i.rs,i.ex,{black:true,rt:i.rt,canc:i.canc,sub:SUBS[s[0]]||0}));o.name=s[1];ins_sedes[s[0]]=o;});
   out.ins_sedes=ins_sedes;
   var nac=kitsSum(SEDES.map(function(s){return sedes[s[0]];})),insk=kitsSum(INS.map(function(s){return ins_sedes[s[0]];}));
   out.storage={nac:nac,ins:insk,general:kitsSum([out,nac,insk])};
@@ -311,6 +325,6 @@ function check(D,minN){
   if(D.att&&JSON.stringify(D.att).indexOf('@')>=0)e.push('el call center contiene emails');
   return e;
 }
-return {build:build,conv:conv,kitsSum:kitsSum,makeData:makeData,parseAtt:parseAtt,check:check,SEDES:SEDES,INS:INS};
+return {build:build,conv:conv,subsFor:subsFor,kitsSum:kitsSum,makeData:makeData,parseAtt:parseAtt,check:check,SEDES:SEDES,INS:INS};
 })();
 if(typeof module!=='undefined')module.exports=CE;
