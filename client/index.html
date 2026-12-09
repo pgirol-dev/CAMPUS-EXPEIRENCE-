@@ -1519,7 +1519,7 @@ a.ichip:hover{background:var(--navy);color:var(--navy-ink)}
 .tx{all:unset;cursor:pointer;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;color:var(--bad);font-weight:900}
 .iadd2{flex-direction:row;align-items:center;flex-wrap:wrap}
 .inew .sub{flex-basis:100%}
-#hMode.nac [data-hview="buses"],#hMode.nac [data-hview="sim"]{display:none}
+#hMode.nac [data-hview="buses"]{display:none}
 .hrep{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .hrep[hidden]{display:none}
 .hrep .mlab{font-size:12px;color:var(--ink-2);margin-right:2px}
@@ -5023,7 +5023,10 @@ function hEditClose(){H.edit=null;const b=$("hEdit");if(b)b.hidden=true}
   $("hWeekGrid").addEventListener("click",e=>{const b=e.target.closest("[data-hweek]");if(!b)return;const hv=b.dataset.hweek;H.week=isCampKey(hv)?hv:+hv;const d=weekDays(CW())[0];H.dow=d==null?1:d;H.view="grid";H.open="";H.confirm="";hEditClose();renderHorarios();window.scrollTo(0,0)});
   $("hCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-hback]")){H.week=0;H.manual=false;H.open="";hEditClose();renderHorarios();window.scrollTo(0,0)}});
   $("hDays").addEventListener("click",e=>{const b=e.target.closest("[data-hdow]");if(!b||b.disabled)return;H.dow=+b.dataset.hdow;H.confirm="";hEditClose();renderHorarios()});
-  $("hMode").addEventListener("click",e=>{const b=e.target.closest("[data-hview]");if(!b)return;H.view=b.dataset.hview;hEditClose();renderHorarios()});
+  $("hMode").addEventListener("click",e=>{const b=e.target.closest("[data-hview]");if(!b)return;
+    /* «Simulador» desde una semana o un campus abre el simulador de esa misma semana o campus */
+    if(b.dataset.hview==="sim"&&H.view!=="sim"&&H.week){H.simWeek=H.week;if(hNac(H.week)&&!["grid","res","inst"].includes(H.simView))H.simView="grid"}
+    H.view=b.dataset.hview;hEditClose();renderHorarios()});
   $("hSim").addEventListener("click",e=>{let b;if((b=e.target.closest("[data-simw]"))){const v=b.dataset.simw;H.simWeek=isCampKey(v)?v:+v;if(hNac(H.simWeek)&&!["grid","res","inst"].includes(H.simView))H.simView="grid";const d=weekDays(H.simWeek)[0];H.dow=d==null?1:d;renderHorarios();return}
     if((b=e.target.closest("[data-simv]"))){H.simView=b.dataset.simv;renderHorarios();return}});
   $("hSim").addEventListener("input",e=>{const el=e.target.closest("[data-simt]");if(!el||el.value==="")return;const w=CW();const T=(H.simTeams[hw(w)]=H.simTeams[hw(w)]||{});T[el.dataset.simt]=Math.max(0,parseInt(el.value,10)||0);H.simDirty=Date.now()});
