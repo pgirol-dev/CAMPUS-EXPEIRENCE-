@@ -7717,7 +7717,7 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
       '<section class="ctcard ctliq"><h3>Pendiente de liquidar por la FRM <small>a favor de ST</small></h3><div class="ctcols2"><div>'+
         ctLine("Facturación total (ONE + MAX + extras)",L.fact)+(L.st?ctLine("Cobrado directamente por ST",-L.st,"neg","No pasa por la FRM"):"")+ctLine("Cobrado por la FRM",L.frm,"tot")+
         ctLine("Gastos FRM",-L.gas,"neg","Los descuenta en la última liquidación")+ctLine("Ya transferido por la FRM",-L.liq,"neg")+
-      '</div><div class="ctscen2"><h4>Canon generado</h4><p class="ctbig">'+eur(L.favST)+'</p><h4>Canon mínimo garantizado</h4><p class="ctbig">'+eur(L.favST)+'</p><small class="muted">El canon no cambia lo que la FRM os tiene que transferir</small></div></div></section>'+
+      '</div><div class="ctscen2"><h4>Pendiente de transferir por la FRM</h4><p class="ctbig">'+eur(L.favST)+'</p><small class="muted">Cobrado por la FRM − gastos FRM − ya transferido. Es la misma cifra con el canon generado y con el mínimo: el canon se paga aparte, a final de ejercicio (abajo).</small></div></div></section>'+
       '<section class="ctcard ctliq"><h3>Pendiente de liquidar por ST <small>a favor de la FRM · canon a final de ejercicio</small></h3><div class="ctcols2"><div class="ctscen"><h4>Canon generado</h4>'+
         ctLine("Canon ONE (programa + extras)",L.gOne)+ctLine("Canon MAX",L.gMx)+ctLine("Total canon",L.canG,"tot can")+
       '</div><div class="ctscen"><h4>Canon mínimo garantizado</h4>'+
