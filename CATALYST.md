@@ -282,4 +282,5 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 - Nuevo bloque `contgen` (Contabilidad general): `contgen.madrid`, `contgen.nacionales`, `contgen.institucionales`.
 - Colección `contmad` (Contabilidad › Madrid): `cfg-<temporada>` (porcentajes, mínimos, IVA), `liq-*` (liquidaciones FRM), `gas-*` (gastos FRM), `otr-*` (cobros directos de ST). Lee con `contgen.madrid` ≥ 1 y escribe con ≥ 2; con historial y papelera (`protect.js`).
 - `contgen.madrid` también da lectura a `/api/books/invoices`, `/api/books/creditnotes` y `/api/zoho/coql` (para calcular el cierre). Solo lectura.
+- Colección `contnac` (Contabilidad › Nacionales): `cfg-<temporada>` (`v.sedes.<sede>.canon` y `.cobra` = frm | st) y `liq-*` (liquidaciones FRM con `sede`). Lee con `contgen.nacionales` ≥ 1 y escribe con ≥ 2; con historial y papelera. `contgen.nacionales` también da lectura a las facturas y rectificativas de Books.
 

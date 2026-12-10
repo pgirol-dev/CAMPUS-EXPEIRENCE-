@@ -2436,6 +2436,13 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctsum{margin-left:auto;font-size:13px;color:var(--ink-3)} .ctsum b{color:var(--navy);font-size:1.05rem;margin-left:6px}
 .agliqr.ctrow{grid-template-columns:120px minmax(0,1fr) minmax(0,1.2fr) auto auto}
 .ctcfg .attf{margin-bottom:10px} .ctin{display:flex;align-items:center;gap:6px} .ctin input{width:140px} .ctin i{font-style:normal;color:var(--ink-3)}
+.ctntab{padding:6px 8px;overflow-x:auto} .ctnt{width:100%;border-collapse:collapse;font-size:13px}
+.ctnt th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:8px;border-bottom:1.5px solid rgba(15,33,69,.15);white-space:nowrap}
+.ctnt td{padding:9px 8px;border-bottom:1px solid rgba(15,33,69,.08);vertical-align:top} .ctnt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .ctnt .b{font-weight:800;color:var(--navy)} .ctnt .neg{color:var(--ink-3)}
+.ctnt tfoot td{font-weight:800;border-top:1.5px solid rgba(15,33,69,.2);border-bottom:0} .ctnr{cursor:pointer} .ctnr:hover td,.ctnr.open td{background:rgba(15,33,69,.04)} .ctnr:focus-visible{outline:2px solid var(--navy)}
+.ctnd>td{background:rgba(15,33,69,.04);padding:4px 12px 14px} .ctndet .ctnt.sm{font-size:12.5px;background:var(--surface-2);border-radius:6px}
+.ctdot{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:#ea456c;color:#fff;font-size:11px;font-weight:800;text-align:center} .ctwarnt{color:#ea456c;font-weight:700}
+.ctncfg input{width:120px} .ctncfg td{vertical-align:middle}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2519,7 +2526,11 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       <div class="seg" id="ctTabs" role="tablist" aria-label="Contabilidad Madrid"><button type="button" role="tab" data-ctt="res">Resumen</button><button type="button" role="tab" data-ctt="liq">Liquidaciones FRM</button><button type="button" role="tab" data-ctt="gas">Gastos FRM</button><button type="button" role="tab" data-ctt="otr">Cobros ST</button><button type="button" role="tab" data-ctt="cfg">Configuración</button></div></div>
     <div id="ctBody" class="stack"></div>
   </section>
-  <section id="view-ctnac" class="stack" hidden><div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Nacionales</h2><span class="sub">Cierre económico de la temporada</span></div></div><div class="eqempty"><h3 class="wide" style="margin:0">En preparación</h3><p>Se monta con la plantilla del cierre de nacionales: resumen por sede, participantes, devoluciones, facturas y costes de cada sede.</p></div></section>
+  <section id="view-ctnac" class="stack" hidden>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Nacionales</h2><span class="sub" id="ctnSub"></span></div>
+      <div class="seg" id="ctnTabs" role="tablist" aria-label="Contabilidad Nacionales"><button type="button" role="tab" data-ctnt="res">Resumen</button><button type="button" role="tab" data-ctnt="liq">Liquidaciones FRM</button><button type="button" role="tab" data-ctnt="cfg">Configuración</button></div></div>
+    <div id="ctnBody" class="stack"></div>
+  </section>
   <section id="view-ctins" class="stack" hidden><div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Institucionales</h2><span class="sub">Cierre económico de la temporada</span></div></div><div class="eqempty"><h3 class="wide" style="margin:0">En preparación</h3><p>Se monta con la plantilla del cierre de institucionales: ingresos y subvenciones, tabla por sede, facturas, devoluciones y costes de cada sede.</p></div></section>
   <section id="view-marketing" class="stack" hidden>
     <div class="soonpanel"><h2>Coming soon</h2><p class="wide" style="font-weight:900;font-style:italic;text-transform:uppercase">Marketing</p></div>
@@ -3005,7 +3016,7 @@ function build(){
   const act=new Set(S.allRows.map(r=>String(r.id)));
   S.xRows=(S.xDeals||[]).filter(d=>!act.has(String(d.id))).map(d=>{const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
     return {id:d.id,d,name,code:d.Reservation_Code||"",age:null,weeks:[],extras:[],kitExtra:0,gkExtra:0,bag:0,jersey:0,buses:[],nights:0,nightDates:[],health:[],tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),x:true}});
-  render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad()}catch(e){}
+  render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}
 }
 function opsOf(id){return S.ops[id]||{}}
 
@@ -3380,6 +3391,7 @@ function show(v){
   if(v==="limpieza")try{renderLimpieza()}catch(e){}
   if(v==="attstats")try{renderAttStats()}catch(e){}
   if(v==="ctmad")try{ctWatch();renderCtMad()}catch(e){}
+  if(v==="ctnac")try{ctnWatch();renderCtNac()}catch(e){}
   if(v==="rrhh")try{renderRrhh();if(!RR.data&&!RR.busy)rrLoad(false)}catch(e){}
   if(["logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].includes(v))try{lgRenderAll()}catch(e){}
   try{if(window.__hub)window.__hub(v)}catch(e){}
@@ -5328,7 +5340,7 @@ const invSeries=n=>{n=String(n||"");return n.startsWith(INV_PREFIX)?INV_PREFIX:(
 const r2=n=>Math.round((+n||0)*100)/100;
 async function loadBooks(force){
   if(!S.mcp||INV.busy)return;
-  if(window.CE_ACL&&!(window.CE_ACL.admin||["pagos","facturas","ingresos","devoluciones","cancelaciones"].some(k=>(window.CE_ACL.perms||{})["contabilidad."+k])||(window.CE_ACL.perms||{})["contgen.madrid"]))return;INV.busy=true;INV.err="";renderFacturas();try{renderIngresos();renderDev();renderCan()}catch(e){}
+  if(window.CE_ACL&&!(window.CE_ACL.admin||["pagos","facturas","ingresos","devoluciones","cancelaciones"].some(k=>(window.CE_ACL.perms||{})["contabilidad."+k])||(window.CE_ACL.perms||{})["contgen.madrid"]||(window.CE_ACL.perms||{})["contgen.nacionales"]))return;INV.busy=true;INV.err="";renderFacturas();try{renderIngresos();renderDev();renderCan()}catch(e){}
   try{const all=[],seen=new Set();
     for(const [qk,qv] of INV_SERIES)for(let page=1;page<=25;page++){
       const res=await S.mcp.callTool("Zoho Books","list_invoices",{query_params:{organization_id:BOOKS_ORG,[qk]:qv,per_page:200,page}},{cache:{staleTime:60000,gcTime:600000,refresh:!!force}});
@@ -5346,7 +5358,7 @@ async function loadBooks(force){
     INV.list=all;INV.at=new Date();setTimeout(invStSave,0)}
   catch(e){const c=e&&e.code;
     INV.err=c==="server_not_connected"?"Zoho Books no está conectado. Añádelo en claude.ai → Configuración → Conectores.":c==="needs_reauth"?"Vuelve a conectar Zoho Books en claude.ai → Configuración → Conectores.":c==="not_in_manifest"||c==="approval_required"?"Falta dar permiso a esta página para leer Zoho Books.":c==="blocked_by_policy"?"Tu organización no permite leer Zoho Books desde aquí.":"No se han podido leer las facturas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
-  INV.busy=false;renderFacturas();try{renderIngresos()}catch(e){}try{renderCtMad()}catch(e){}try{renderDev();renderCan();renderPagos()}catch(e){}try{sbSync()}catch(e){}}
+  INV.busy=false;renderFacturas();try{renderIngresos()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}try{renderDev();renderCan();renderPagos()}catch(e){}try{sbSync()}catch(e){}}
 function invCheck(){
   const AR=S.allRows||[],L=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");
   const ids=new Set(AR.map(r=>String(r.id))),byDeal={},byEmail={},orph=[];
@@ -5504,7 +5516,7 @@ const is2027Inv=n=>{n=String(n||"");return n.startsWith(INV_PREFIX)||n.startsWit
 const is2027CN=c=>{const n=String(c.creditnote_number||"");return /(^|\D)2027(\D|$)/.test(n)||/^R[A-Z]*27\./.test(n)||is2027Inv(c.invoice_number)||(c.applied||[]).some(a=>is2027Inv(a.invoice_number))};
 function cnFrom(){const ds=(INV.list||[]).map(i=>i.date).filter(Boolean).sort();return ds[0]||"2026-06-01"}
 async function loadCN(force){
-  if(!S.mcp||CN.busy)return;if(!accCan("devoluciones")&&!accCan("cancelaciones")&&!accCan("ingresos")&&!(window.CE_ACL&&(window.CE_ACL.perms||{})["contgen.madrid"]))return;
+  if(!S.mcp||CN.busy)return;if(!accCan("devoluciones")&&!accCan("cancelaciones")&&!accCan("ingresos")&&!(window.CE_ACL&&((window.CE_ACL.perms||{})["contgen.madrid"]||(window.CE_ACL.perms||{})["contgen.nacionales"])))return;
   CN.busy=true;try{renderDev();renderCan()}catch(e){}
   try{const all=[];
     for(const org of [BOOKS_ORG,BOOKS_ORG_AND])for(let page=1;page<=10;page++){
@@ -5515,7 +5527,7 @@ async function loadCN(force){
       d.creditnotes.forEach(c=>{c._org=org;all.push(c)});if(!d.page_context||!d.page_context.has_more_page)break}
     CN.list=all;CN.err="";CN.at=new Date()}
   catch(e){const c=e&&e.code;CN.err=(c==="not_in_manifest"||c==="server_not_connected"||c==="approval_required"||c==="tool_error"||c==="unknown_tool")?"Las rectificativas (notas de crédito de Zoho Books) solo se leen desde el software operativo: aquí se ven las devoluciones pendientes, pero no si ya están hechas.":"No se han podido leer las rectificativas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
-  CN.busy=false;try{renderDev();renderCan()}catch(e){}try{renderIngresos()}catch(e){}try{renderCtMad()}catch(e){}}
+  CN.busy=false;try{renderDev();renderCan()}catch(e){}try{renderIngresos()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}}
 function accDeals(){const m=new Map();(S.allRows||[]).concat(S.xRows||[]).forEach(r=>{if(!m.has(String(r.id)))m.set(String(r.id),r)});return [...m.values()]}
 /* facturas y rectificativas de cada inscripción */
 function accIndex(){
@@ -7634,6 +7646,8 @@ const CT_FAM=[["bus","Transporte (autobús y traslados)","ivaBus"],["ropa","Equi
 const CT_GAS=["Limpieza","Seguridad","DUES","Sanitas","Comisiones","Entradas Tour","Gastos varios"];
 var CT={tab:"res",docs:{},add:"",on:false};
 const ctY=()=>SEASON;
+/* importes y porcentajes escritos a la española: «8.000», «2.250.000», «12,5» */
+const ctNum=v=>{v=String(v==null?"":v).trim().replace(/[€%\s]/g,"");if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,"");return ingNum(v)};
 const ctEdit=()=>CAN("contgen.madrid",2);
 const ctCfg=()=>Object.assign({},CT_DEF,(CT.docs["cfg-"+ctY()]||{}).v||{});
 const ctList=k=>Object.entries(CT.docs).filter(([id,d])=>id.startsWith(k+"-")&&d&&d.y===ctY()).map(([id,d])=>Object.assign({id},d));
@@ -7755,15 +7769,106 @@ async function ctPut(id,doc,msg){try{await S.db.collection("contmad").doc(id).se
     if(t.closest("[data-ctcancel]")){CT.add="";renderCtMad();return}
     if((b=t.closest("[data-ctdel]"))){const id=b.dataset.ctdel;const d=CT.docs[id];if(!d||!(await confirmDel("este apunte")))return;try{await S.db.collection("contmad").doc(id).delete();delete CT.docs[id];toast("Borrado");renderCtMad()}catch(err){toast("No se pudo borrar")}return}});
   V.addEventListener("submit",e=>{const f=e.target.closest("[data-ctform]");if(!f)return;e.preventDefault();const k=f.dataset.ctform;const v=Object.fromEntries(new FormData(f));
-    const imp=ingNum(v.imp);if(imp==null||isNaN(imp)){toast("Importe no válido");return}
+    const imp=ctNum(v.imp);if(imp==null||isNaN(imp)){toast("Importe no válido");return}
     const doc={y:ctY(),imp,f:v.f||"",nota:String(v.nota||"").trim(),at:new Date().toISOString(),by:S.me||null};
     if(k==="liq"){doc.num=String(v.num||"").trim();doc.fe=v.fe||""}else doc.con=String(v.con||"").trim();
     const id=k+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);CT.docs[id]=doc;CT.add="";renderCtMad();ctPut(id,doc,"Guardado")});
   V.addEventListener("change",e=>{const i=e.target.closest("[data-ctcfg]");if(!i||!ctEdit())return;const k=i.dataset.ctcfg;let val=i.value;
-    if(k!=="base"){val=ingNum(val);if(val==null||isNaN(val)||val<0){toast("Valor no válido");renderCtMad();return}}
+    if(k!=="base"){val=ctNum(val);if(val==null||isNaN(val)||val<0){toast("Valor no válido");renderCtMad();return}}
     const id="cfg-"+ctY();const cur=(CT.docs[id]||{}).v||{};const doc={y:ctY(),v:Object.assign({},cur,{[k]:val}),at:new Date().toISOString(),by:S.me||null};CT.docs[id]=doc;renderCtMad();ctPut(id,doc,"Configuración guardada")});
 })();
 function ctWatch(){if(CT.on||!S.db||!viewOk("ctmad"))return;CT.on=true;try{S.db.collection("contmad").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});CT.docs=m;renderCtMad()},()=>{})}catch(e){CT.on=false}}
+
+/* ===== CONTABILIDAD › NACIONALES (cierre económico por sede) =====
+   Pau, 10/12: una fila por sede (PVP, inscritos, programa, extras, devoluciones, ingreso bruto, canon fijo, total bruto).
+   - PVP: precio del producto del programa en el CRM (Products › Unit_Price) de los productos vendidos en cada sede.
+   - Facturación y devoluciones: facturas y rectificativas 2027 de cada sede en Books (solo lectura); cada factura se reparte
+     por producto en la proporción de los productos de su inscripción en el CRM → programa y cada extra por separado.
+   - Configuración (colección «contnac»): canon fijo de cada sede y quién cobra (la FRM o ST; por defecto la FRM, salvo Andorra).
+   - Las sedes que cobra la FRM muestran lo pendiente de transferir (cobrado − liquidaciones FRM apuntadas). */
+var CTN={tab:"res",docs:{},add:"",on:false,open:"",prices:null,pBusy:false};
+const ctnSedes=()=>CAMPS.filter(c=>c.kind==="nac");
+const ctnEdit=()=>CAN("contgen.nacionales",2);
+const ctnCfg=()=>{const v=(CTN.docs["cfg-"+ctY()]||{}).v||{};const out={};ctnSedes().forEach(c=>{const x=(v.sedes||{})[c.id]||{};out[c.id]={canon:+x.canon||0,cobra:x.cobra||(c.id==="and"?"st":"frm")}});return out};
+const ctnList=k=>Object.entries(CTN.docs).filter(([id,d])=>id.startsWith(k+"-")&&d&&d.y===ctY()).map(([id,d])=>Object.assign({id},d));
+function ctnPrices(){if(CTN.prices||CTN.pBusy||!S.mcp)return;CTN.pBusy=true;
+  fetchAll("select Product_Name, Unit_Price from Products where Product_Name like 'Campus Experience%'").then(x=>{const m={};(x.rows||[]).forEach(p=>{m[p.Product_Name]=+p.Unit_Price||0});CTN.prices=m;CTN.pBusy=false;renderCtNac()}).catch(()=>{CTN.prices={};CTN.pBusy=false})}
+function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=r});
+  /* proporción de cada producto en cada inscripción, y productos vendidos (activos) por sede */
+  const sh={},sold={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(!id)return;const pn=(l.Producto&&l.Producto.name)||"Producto sin nombre";const a=+l.Importe||0;
+    if(a>0){const o=sh[id]=sh[id]||{};o[pn]=(o[pn]||0)+a}
+    const r=byId[id];if(r&&!prodCancel(l)){const s=sold[r.camp]=sold[r.camp]||{};const x=s[pn]=s[pn]||{n:0,imp:0};x.n++;x.imp+=a}});
+  Object.keys(sh).forEach(id=>{const t=Object.values(sh[id]).reduce((a,b)=>a+b,0);Object.keys(sh[id]).forEach(k=>sh[id][k]/=t)});
+  const S2={};sedes.forEach(c=>{S2[c.id]={c,cfg:cfg[c.id],F:{},D:{},orph:[],nInv:0,nCn:0}});
+  ingRows().forEach(o=>{const X=S2[o.camp];if(!X)return;if(o.cn)X.nCn++;else X.nInv++;const parts=o.deal&&sh[String(o.deal)];
+    if(!parts){if(!o.cn)X.orph.push(o);const k="Sin inscripción en el CRM";if(o.amt>=0)X.F[k]=(X.F[k]||0)+o.amt;else X.D[k]=(X.D[k]||0)-o.amt;return}
+    Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)X.F[k]=(X.F[k]||0)+v;else X.D[k]=(X.D[k]||0)-v})});
+  const liq=ctnList("liq");
+  const rows=sedes.map(c=>{const X=S2[c.id];const s=sold[c.id]||{};const isProg=k=>!!parseProduct(k)||k==="Sin inscripción en el CRM";
+    const keys=[...new Set([...Object.keys(X.F),...Object.keys(X.D),...Object.keys(s)])];
+    const prods=keys.map(k=>({k,prog:isProg(k),n:(s[k]||{}).n||0,f:r2(X.F[k]||0),d:r2(X.D[k]||0),pvp:CTN.prices?CTN.prices[k]:undefined})).map(p=>Object.assign(p,{net:r2(p.f-p.d)}))
+      .sort((a,b)=>(b.prog-a.prog)||b.f-a.f);
+    const sum=(f,fn)=>r2(prods.filter(f).reduce((a,p)=>a+fn(p),0));
+    const prog=sum(p=>p.prog,p=>p.f),ext=sum(p=>!p.prog,p=>p.f),dev=sum(()=>true,p=>p.d);
+    const pvps=[...new Set(prods.filter(p=>p.prog&&p.n&&p.pvp).map(p=>p.pvp))].sort((a,b)=>a-b);
+    const ins=(S.allRows||[]).filter(r=>r.camp===c.id).length;
+    const bruto=r2(prog+ext-dev),canon=X.cfg.canon,tot=r2(bruto-canon);
+    const liqT=r2(liq.filter(o=>o.sede===c.id).reduce((a,o)=>a+(+o.imp||0),0));
+    return {c,cfg:X.cfg,prods,prog,ext,dev,bruto,canon,tot,pvps,ins,orph:X.orph,nInv:X.nInv,nCn:X.nCn,liq:liqT,pend:X.cfg.cobra==="frm"?r2(bruto-liqT):null}});
+  const T=k=>r2(rows.reduce((a,r)=>a+(+r[k]||0),0));
+  return {rows,tot:{ins:rows.reduce((a,r)=>a+r.ins,0),prog:T("prog"),ext:T("ext"),dev:T("dev"),bruto:T("bruto"),canon:T("canon"),tot:T("tot"),pend:T("pend"),liq:T("liq")}}}
+function renderCtNac(){const V=$("view-ctnac");if(!V||V.hidden)return;
+  if(!INV.list&&!INV.busy&&S.mcp)try{loadBooks(false)}catch(e){}
+  if(!CN.list&&!CN.busy&&!CN.err&&S.mcp)try{loadCN(false)}catch(e){}
+  ctnPrices();
+  $("ctnTabs").querySelectorAll("[data-ctnt]").forEach(b=>{const on=b.dataset.ctnt===CTN.tab;b.setAttribute("aria-pressed",on);b.setAttribute("aria-selected",on)});
+  $("ctnSub").textContent="Temporada "+ctY()+" · ingresos de Zoho Books y del CRM (solo lectura)"+(INV.at?" · actualizado a las "+INV.at.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"");
+  const B=$("ctnBody");const ed=ctnEdit();
+  if(CTN.tab==="res"){
+    if(INV.err&&!INV.list){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin datos de Zoho Books</h3><p>'+esc(INV.err)+"</p></div>";return}
+    if(!INV.list||!S.deals){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Leyendo Zoho…</h3><p>Facturas y rectificativas de Books, e inscripciones del CRM.</p></div>';return}
+    const R=ctnCalc();const e=v=>eur(v);
+    B.innerHTML=(CN.err?'<p class="ctwarn">No se han podido leer las devoluciones (rectificativas de Books): '+esc(CN.err)+". Las devoluciones salen a 0.</p>":"")+
+      '<div class="ctcard ctntab"><table class="ctnt"><thead><tr><th>Sede</th><th>Cobra</th><th>PVP</th><th class="n">Inscritos</th><th class="n">Programa</th><th class="n">Extras</th><th class="n">Devoluciones</th><th class="n">Ingreso bruto</th><th class="n">Canon</th><th class="n">Total bruto</th><th class="n">Pendiente de transferir FRM</th></tr></thead><tbody>'+
+      R.rows.map(r=>{const op=CTN.open===r.c.id;return '<tr class="ctnr'+(op?" open":"")+'" data-ctno="'+r.c.id+'" tabindex="0" aria-expanded="'+op+'"><td><b>'+esc(r.c.n)+"</b>"+(r.orph.length?' <span class="ctdot" title="Facturas sin inscripción en el CRM">'+r.orph.length+"</span>":"")+"</td><td>"+(r.cfg.cobra==="frm"?"FRM":"ST")+"</td><td>"+(r.pvps.length?r.pvps.map(p=>e(p)).join(" · "):CTN.prices?"—":"…")+'</td><td class="n">'+r.ins+'</td><td class="n">'+e(r.prog)+'</td><td class="n">'+e(r.ext)+'</td><td class="n neg">'+(r.dev?"−"+e(r.dev):e(0))+'</td><td class="n">'+e(r.bruto)+'</td><td class="n neg">'+(r.canon?"−"+e(r.canon):'<span class="muted" title="Ponlo en Configuración">0</span>')+'</td><td class="n b">'+e(r.tot)+'</td><td class="n">'+(r.pend==null?'<span class="muted">Cobra ST</span>':e(r.pend))+"</td></tr>"+
+        (op?'<tr class="ctnd"><td colspan="11">'+ctnDetail(r)+"</td></tr>":"")}).join("")+
+      '</tbody><tfoot><tr><td><b>Total</b></td><td></td><td></td><td class="n">'+R.tot.ins+'</td><td class="n">'+e(R.tot.prog)+'</td><td class="n">'+e(R.tot.ext)+'</td><td class="n neg">'+(R.tot.dev?"−"+e(R.tot.dev):e(0))+'</td><td class="n">'+e(R.tot.bruto)+'</td><td class="n neg">'+(R.tot.canon?"−"+e(R.tot.canon):e(0))+'</td><td class="n b">'+e(R.tot.tot)+'</td><td class="n b">'+e(R.tot.pend)+"</td></tr></tfoot></table></div>"+
+      '<p class="ctnote">Pulsa una sede para ver sus productos uno a uno. Cada factura se reparte entre el programa y cada extra según los productos de su inscripción en el CRM. Total bruto = ingreso bruto − canon fijo. Pendiente de transferir = ingreso bruto de las sedes que cobra la FRM − liquidaciones FRM apuntadas. El canon y quién cobra cada sede se cambian en Configuración.</p>';
+    return}
+  if(CTN.tab==="liq"){const L=ctnList("liq").sort((a,b)=>String(b.f||"").localeCompare(String(a.f||"")));const tot=r2(L.reduce((a,o)=>a+(+o.imp||0),0));const SD=ctnSedes();const sn=id=>(SD.find(c=>c.id===id)||{}).n||id;
+    const form=CTN.add==="liq"?'<form class="agliqf ctform" data-ctnform="liq"><label class="attf"><small>Sede</small><select name="sede" required>'+SD.filter(c=>ctnCfg()[c.id].cobra==="frm").map(c=>'<option value="'+c.id+'">'+esc(c.n)+"</option>").join("")+'</select></label><label class="attf"><small>Nº factura</small><input name="num"></label><label class="attf"><small>Fecha recibida</small><input type="date" name="f" required></label><label class="attf"><small>Importe (€)</small><input name="imp" inputmode="decimal" placeholder="0,00" required></label><label class="attf grow"><small>Nota</small><input name="nota"></label><button class="btn primary" type="submit">Guardar</button><button class="btn" type="button" data-ctncancel>Cancelar</button></form>':"";
+    B.innerHTML='<div class="agliq"><div class="agliqh"><div><h3 class="sth" style="margin:0">Liquidaciones FRM → ST</h3><small class="muted">Cada transferencia de la FRM de las sedes que cobra ella</small></div><span class="ctsum">Total <b>'+eur(tot)+"</b></span>"+(ed&&CTN.add!=="liq"?'<button type="button" class="btn primary" data-ctnadd="liq">+ Apuntar liquidación</button>':"")+"</div>"+form+
+      (L.length?'<div class="agliql">'+L.map(o=>'<div class="agliqr ctrow"><span>'+(o.f?esc(ingDate(o.f,{day:"numeric",month:"short",year:"numeric"})):"—")+"</span><span><b>"+esc(sn(o.sede))+"</b> "+esc(o.num?"· Factura "+o.num:"")+'</span><span class="muted">'+esc(o.nota||"")+"</span><b>"+eur(+o.imp)+"</b>"+(ed?'<button type="button" class="btn sm" data-ctndel="'+esc(o.id)+'">Borrar</button>':"<span></span>")+"</div>").join("")+"</div>"
+        :'<div class="eqempty"><p>Todavía no hay liquidaciones apuntadas en esta temporada.</p></div>')+"</div>";
+    return}
+  if(CTN.tab==="cfg"){const c=ctnCfg();
+    B.innerHTML='<div class="ctcard"><h3>Canon y cobro por sede</h3><table class="ctnt ctncfg"><thead><tr><th>Sede</th><th>Canon fijo (€)</th><th>Quién cobra a las familias</th></tr></thead><tbody>'+
+      ctnSedes().map(s=>'<tr><td><b>'+esc(s.n)+'</b></td><td><span class="ctin"><input data-ctncfg="'+s.id+'" data-k="canon" inputmode="decimal" value="'+String(c[s.id].canon).replace(".",",")+'"'+(ed?"":" disabled")+'><i>€</i></span></td><td><select data-ctncfg="'+s.id+'" data-k="cobra"'+(ed?"":" disabled")+'><option value="frm"'+(c[s.id].cobra==="frm"?" selected":"")+'>La FRM (y os lo transfiere)</option><option value="st"'+(c[s.id].cobra==="st"?" selected":"")+">ST directamente</option></select></td></tr>").join("")+
+      '</tbody></table></div><p class="ctnote">Valores de la temporada '+ctY()+". "+(ed?"Se guardan al salir de cada casilla.":"Solo puede cambiarlos quien tenga edición en Contabilidad › Nacionales.")+"</p>"}}
+function ctnDetail(r){const e=v=>eur(v);
+  return '<div class="ctndet"><table class="ctnt sm"><thead><tr><th>Producto</th><th>Tipo</th><th class="n">PVP</th><th class="n">Vendidos</th><th class="n">Facturado</th><th class="n">Devuelto</th><th class="n">Neto</th></tr></thead><tbody>'+
+    r.prods.map(p=>"<tr><td>"+esc(p.k)+"</td><td>"+(p.k==="Sin inscripción en el CRM"?'<span class="ctwarnt">Revisar</span>':p.prog?"Programa":"Extra")+'</td><td class="n">'+(p.pvp!=null&&p.pvp!==undefined?e(p.pvp):"—")+'</td><td class="n">'+(p.n||"—")+'</td><td class="n">'+e(p.f)+'</td><td class="n neg">'+(p.d?"−"+e(p.d):e(0))+'</td><td class="n b">'+e(p.net)+"</td></tr>").join("")+
+    "</tbody></table>"+(r.orph.length?'<p class="ctnote">Facturas sin inscripción en el CRM: '+esc(r.orph.map(o=>o.i.invoice_number+" ("+(o.fam||"—")+", "+eur(o.amt)+")").join(", "))+"</p>":"")+
+    '<p class="ctnote">'+r.nInv+" facturas y "+r.nCn+" rectificativas · Vendidos = productos activos en el CRM (sin los cancelados)"+(r.cfg.cobra==="frm"?" · Liquidado por la FRM: "+e(r.liq):"")+"</p></div>"}
+(function(){const V=$("view-ctnac");if(!V)return;
+  V.addEventListener("click",async e=>{const t=e.target;let b;
+    if((b=t.closest("[data-ctnt]"))){CTN.tab=b.dataset.ctnt;CTN.add="";renderCtNac();return}
+    if((b=t.closest("[data-ctno]"))){CTN.open=CTN.open===b.dataset.ctno?"":b.dataset.ctno;renderCtNac();return}
+    if((b=t.closest("[data-ctnadd]"))){CTN.add=b.dataset.ctnadd;renderCtNac();return}
+    if(t.closest("[data-ctncancel]")){CTN.add="";renderCtNac();return}
+    if((b=t.closest("[data-ctndel]"))){const id=b.dataset.ctndel;if(!CTN.docs[id]||!(await confirmDel("este apunte")))return;try{await S.db.collection("contnac").doc(id).delete();delete CTN.docs[id];toast("Borrado");renderCtNac()}catch(err){toast("No se pudo borrar")}}});
+  V.addEventListener("keydown",e=>{const b=e.target.closest("[data-ctno]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.click()}});
+  V.addEventListener("submit",e=>{const f=e.target.closest("[data-ctnform]");if(!f)return;e.preventDefault();const v=Object.fromEntries(new FormData(f));
+    const imp=ctNum(v.imp);if(imp==null||isNaN(imp)){toast("Importe no válido");return}
+    const doc={y:ctY(),sede:v.sede,num:String(v.num||"").trim(),imp,f:v.f||"",nota:String(v.nota||"").trim(),at:new Date().toISOString(),by:S.me||null};
+    const id="liq-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);CTN.docs[id]=doc;CTN.add="";renderCtNac();ctnPut(id,doc,"Guardado")});
+  V.addEventListener("change",e=>{const i=e.target.closest("[data-ctncfg]");if(!i||!ctnEdit())return;const sd=i.dataset.ctncfg,k=i.dataset.k;let val=i.value;
+    if(k==="canon"){val=ctNum(val);if(val==null||isNaN(val)||val<0){toast("Valor no válido");renderCtNac();return}}
+    const id="cfg-"+ctY();const cur=(CTN.docs[id]||{}).v||{};const sedes=Object.assign({},cur.sedes||{});sedes[sd]=Object.assign({},sedes[sd]||{},{[k]:val});
+    const doc={y:ctY(),v:Object.assign({},cur,{sedes}),at:new Date().toISOString(),by:S.me||null};CTN.docs[id]=doc;renderCtNac();ctnPut(id,doc,"Configuración guardada")});
+})();
+async function ctnPut(id,doc,msg){try{await S.db.collection("contnac").doc(id).set(doc);if(msg)toast(msg)}catch(e){toast(e&&e.code==="permission_denied"?"No tienes permiso para cambiar la contabilidad de Nacionales":"No se pudo guardar. Vuelve a intentarlo.")}}
+function ctnWatch(){if(CTN.on||!S.db||!viewOk("ctnac"))return;CTN.on=true;try{S.db.collection("contnac").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});CTN.docs=m;renderCtNac()},()=>{})}catch(e){CTN.on=false}}
 
 async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
   try{let v;
@@ -7831,7 +7936,7 @@ const SEASON=2027;
 const GRP_OF={inicio:"inicio",temporada:"temporada",registros:"registros",operativa:"operativa",horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",administracion:"administracion",pagos:"administracion",facturas:"administracion",ingresos:"administracion",proveedores:"administracion",contabilidad:"contabilidad",ctmad:"contabilidad",ctnac:"contabilidad",ctins:"contabilidad",atencion:"atencion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",logistica:"logistica",lgnec:"logistica",lginv:"logistica",lgent:"logistica",lgprep:"logistica",lgenv:"logistica",lgpet:"logistica",lgcfg:"logistica",marketing:"marketing",rrhh:"rrhh",admin:"admin"};
 /* orden del menú (Pau, 10/12): Dashboard (lo añade dashboard-menu.js tras la temporada), Registros, Operativa, Atención al público, Logística, Administración, Contabilidad, Recursos Humanos y Marketing */
 const BLOCKS=[["registros",[]],["operativa",["horarios","equipos","buses","incidencias"]],["atencion",["bbdd","limpieza","attstats"]],["logistica",["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"]],["administracion",["pagos","facturas","ingresos","proveedores"]],["contabilidad",["ctmad","ctnac","ctins"]],["rrhh",[]],["marketing",[]]];
-const SOON=new Set(["marketing","proveedores","ctnac","ctins"]);
+const SOON=new Set(["marketing","proveedores","ctins"]);
 /* ===== ACCESOS: solo cuando el software corre en el servidor propio (window.CE_ACL) ===== */
 const ACL=window.CE_ACL||null;
 const CAN=(k,min)=>!ACL||!!ACL.admin||(((ACL.perms||{})[k]||0)>=(min||1));
