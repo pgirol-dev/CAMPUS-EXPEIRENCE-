@@ -2421,6 +2421,21 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .rfst.s-refunded{background:color-mix(in srgb,var(--st-ok) 20%,transparent);color:var(--ink)}
 .rfst.s-failed{background:var(--st-err);color:#fff}
 .ingok.done{background:color-mix(in srgb,var(--st-ok) 20%,transparent);color:var(--ink)}
+.ctgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
+.ctcard{background:var(--surface-2);border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.ctcard h3{margin:0 0 8px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:.95rem;color:var(--navy)} .ctcard h3 small{font-family:var(--f-body);font-style:normal;text-transform:none;font-weight:600;font-size:12px;color:var(--ink-3);margin-left:6px}
+.ctl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(15,33,69,.08);font-size:13.5px}
+.ctl span{display:flex;flex-direction:column} .ctl small{font-size:11.5px;color:var(--ink-3)} .ctl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.ctl.sub{color:var(--ink-3)} .ctl.neg b{color:var(--ink-3)} .ctl.tot{font-weight:800} .ctl.tot b{font-weight:900;color:var(--navy)}
+.ctl.can b{color:#2f3e40} .ctl.tot.can{background:rgba(15,33,69,.06);padding:8px 10px;border-radius:6px;border:0;margin-top:4px} .ctl.min{padding:8px 10px;border:1.5px dashed rgba(15,33,69,.25);border-radius:6px;margin-top:6px}
+.ctliq{margin-top:14px} .ctcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px} @media (max-width:1100px){.ctcols{grid-template-columns:1fr}}
+.ctscen h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.ctpend{margin:10px 0 0;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px} .ctpend.ok{background:#1f8a5b}
+.ctnote{font-size:12.5px;color:var(--ink-3);margin:10px 0 0} .ctwarn{background:#ea456c;color:#fff;padding:10px 12px;border-radius:6px;font-size:13px}
+.ctsum{margin-left:auto;font-size:13px;color:var(--ink-3)} .ctsum b{color:var(--navy);font-size:1.05rem;margin-left:6px}
+.agliqr.ctrow{grid-template-columns:120px minmax(0,1fr) minmax(0,1.2fr) auto auto}
+.ctcfg .attf{margin-bottom:10px} .ctin{display:flex;align-items:center;gap:6px} .ctin input{width:140px} .ctin i{font-style:normal;color:var(--ink-3)}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2499,7 +2514,11 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div class="hubhead"><span class="hubk">Todas las temporadas</span><h2 class="eqtitle">Contabilidad</h2></div>
     <nav class="bkgrid" id="hubContabilidad" aria-label="Contabilidad"></nav>
   </section>
-  <section id="view-ctmad" class="stack" hidden><div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Madrid</h2><span class="sub">Cierre económico de la temporada</span></div></div><div class="eqempty"><h3 class="wide" style="margin:0">En preparación</h3><p>Se monta con la plantilla del cierre de Madrid: CE y CE MAX, cánones FRM, liquidaciones, gastos FRM, facturas y rectificativas.</p></div></section>
+  <section id="view-ctmad" class="stack" hidden>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Madrid</h2><span class="sub" id="ctSub"></span></div>
+      <div class="seg" id="ctTabs" role="tablist" aria-label="Contabilidad Madrid"><button type="button" role="tab" data-ctt="res">Resumen</button><button type="button" role="tab" data-ctt="liq">Liquidaciones FRM</button><button type="button" role="tab" data-ctt="gas">Gastos FRM</button><button type="button" role="tab" data-ctt="otr">Cobros ST</button><button type="button" role="tab" data-ctt="cfg">Configuración</button></div></div>
+    <div id="ctBody" class="stack"></div>
+  </section>
   <section id="view-ctnac" class="stack" hidden><div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Nacionales</h2><span class="sub">Cierre económico de la temporada</span></div></div><div class="eqempty"><h3 class="wide" style="margin:0">En preparación</h3><p>Se monta con la plantilla del cierre de nacionales: resumen por sede, participantes, devoluciones, facturas y costes de cada sede.</p></div></section>
   <section id="view-ctins" class="stack" hidden><div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Contabilidad · Institucionales</h2><span class="sub">Cierre económico de la temporada</span></div></div><div class="eqempty"><h3 class="wide" style="margin:0">En preparación</h3><p>Se monta con la plantilla del cierre de institucionales: ingresos y subvenciones, tabla por sede, facturas, devoluciones y costes de cada sede.</p></div></section>
   <section id="view-marketing" class="stack" hidden>
@@ -2986,7 +3005,7 @@ function build(){
   const act=new Set(S.allRows.map(r=>String(r.id)));
   S.xRows=(S.xDeals||[]).filter(d=>!act.has(String(d.id))).map(d=>{const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
     return {id:d.id,d,name,code:d.Reservation_Code||"",age:null,weeks:[],extras:[],kitExtra:0,gkExtra:0,bag:0,jersey:0,buses:[],nights:0,nightDates:[],health:[],tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),x:true}});
-  render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}
+  render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad()}catch(e){}
 }
 function opsOf(id){return S.ops[id]||{}}
 
@@ -3360,6 +3379,7 @@ function show(v){
   if(v==="bbdd")try{renderBbdd()}catch(e){}
   if(v==="limpieza")try{renderLimpieza()}catch(e){}
   if(v==="attstats")try{renderAttStats()}catch(e){}
+  if(v==="ctmad")try{ctWatch();renderCtMad()}catch(e){}
   if(v==="rrhh")try{renderRrhh();if(!RR.data&&!RR.busy)rrLoad(false)}catch(e){}
   if(["logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].includes(v))try{lgRenderAll()}catch(e){}
   try{if(window.__hub)window.__hub(v)}catch(e){}
@@ -5308,7 +5328,7 @@ const invSeries=n=>{n=String(n||"");return n.startsWith(INV_PREFIX)?INV_PREFIX:(
 const r2=n=>Math.round((+n||0)*100)/100;
 async function loadBooks(force){
   if(!S.mcp||INV.busy)return;
-  if(window.CE_ACL&&!(window.CE_ACL.admin||["pagos","facturas","ingresos","devoluciones","cancelaciones"].some(k=>(window.CE_ACL.perms||{})["contabilidad."+k])))return;INV.busy=true;INV.err="";renderFacturas();try{renderIngresos();renderDev();renderCan()}catch(e){}
+  if(window.CE_ACL&&!(window.CE_ACL.admin||["pagos","facturas","ingresos","devoluciones","cancelaciones"].some(k=>(window.CE_ACL.perms||{})["contabilidad."+k])||(window.CE_ACL.perms||{})["contgen.madrid"]))return;INV.busy=true;INV.err="";renderFacturas();try{renderIngresos();renderDev();renderCan()}catch(e){}
   try{const all=[],seen=new Set();
     for(const [qk,qv] of INV_SERIES)for(let page=1;page<=25;page++){
       const res=await S.mcp.callTool("Zoho Books","list_invoices",{query_params:{organization_id:BOOKS_ORG,[qk]:qv,per_page:200,page}},{cache:{staleTime:60000,gcTime:600000,refresh:!!force}});
@@ -5326,7 +5346,7 @@ async function loadBooks(force){
     INV.list=all;INV.at=new Date();setTimeout(invStSave,0)}
   catch(e){const c=e&&e.code;
     INV.err=c==="server_not_connected"?"Zoho Books no está conectado. Añádelo en claude.ai → Configuración → Conectores.":c==="needs_reauth"?"Vuelve a conectar Zoho Books en claude.ai → Configuración → Conectores.":c==="not_in_manifest"||c==="approval_required"?"Falta dar permiso a esta página para leer Zoho Books.":c==="blocked_by_policy"?"Tu organización no permite leer Zoho Books desde aquí.":"No se han podido leer las facturas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
-  INV.busy=false;renderFacturas();try{renderIngresos()}catch(e){}try{renderDev();renderCan();renderPagos()}catch(e){}try{sbSync()}catch(e){}}
+  INV.busy=false;renderFacturas();try{renderIngresos()}catch(e){}try{renderCtMad()}catch(e){}try{renderDev();renderCan();renderPagos()}catch(e){}try{sbSync()}catch(e){}}
 function invCheck(){
   const AR=S.allRows||[],L=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");
   const ids=new Set(AR.map(r=>String(r.id))),byDeal={},byEmail={},orph=[];
@@ -5484,7 +5504,7 @@ const is2027Inv=n=>{n=String(n||"");return n.startsWith(INV_PREFIX)||n.startsWit
 const is2027CN=c=>{const n=String(c.creditnote_number||"");return /(^|\D)2027(\D|$)/.test(n)||/^R[A-Z]*27\./.test(n)||is2027Inv(c.invoice_number)||(c.applied||[]).some(a=>is2027Inv(a.invoice_number))};
 function cnFrom(){const ds=(INV.list||[]).map(i=>i.date).filter(Boolean).sort();return ds[0]||"2026-06-01"}
 async function loadCN(force){
-  if(!S.mcp||CN.busy)return;if(!accCan("devoluciones")&&!accCan("cancelaciones")&&!accCan("ingresos"))return;
+  if(!S.mcp||CN.busy)return;if(!accCan("devoluciones")&&!accCan("cancelaciones")&&!accCan("ingresos")&&!(window.CE_ACL&&(window.CE_ACL.perms||{})["contgen.madrid"]))return;
   CN.busy=true;try{renderDev();renderCan()}catch(e){}
   try{const all=[];
     for(const org of [BOOKS_ORG,BOOKS_ORG_AND])for(let page=1;page<=10;page++){
@@ -5495,7 +5515,7 @@ async function loadCN(force){
       d.creditnotes.forEach(c=>{c._org=org;all.push(c)});if(!d.page_context||!d.page_context.has_more_page)break}
     CN.list=all;CN.err="";CN.at=new Date()}
   catch(e){const c=e&&e.code;CN.err=(c==="not_in_manifest"||c==="server_not_connected"||c==="approval_required"||c==="tool_error"||c==="unknown_tool")?"Las rectificativas (notas de crédito de Zoho Books) solo se leen desde el software operativo: aquí se ven las devoluciones pendientes, pero no si ya están hechas.":"No se han podido leer las rectificativas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
-  CN.busy=false;try{renderDev();renderCan()}catch(e){}try{renderIngresos()}catch(e){}}
+  CN.busy=false;try{renderDev();renderCan()}catch(e){}try{renderIngresos()}catch(e){}try{renderCtMad()}catch(e){}}
 function accDeals(){const m=new Map();(S.allRows||[]).concat(S.xRows||[]).forEach(r=>{if(!m.has(String(r.id)))m.set(String(r.id),r)});return [...m.values()]}
 /* facturas y rectificativas de cada inscripción */
 function accIndex(){
@@ -7599,6 +7619,120 @@ const rrDate=d=>{const t=rrDay(d);return t?t.toLocaleDateString("es-ES",{day:"nu
 /* estado de cada documento: ok, falta, cad (caducado) o pronto (caduca en 30 días) */
 function rrDocSt(w,[k,,c]){if(!w[k])return "falta";if(c){const t=rrDay(w[c]);if(t){const dd=(t-new Date())/864e5;if(dd<0)return "cad";if(dd<=RR_SOON)return "pronto"}}return "ok"}
 function rrDocSum(w){const o={ok:0,falta:0,cad:0,pronto:0};RR_DOCS.forEach(d=>o[rrDocSt(w,d)]++);o.n=RR_DOCS.length;return o}
+/* ===== CONTABILIDAD › MADRID (cierre económico de la temporada) =====
+   Fase 1 (Pau, 10/12): ingresos automáticos de Zoho (solo lectura) y lo que no está en Zoho apuntado a mano.
+   - Facturación y devoluciones: facturas y rectificativas 2027 de Books de Madrid (las mismas que lee Tesorería).
+   - Cada factura se reparte entre programa CE (ONE), programa CE MAX (MAX) y extras en la misma proporción que los productos
+     de su inscripción en el CRM (Campus y servicios extra, con los cancelados), porque Books no da el detalle de líneas.
+     Las pre-reservas de 50 € sin inscripción cuentan como programa CE.
+   - Canon: solo sobre el coste del programa (CE por tramos y CE MAX); todos los extras con su propio canon (12 %), aparte.
+     El canon generado y el canon mínimo garantizado se calculan por separado, como en el cierre 2026.
+   - Becas: se leerán del CRM cuando estén marcadas; de momento 0.
+   - A mano (colección «contmad»): configuración (porcentajes, mínimos, IVA), liquidaciones de la FRM, gastos FRM y cobros directos de ST (Carrefour). */
+const CT_DEF={ceLim:2000000,ce1:12,ce2:14,ceMin:560000,mx:15,mxMin:240000,ext:12,base:"con",ivaProg:0,ivaBus:10,ivaRopa:21,ivaPlan:0,ivaNoche:10,ivaOtros:21};
+const CT_FAM=[["bus","Transporte (autobús y traslados)","ivaBus"],["ropa","Equipación y merchandising","ivaRopa"],["plan","Protection plan","ivaPlan"],["noche","Noches extra","ivaNoche"],["otros","Otros extras","ivaOtros"]];
+const CT_GAS=["Limpieza","Seguridad","DUES","Sanitas","Comisiones","Entradas Tour","Gastos varios"];
+var CT={tab:"res",docs:{},add:"",on:false};
+const ctY=()=>SEASON;
+const ctEdit=()=>CAN("contgen.madrid",2);
+const ctCfg=()=>Object.assign({},CT_DEF,(CT.docs["cfg-"+ctY()]||{}).v||{});
+const ctList=k=>Object.entries(CT.docs).filter(([id,d])=>id.startsWith(k+"-")&&d&&d.y===ctY()).map(([id,d])=>Object.assign({id},d));
+function ctFamOf(pn){const p=parseProduct(pn);if(p)return p.prog==="MAX"?"MAX":"ONE";pn=String(pn||"");
+  if(isBusProd(pn))return "bus";if(/^(Uniforme|Mochila|Jersey|Camiseta|Medias|Pantal|Equipaci|Kit|Bal[oó]n|Gorra|Sudadera)/i.test(pn))return "ropa";if(/prote[cg]|portection/i.test(pn))return "plan";if(/noche/i.test(pn))return "noche";return "otros"}
+function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&l.Parent_Id.id;if(!id)return;const a=+l.Importe||0;if(!(a>0))return;const f=ctFamOf(l.Producto&&l.Producto.name);const o=by[id]=by[id]||{};o[f]=(o[f]||0)+a});
+  const out={};Object.entries(by).forEach(([id,o])=>{const t=Object.values(o).reduce((a,b)=>a+b,0);if(t>0)out[String(id)]=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v/t]))});return out}
+function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let pre=0,nInv=0,nCn=0,noSplit=0;
+  const add=(m,k,v)=>{m[k]=(m[k]||0)+v};
+  ingRows().filter(o=>o.camp==="mad").forEach(o=>{const s=o.deal?sh[String(o.deal)]:null;let parts=s;
+    if(!o.deal){parts={ONE:1};if(o.amt>0)pre+=o.amt}else if(!s){parts={ONE:1};noSplit++}
+    if(o.cn)nCn++;else nInv++;
+    Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)add(F,k,v);else add(D,k,-v)})});
+  const liq=ctList("liq"),gas=ctList("gas"),otr=ctList("otr");
+  const sum=a=>r2(a.reduce((x,o)=>x+(+o.imp||0),0));
+  const carr=sum(otr),liqT=sum(liq),gasT=sum(gas),becCE=0,becMX=0;
+  const ivaB=(v,iva)=>c.base==="sin"?v/(1+(+iva||0)/100):v;
+  const CE={fact:r2(F.ONE||0),pre:r2(pre),bec:becCE,carr,dev:r2(D.ONE||0)};CE.tot=r2(CE.fact+CE.bec+CE.carr-CE.dev);CE.base=r2(ivaB(CE.tot-CE.bec,c.ivaProg));
+  CE.c1=r2(Math.min(CE.base,c.ceLim)*c.ce1/100);CE.c2=r2(Math.max(0,CE.base-c.ceLim)*c.ce2/100);CE.can=r2(CE.c1+CE.c2);CE.min=+c.ceMin||0;
+  const MX={fact:r2(F.MAX||0),bec:becMX,dev:r2(D.MAX||0)};MX.tot=r2(MX.fact+MX.bec-MX.dev);MX.base=r2(ivaB(MX.tot-MX.bec,c.ivaProg));MX.can=r2(MX.base*c.mx/100);MX.min=+c.mxMin||0;
+  const EX={fams:CT_FAM.map(([k,l,ik])=>{const f=r2(F[k]||0),d=r2(D[k]||0),n=r2(f-d),iva=+c[ik]||0;return {k,l,f,d,n,iva,b:r2(n/(1+iva/100))}})};
+  EX.fact=r2(EX.fams.reduce((a,x)=>a+x.f,0));EX.dev=r2(EX.fams.reduce((a,x)=>a+x.d,0));EX.tot=r2(EX.fact-EX.dev);
+  EX.base=r2(c.base==="sin"?EX.fams.reduce((a,x)=>a+x.b,0):EX.tot);EX.can=r2(EX.base*c.ext/100);
+  const L={fact:r2(CE.tot+MX.tot+EX.tot),can:r2(CE.can+MX.can+EX.can),min:r2(CE.min+MX.min+EX.can),gas:gasT,liq:liqT,carr};
+  L.bi=r2(L.fact-L.can-L.gas);L.bm=r2(L.fact-L.min-L.gas);L.fi=r2(L.bi-L.liq-L.carr);L.fm=r2(L.bm-L.liq-L.carr);
+  return {c,CE,MX,EX,L,liq,gas,otr,nInv,nCn,noSplit}}
+function ctLine(l,v,cls,note){if(v===0||Object.is(v,-0))v=0;return '<div class="ctl'+(cls?" "+cls:"")+'"><span>'+l+(note?'<small>'+note+"</small>":"")+'</span><b>'+eur(v)+"</b></div>"}
+const ctPct=n=>String(n).replace(".",",")+" %";
+function ctPend(bal){return bal>0?["FRM",bal]:bal<0?["ST",-bal]:["",0]}
+function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
+  if(!INV.list&&!INV.busy&&S.mcp)try{loadBooks(false)}catch(e){}
+  if(!CN.list&&!CN.busy&&!CN.err&&S.mcp)try{loadCN(false)}catch(e){}
+  $("ctTabs").querySelectorAll("[data-ctt]").forEach(b=>{const on=b.dataset.ctt===CT.tab;b.setAttribute("aria-pressed",on);b.setAttribute("aria-selected",on)});
+  $("ctSub").textContent="Temporada "+ctY()+" · ingresos de Zoho Books y del CRM (solo lectura)"+(INV.at?" · actualizado a las "+INV.at.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"");
+  const B=$("ctBody");const ed=ctEdit();
+  if(CT.tab==="res"){
+    if(INV.err&&!INV.list){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin datos de Zoho Books</h3><p>'+esc(INV.err)+"</p></div>";return}
+    if(!INV.list||!S.deals){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Leyendo Zoho…</h3><p>Facturas y rectificativas de Books, e inscripciones del CRM.</p></div>';return}
+    const R=ctMadCalc(),{c,CE,MX,EX,L}=R;
+    const pc=ctPend(L.fi),pm=ctPend(L.fm);
+    B.innerHTML=(CN.err?'<p class="ctwarn">No se han podido leer las devoluciones (rectificativas de Books): '+esc(CN.err)+". Las devoluciones salen a 0.</p>":"")+
+      '<div class="ctgrid">'+
+      '<section class="ctcard"><h3>Campus Experience <small>programa</small></h3>'+
+        ctLine("Facturación programa CE",CE.fact,"",CE.pre?"Incluye "+eur(CE.pre)+" de pre-reservas sin inscripción":"")+
+        ctLine("Becas",CE.bec,"sub","Se leerán del CRM cuando estén marcadas")+ctLine("Carrefour (cobrado ST)",CE.carr,"sub")+ctLine("Devoluciones programa CE",-CE.dev,"neg")+
+        ctLine("Total CE",CE.tot,"tot")+
+        ctLine("Canon "+ctPct(c.ce1)+" hasta "+eur(c.ceLim),CE.c1,"can")+ctLine("Canon "+ctPct(c.ce2)+" de lo que pasa de "+eur(c.ceLim),CE.c2,"can")+
+        ctLine("Canon generado CE",CE.can,"tot can")+ctLine("Canon mínimo CE",CE.min,"min")+"</section>"+
+      '<section class="ctcard"><h3>Campus Experience MAX <small>programa</small></h3>'+
+        ctLine("Facturación programa CE MAX",MX.fact)+ctLine("Becas",MX.bec,"sub","Se leerán del CRM cuando estén marcadas")+ctLine("Devoluciones programa CE MAX",-MX.dev,"neg")+
+        ctLine("Total CE MAX",MX.tot,"tot")+ctLine("Canon generado CE MAX ("+ctPct(c.mx)+")",MX.can,"tot can")+ctLine("Canon mínimo CE MAX",MX.min,"min")+"</section>"+
+      '<section class="ctcard"><h3>Extras <small>CE y CE MAX</small></h3>'+
+        EX.fams.map(x=>ctLine(esc(x.l),x.n,"",(x.d?"Facturado "+eur(x.f)+" − devuelto "+eur(x.d)+" · ":"")+"IVA "+ctPct(x.iva)+" · base "+eur(x.b))).join("")+
+        ctLine("Total extras",EX.tot,"tot")+ctLine("Canon extras ("+ctPct(c.ext)+(c.base==="sin"?" sobre la base sin IVA":"")+")",EX.can,"tot can","Todos los extras, aparte del canon del programa")+"</section>"+
+      "</div>"+
+      '<section class="ctcard ctliq"><h3>Liquidación con la FRM</h3><div class="ctcols"><div>'+
+        ctLine("Facturación total (CE + CE MAX + extras)",L.fact,"tot")+ctLine("Gastos FRM",-L.gas,"neg")+ctLine("Importe liquidado por la FRM",-L.liq,"neg")+ctLine("Carrefour (cobrado ST)",-L.carr,"neg")+
+      '</div><div class="ctscen"><h4>Con el canon generado</h4>'+ctLine("Cánones (programa CE, CE MAX y extras)",-L.can,"neg")+ctLine("Balance inicial",L.bi)+ctLine("Balance final",L.fi,"tot")+
+        '<p class="ctpend'+(pc[0]?"":" ok")+'">'+(pc[0]?"Pendiente de liquidar por la "+pc[0]+": <b>"+eur(pc[1])+"</b>":"Liquidación cuadrada")+"</p></div>"+
+      '<div class="ctscen"><h4>Con el canon mínimo garantizado</h4>'+ctLine("Cánones mínimos + canon extras",-L.min,"neg")+ctLine("Balance inicial",L.bm)+ctLine("Balance final",L.fm,"tot")+
+        '<p class="ctpend'+(pm[0]?"":" ok")+'">'+(pm[0]?"Pendiente de liquidar por la "+pm[0]+": <b>"+eur(pm[1])+"</b>":"Liquidación cuadrada")+"</p></div></div></section>"+
+      '<p class="ctnote">'+R.nInv+" facturas y "+R.nCn+" rectificativas de Madrid. Cada factura se reparte entre programa CE, CE MAX y extras según los productos de su inscripción en el CRM"+(R.noSplit?" ("+R.noSplit+" sin productos en el CRM cuentan como programa CE)":"")+". Porcentajes, mínimos e IVA se cambian en Configuración.</p>";
+    return}
+  if(CT.tab==="liq"||CT.tab==="gas"||CT.tab==="otr"){const k=CT.tab,L=ctList(k).sort((a,b)=>String(b.f||"").localeCompare(String(a.f||"")));const tot=r2(L.reduce((a,o)=>a+(+o.imp||0),0));
+    const T={liq:["Liquidaciones FRM → ST","Cada transferencia que hace la FRM con su factura","+ Apuntar liquidación"],gas:["Gastos FRM","Gastos que la FRM descuenta de la liquidación","+ Apuntar gasto"],otr:["Cobros directos de ST","Lo que cobra ST directamente y se descuenta de la liquidación (Carrefour…)","+ Apuntar cobro"]}[k];
+    const form=CT.add===k?'<form class="agliqf ctform" data-ctform="'+k+'">'+
+      (k==="liq"?'<label class="attf"><small>Nº factura</small><input name="num" required></label><label class="attf"><small>Fecha emisión</small><input type="date" name="fe"></label><label class="attf"><small>Fecha recibida</small><input type="date" name="f" required></label>'
+        :k==="gas"?'<label class="attf grow"><small>Concepto</small><input name="con" list="ctGasL" required></label><datalist id="ctGasL">'+CT_GAS.map(g=>'<option value="'+g+'">').join("")+'</datalist><label class="attf"><small>Fecha</small><input type="date" name="f"></label>'
+        :'<label class="attf grow"><small>Concepto</small><input name="con" value="Carrefour" required></label><label class="attf"><small>Fecha</small><input type="date" name="f"></label>')+
+      '<label class="attf"><small>Importe (€)</small><input name="imp" inputmode="decimal" placeholder="0,00" required></label><label class="attf grow"><small>Nota</small><input name="nota"></label><button class="btn primary" type="submit">Guardar</button><button class="btn" type="button" data-ctcancel>Cancelar</button></form>':"";
+    B.innerHTML='<div class="agliq"><div class="agliqh"><div><h3 class="sth" style="margin:0">'+T[0]+'</h3><small class="muted">'+T[1]+'</small></div><span class="ctsum">Total <b>'+eur(tot)+"</b></span>"+(ed&&CT.add!==k?'<button type="button" class="btn primary" data-ctadd="'+k+'">'+T[2]+"</button>":"")+"</div>"+form+
+      (L.length?'<div class="agliql">'+L.map(o=>'<div class="agliqr ctrow"><span>'+(o.f?esc(ingDate(o.f,{day:"numeric",month:"short",year:"numeric"})):"—")+"</span><span>"+esc(k==="liq"?"Factura "+(o.num||""):o.con||"")+'</span><span class="muted">'+esc([k==="liq"&&o.fe?"Emitida el "+ingDate(o.fe,{day:"numeric",month:"short"}):"",o.nota||""].filter(Boolean).join(" · "))+"</span><b>"+eur(+o.imp)+"</b>"+(ed?'<button type="button" class="btn sm" data-ctdel="'+esc(o.id)+'" aria-label="Borrar">Borrar</button>':"<span></span>")+"</div>").join("")+"</div>"
+        :'<div class="eqempty"><p>Todavía no hay nada apuntado en esta temporada.</p></div>')+"</div>";
+    return}
+  if(CT.tab==="cfg"){const c=ctCfg();const n=(k,l,u,h)=>'<label class="attf"><small>'+l+'</small><span class="ctin"><input data-ctcfg="'+k+'" inputmode="decimal" value="'+String(c[k]).replace(".",",")+'"'+(ed?"":" disabled")+"><i>"+u+"</i></span>"+(h?'<em class="muted">'+h+"</em>":"")+"</label>";
+    B.innerHTML='<div class="ctgrid ctcfg">'+
+      '<section class="ctcard"><h3>Canon CE <small>programa</small></h3>'+n("ce1","Canon del primer tramo","%")+n("ceLim","Límite del primer tramo","€")+n("ce2","Canon de lo que pasa del límite","%")+n("ceMin","Canon mínimo garantizado CE","€")+"</section>"+
+      '<section class="ctcard"><h3>Canon CE MAX <small>programa</small></h3>'+n("mx","Canon CE MAX","%")+n("mxMin","Canon mínimo garantizado CE MAX","€")+'<h3 style="margin-top:14px">Canon extras</h3>'+n("ext","Canon de todos los extras","%")+
+        '<label class="attf"><small>El canon se calcula sobre</small><select data-ctcfg="base"'+(ed?"":" disabled")+'><option value="con"'+(c.base==="con"?" selected":"")+'>El total cobrado, con IVA (como en 2026)</option><option value="sin"'+(c.base==="sin"?" selected":"")+">La base, sin IVA</option></select></label></section>"+
+      '<section class="ctcard"><h3>IVA</h3>'+n("ivaProg","Programa (CE y CE MAX)","%")+CT_FAM.map(([k,l,ik])=>n(ik,l,"%")).join("")+"</section></div>"+
+      '<p class="ctnote">Valores de la temporada '+ctY()+". "+(ed?"Se guardan al salir de cada casilla.":"Solo puede cambiarlos quien tenga edición en Contabilidad › Madrid.")+"</p>"}}
+async function ctPut(id,doc,msg){try{await S.db.collection("contmad").doc(id).set(doc);if(msg)toast(msg)}catch(e){toast(e&&e.code==="permission_denied"?"No tienes permiso para cambiar la contabilidad de Madrid":"No se pudo guardar. Vuelve a intentarlo.")}}
+(function(){const V=$("view-ctmad");if(!V)return;
+  V.addEventListener("click",async e=>{const t=e.target;let b;
+    if((b=t.closest("[data-ctt]"))){CT.tab=b.dataset.ctt;CT.add="";renderCtMad();return}
+    if((b=t.closest("[data-ctadd]"))){CT.add=b.dataset.ctadd;renderCtMad();const i=V.querySelector(".ctform input");if(i)i.focus();return}
+    if(t.closest("[data-ctcancel]")){CT.add="";renderCtMad();return}
+    if((b=t.closest("[data-ctdel]"))){const id=b.dataset.ctdel;const d=CT.docs[id];if(!d||!(await confirmDel("este apunte")))return;try{await S.db.collection("contmad").doc(id).delete();delete CT.docs[id];toast("Borrado");renderCtMad()}catch(err){toast("No se pudo borrar")}return}});
+  V.addEventListener("submit",e=>{const f=e.target.closest("[data-ctform]");if(!f)return;e.preventDefault();const k=f.dataset.ctform;const v=Object.fromEntries(new FormData(f));
+    const imp=ingNum(v.imp);if(imp==null||isNaN(imp)){toast("Importe no válido");return}
+    const doc={y:ctY(),imp,f:v.f||"",nota:String(v.nota||"").trim(),at:new Date().toISOString(),by:S.me||null};
+    if(k==="liq"){doc.num=String(v.num||"").trim();doc.fe=v.fe||""}else doc.con=String(v.con||"").trim();
+    const id=k+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);CT.docs[id]=doc;CT.add="";renderCtMad();ctPut(id,doc,"Guardado")});
+  V.addEventListener("change",e=>{const i=e.target.closest("[data-ctcfg]");if(!i||!ctEdit())return;const k=i.dataset.ctcfg;let val=i.value;
+    if(k!=="base"){val=ingNum(val);if(val==null||isNaN(val)||val<0){toast("Valor no válido");renderCtMad();return}}
+    const id="cfg-"+ctY();const cur=(CT.docs[id]||{}).v||{};const doc={y:ctY(),v:Object.assign({},cur,{[k]:val}),at:new Date().toISOString(),by:S.me||null};CT.docs[id]=doc;renderCtMad();ctPut(id,doc,"Configuración guardada")});
+})();
+function ctWatch(){if(CT.on||!S.db||!viewOk("ctmad"))return;CT.on=true;try{S.db.collection("contmad").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});CT.docs=m;renderCtMad()},()=>{})}catch(e){CT.on=false}}
+
 async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
   try{let v;
     if(window.CE_API){v=await window.CE_API("GET","/api/rrhh/trabajadores"+(force?"?refresh=1":""))}
@@ -7665,7 +7799,7 @@ const SEASON=2027;
 const GRP_OF={inicio:"inicio",temporada:"temporada",registros:"registros",operativa:"operativa",horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",administracion:"administracion",pagos:"administracion",facturas:"administracion",ingresos:"administracion",proveedores:"administracion",contabilidad:"contabilidad",ctmad:"contabilidad",ctnac:"contabilidad",ctins:"contabilidad",atencion:"atencion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",logistica:"logistica",lgnec:"logistica",lginv:"logistica",lgent:"logistica",lgprep:"logistica",lgenv:"logistica",lgpet:"logistica",lgcfg:"logistica",marketing:"marketing",rrhh:"rrhh",admin:"admin"};
 /* orden del menú (Pau, 10/12): Dashboard (lo añade dashboard-menu.js tras la temporada), Registros, Operativa, Atención al público, Logística, Administración, Contabilidad, Recursos Humanos y Marketing */
 const BLOCKS=[["registros",[]],["operativa",["horarios","equipos","buses","incidencias"]],["atencion",["bbdd","limpieza","attstats"]],["logistica",["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"]],["administracion",["pagos","facturas","ingresos","proveedores"]],["contabilidad",["ctmad","ctnac","ctins"]],["rrhh",[]],["marketing",[]]];
-const SOON=new Set(["marketing","proveedores","ctmad","ctnac","ctins"]);
+const SOON=new Set(["marketing","proveedores","ctnac","ctins"]);
 /* ===== ACCESOS: solo cuando el software corre en el servidor propio (window.CE_ACL) ===== */
 const ACL=window.CE_ACL||null;
 const CAN=(k,min)=>!ACL||!!ACL.admin||(((ACL.perms||{})[k]||0)>=(min||1));

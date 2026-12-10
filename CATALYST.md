@@ -280,4 +280,6 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 ## Permisos de Administración y Contabilidad (10/12/2026)
 - `contabilidad.*` sigue igual por dentro; en Usuarios se muestra como Conciliación, Facturación y Tesorería. Nuevo `contabilidad.proveedores`.
 - Nuevo bloque `contgen` (Contabilidad general): `contgen.madrid`, `contgen.nacionales`, `contgen.institucionales`.
+- Colección `contmad` (Contabilidad › Madrid): `cfg-<temporada>` (porcentajes, mínimos, IVA), `liq-*` (liquidaciones FRM), `gas-*` (gastos FRM), `otr-*` (cobros directos de ST). Lee con `contgen.madrid` ≥ 1 y escribe con ≥ 2; con historial y papelera (`protect.js`).
+- `contgen.madrid` también da lectura a `/api/books/invoices`, `/api/books/creditnotes` y `/api/zoho/coql` (para calcular el cierre). Solo lectura.
 

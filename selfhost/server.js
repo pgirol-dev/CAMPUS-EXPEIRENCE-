@@ -99,6 +99,8 @@ const COLS = {
   /* contabilidad › agentes: comisión aplicada (marca) y liquidaciones de cada agencia */
   agent: { read: u => lvl(u, "contabilidad.agentes") >= 1, write: u => lvl(u, "contabilidad.agentes") >= 2 },
   agliq: { read: u => lvl(u, "contabilidad.agentes") >= 1, write: u => lvl(u, "contabilidad.agentes") >= 2 },
+  /* contabilidad general › Madrid: configuración (canon, mínimos, IVA), liquidaciones FRM, gastos FRM y cobros directos de ST */
+  contmad: { read: u => lvl(u, "contgen.madrid") >= 1, write: u => lvl(u, "contgen.madrid") >= 2 },
   hsim:  { read: u => lvl(u, "horarios.simulador") >= 1, write: u => lvl(u, "horarios.simulador") >= 2 },
   hsimd: { read: u => lvl(u, "horarios.simulador") >= 1, write: u => lvl(u, "horarios.simulador") >= 2 },
   /* logística: configuración, artículos (con su inventario inicial) y movimientos de stock */
@@ -117,7 +119,7 @@ const COLS = {
   /* entradas: pedidos a proveedor (recibir crea movimientos y, si hace falta, artículos nuevos) */
   lgped: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.entradas") >= 2 },
 };
-const canZoho = u => ["registros", "equipos", "horarios", "buses", "contabilidad", "incidencias", "atencion", "logistica"].some(a => anyOf(u, a));
+const canZoho = u => ["registros", "equipos", "horarios", "buses", "contabilidad", "contgen", "incidencias", "atencion", "logistica"].some(a => anyOf(u, a));
 
 /* ---------- base de datos ---------- */
 const db = new DatabaseSync(path.join(CFG.dataDir, "campus.db"));
@@ -570,7 +572,7 @@ async function handle(req, res) {
 
   /* --- Zoho Books (solo lectura): facturas para el control de facturación --- */
   if (p === "/api/books/invoices" && M === "POST") {
-    if (!["pagos", "facturas", "ingresos", "devoluciones", "cancelaciones"].some(k => lvl(U, "contabilidad." + k) >= 1)) return fail(res, 403, "Sin acceso a las facturas.");
+    if (!["pagos", "facturas", "ingresos", "devoluciones", "cancelaciones"].some(k => lvl(U, "contabilidad." + k) >= 1) && lvl(U, "contgen.madrid") < 1) return fail(res, 403, "Sin acceso a las facturas.");
     const b = await readBody(req, 5000); const qp = b.query_params || {};
     const mode = qp.invoice_number_contains != null ? "contains" : "startswith";
     const prefix = String((mode === "contains" ? qp.invoice_number_contains : qp.invoice_number_startswith) || ""); const page = Math.max(1, Math.min(50, +qp.page || 1));
@@ -588,7 +590,7 @@ async function handle(req, res) {
     catch (e) { return fail(res, e.status || 502, e.message || "Error al consultar Zoho Desk"); }
   }
   if (p === "/api/books/creditnotes" && M === "POST") {
-    if (lvl(U, "contabilidad.devoluciones") < 1 && lvl(U, "contabilidad.cancelaciones") < 1 && lvl(U, "contabilidad.ingresos") < 1) return fail(res, 403, "Sin acceso a las rectificativas.");
+    if (lvl(U, "contabilidad.devoluciones") < 1 && lvl(U, "contabilidad.cancelaciones") < 1 && lvl(U, "contabilidad.ingresos") < 1 && lvl(U, "contgen.madrid") < 1) return fail(res, 403, "Sin acceso a las rectificativas.");
     const b = await readBody(req, 5000); const qp = b.query_params || {};
     const org = booksOrg(qp.organization_id); if (!org) return fail(res, 400, "Organización de Books no permitida.");
     const page = Math.max(1, Math.min(20, +qp.page || 1));
