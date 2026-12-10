@@ -7680,6 +7680,8 @@ function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nIn
     else if(isRes(o)){parts={ONE:1};pend.n++;pend.a+=o.amt}
     else{parts={ONE:1};if(!o.cn)orph.push(o)}
     Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)add(F,k,v);else add(D,k,-v)})});
+  const cnOf=new Set(rows.filter(o=>o.cn&&o.deal).map(o=>String(o.deal)));let crmDev=[];
+  (S.xRows||[]).filter(r=>r.camp==="mad").forEach(r=>{const a=r2(+r.d.Refund||0);if(!(a>0)||cnOf.has(String(r.id)))return;const k=prog[String(r.id)]||"ONE";add(D,k,a);crmDev.push({name:r.name,a})});
   const liq=ctList("liq"),gas=ctList("gas"),otr=ctList("otr");
   const sum=a=>r2(a.reduce((x,o)=>x+(+o.imp||0),0));
   const st=sum(otr),liqT=sum(liq),gasT=sum(gas);
@@ -7696,7 +7698,7 @@ function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nIn
   const L={fact:r2(ONE.tot+MX.tot+EX.tot),st,gas:gasT,liq:liqT};L.frm=r2(L.fact-L.st);L.favST=r2(L.frm-L.gas-L.liq);
   L.gOne=ONE.can;L.gMx=MX.can;L.mOne=Math.max(ONE.can,ONE.min);L.mMx=Math.max(MX.can,MX.min);L.canG=r2(L.gOne+L.gMx);L.canM=r2(L.mOne+L.mMx);
   L.netG=r2(L.favST-L.canG);L.netM=r2(L.favST-L.canM);
-  return {c,ONE,MX,EX,L,liq,gas,otr,nInv,nCn}}
+  return {c,ONE,MX,EX,L,liq,gas,otr,nInv,nCn,crmDev}}
 function ctLine(l,v,cls,note){if(v===0||Object.is(v,-0))v=0;return '<div class="ctl'+(cls?" "+cls:"")+'"><span>'+l+(note?'<small>'+note+"</small>":"")+'</span><b>'+eur(v)+"</b></div>"}
 const ctPct=n=>String(n).replace(".",",")+" %";
 function ctPend(bal){return bal>0?["FRM",bal]:bal<0?["ST",-bal]:["",0]}
@@ -7742,6 +7744,7 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
       '<section class="ctcard ctliq"><h3>Saldo final</h3><div class="ctcols2">'+
         [["Con el canon generado",L.netG],["Con el canon mínimo garantizado",L.netM]].map(([t,v])=>'<div class="ctscen"><h4>'+t+'</h4><p class="ctpend'+(v?"":" ok")+'">'+(v>0?"La FRM os debe <b>"+eur(v)+"</b>":v<0?"Debéis a la FRM <b>"+eur(-v)+"</b>":"Cuadrado")+"</p></div>").join("")+
       "</div></section>"+
+      (R.crmDev.length?'<p class="ctnote">Incluye '+R.crmDev.length+" devoluciones apuntadas en el CRM que aún no tienen rectificativa en Books ("+eur(r2(R.crmDev.reduce((a,x)=>a+x.a,0)))+").</p>":"")+
       '<p class="ctnote">'+R.nInv+" facturas y "+R.nCn+" rectificativas de Madrid. Las reservas de 50 € van a la modalidad que se ha registrado; el resto de cada factura se reparte entre programa ONE, MAX y extras según los productos de su inscripción en el CRM. Porcentajes, mínimos e IVA se cambian en Configuración.</p>";
     return}
   if(CT.tab==="liq"||CT.tab==="gas"||CT.tab==="otr"){const k=CT.tab,L=ctList(k).sort((a,b)=>String(b.f||"").localeCompare(String(a.f||"")));const tot=r2(L.reduce((a,o)=>a+(+o.imp||0),0));
@@ -7808,6 +7811,10 @@ function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.al
     if(!parts&&o.deal&&canc.has(String(o.deal)))parts={[CK]:1};
     if(!parts){if(!o.cn)X.orph.push(o);const k="Sin inscripción en el CRM";if(o.amt>=0)X.F[k]=(X.F[k]||0)+o.amt;else X.D[k]=(X.D[k]||0)-o.amt;return}
     Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)X.F[k]=(X.F[k]||0)+v;else X.D[k]=(X.D[k]||0)-v})});
+  /* devoluciones sin rectificativa en Books: si una inscripción cancelada o devuelta tiene «Refund» en el CRM y no tiene ninguna
+     rectificativa en Books, se cuenta el importe devuelto del CRM (como en Conciliación › Devoluciones) */
+  const cnOf=new Set(ingRows().filter(o=>o.cn&&o.deal).map(o=>String(o.deal)));
+  (S.xRows||[]).forEach(r=>{const X=S2[r.camp];const a=r2(+r.d.Refund||0);if(!X||!(a>0)||cnOf.has(String(r.id)))return;X.D[CK]=(X.D[CK]||0)+a;X.crm=(X.crm||[]).concat([{name:r.name,a}])});
   const liq=ctnList("liq");
   const rows=sedes.map(c=>{const X=S2[c.id];const s=sold[c.id]||{};const isProg=k=>!!parseProduct(k)||k==="Sin inscripción en el CRM"||k===CK;
     const keys=[...new Set([...Object.keys(X.F),...Object.keys(X.D),...Object.keys(s)])];
@@ -7819,7 +7826,7 @@ function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.al
     const ins=(S.allRows||[]).filter(r=>r.camp===c.id).length;
     const bruto=r2(prog+ext-dev),canon=X.cfg.canon,tot=r2(bruto-canon);
     const liqT=r2(liq.filter(o=>o.sede===c.id).reduce((a,o)=>a+(+o.imp||0),0));
-    return {c,cfg:X.cfg,prods,prog,ext,dev,bruto,canon,tot,pvps,ins,orph:X.orph,nInv:X.nInv,nCn:X.nCn,liq:liqT,pend:X.cfg.cobra==="frm"?r2(bruto-liqT):null}});
+    return {c,cfg:X.cfg,prods,prog,ext,dev,bruto,canon,tot,pvps,ins,orph:X.orph,crm:X.crm||[],nInv:X.nInv,nCn:X.nCn,liq:liqT,pend:X.cfg.cobra==="frm"?r2(bruto-liqT):null}});
   const T=k=>r2(rows.reduce((a,r)=>a+(+r[k]||0),0));
   return {rows,tot:{ins:rows.reduce((a,r)=>a+r.ins,0),prog:T("prog"),ext:T("ext"),dev:T("dev"),bruto:T("bruto"),canon:T("canon"),tot:T("tot"),pend:T("pend"),liq:T("liq")}}}
 function renderCtNac(){const V=$("view-ctnac");if(!V||V.hidden)return;
@@ -7853,7 +7860,7 @@ function renderCtNac(){const V=$("view-ctnac");if(!V||V.hidden)return;
 function ctnDetail(r){const e=v=>eur(v);
   return '<div class="ctndet"><table class="ctnt sm"><thead><tr><th>Producto</th><th>Tipo</th><th class="n">PVP</th><th class="n">Vendidos</th><th class="n">Facturado</th><th class="n">Devuelto</th><th class="n">Neto</th></tr></thead><tbody>'+
     r.prods.map(p=>"<tr><td>"+esc(p.k)+"</td><td>"+(p.k==="Sin inscripción en el CRM"?'<span class="ctwarnt">Revisar</span>':p.prog?"Programa":"Extra")+'</td><td class="n">'+(p.pvp!=null&&p.pvp!==undefined?e(p.pvp):"—")+'</td><td class="n">'+(p.n||"—")+'</td><td class="n">'+e(p.f)+'</td><td class="n neg">'+(p.d?"−"+e(p.d):e(0))+'</td><td class="n b">'+e(p.net)+"</td></tr>").join("")+
-    "</tbody></table>"+(r.orph.length?'<p class="ctnote">Facturas sin inscripción en el CRM: '+esc(r.orph.map(o=>o.i.invoice_number+" ("+(o.fam||"—")+", "+eur(o.amt)+")").join(", "))+"</p>":"")+
+    "</tbody></table>"+(r.crm.length?'<p class="ctnote">Devoluciones apuntadas en el CRM que aún no tienen rectificativa en Books: '+esc(r.crm.map(x=>x.name+" ("+eur(x.a)+")").join(", "))+"</p>":"")+(r.orph.length?'<p class="ctnote">Facturas sin inscripción en el CRM: '+esc(r.orph.map(o=>o.i.invoice_number+" ("+(o.fam||"—")+", "+eur(o.amt)+")").join(", "))+"</p>":"")+
     '<p class="ctnote">'+r.nInv+" facturas y "+r.nCn+" rectificativas · Vendidos = productos activos en el CRM (sin los cancelados)"+(r.cfg.cobra==="frm"?" · Liquidado por la FRM: "+e(r.liq):"")+"</p></div>"}
 (function(){const V=$("view-ctnac");if(!V)return;
   V.addEventListener("click",async e=>{const t=e.target;let b;
