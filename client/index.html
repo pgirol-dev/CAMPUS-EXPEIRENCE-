@@ -7985,7 +7985,7 @@ function sbMe(){
 /* --- guardas de acceso sobre la navegación existente --- */
 if(ACL){
   if(ACL.admin)VIEWS.push("admin");
-  const _show=show;show=function(v){if(v==="contabilidad")v="pagos";if(v==="recursos-humanos")v="rrhh";
+  const _show=show;show=function(v){if(v==="conciliacion")v="pagos";if(v==="recursos-humanos")v="rrhh";
     if(!viewOk(v)){if(v&&v!=="inicio")toast("No tienes acceso a este apartado");v="inicio";if(location.hash&&location.hash!=="#inicio")history.replaceState(null,"","#inicio")}
     _show(v);
     if(v==="pagos"&&!CAN(ACC_K[accKey()])){const f=Object.keys(ACC_K).find(x=>CAN(ACC_K[x]));if(f)$("accTabs").querySelector('[data-acc="'+f+'"]').click()}
