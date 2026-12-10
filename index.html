@@ -2429,7 +2429,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctl span{display:flex;flex-direction:column} .ctl small{font-size:11.5px;color:var(--ink-3)} .ctl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
 .ctl.sub{color:var(--ink-3)} .ctl.warn small{color:#ea456c} .ctl.neg b{color:var(--ink-3)} .ctl.tot{font-weight:800} .ctl.tot b{font-weight:900;color:var(--navy)}
 .ctl.can b{color:#2f3e40} .ctl.tot.can{background:rgba(15,33,69,.06);padding:8px 10px;border-radius:6px;border:0;margin-top:4px} .ctl.min{padding:8px 10px;border:1.5px dashed rgba(15,33,69,.25);border-radius:6px;margin-top:6px}
-.ctliq{margin-top:14px} .ctcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px} @media (max-width:1100px){.ctcols{grid-template-columns:1fr}}
+.ctliq{margin-top:14px} .ctcols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px} @media (max-width:900px){.ctcols2{grid-template-columns:1fr}} .ctscen2{display:flex;flex-direction:column;gap:4px} .ctscen2 h4{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)} .ctbig{margin:0;font-size:1.6rem;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums} .ctcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px} @media (max-width:1100px){.ctcols{grid-template-columns:1fr}}
 .ctscen h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
 .ctpend{margin:10px 0 0;padding:10px 12px;border-radius:6px;background:var(--navy);color:#fff;font-size:13px} .ctpend.ok{background:#1f8a5b}
 .ctnote{font-size:12.5px;color:var(--ink-3);margin:10px 0 0} .ctwarn{background:#ea456c;color:#fff;padding:10px 12px;border-radius:6px;font-size:13px}
@@ -7675,8 +7675,11 @@ function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nIn
   [ONE.c1,ONE.c2]=tram(r2(ONE.tot-ONE.bec),c.ceLim,c.ce1,c.ce2);ONE.cp=r2(ONE.c1+ONE.c2);ONE.cx=EX.can;ONE.can=r2(ONE.cp+ONE.cx);ONE.min=+c.ceMin||0;
   const MX={fact:r2(F.MAX||0),bec:0,dev:r2(D.MAX||0)};MX.tot=r2(MX.fact+MX.bec-MX.dev);
   [MX.c1,MX.c2]=tram(r2(MX.tot-MX.bec),c.mxLim,c.mx,c.mx2);MX.can=r2(MX.c1+MX.c2);MX.min=+c.mxMin||0;
-  const L={fact:r2(ONE.tot+MX.tot+EX.tot),can:r2(ONE.can+MX.can),min:r2(ONE.min+MX.min),gas:gasT,liq:liqT,st};
-  L.bi=r2(L.fact-L.can-L.gas);L.bm=r2(L.fact-L.min-L.gas);L.fi=r2(L.bi-L.liq-L.st);L.fm=r2(L.bm-L.liq-L.st);
+  /* liquidación (Pau, 10/12): la FRM cobra a las familias y os lo transfiere todo; en la última liquidación solo descuenta sus gastos.
+     El canon lo cobra la FRM a final de ejercicio: el generado, o en el escenario del mínimo el mayor entre generado y mínimo (por programa). */
+  const L={fact:r2(ONE.tot+MX.tot+EX.tot),st,gas:gasT,liq:liqT};L.frm=r2(L.fact-L.st);L.favST=r2(L.frm-L.gas-L.liq);
+  L.gOne=ONE.can;L.gMx=MX.can;L.mOne=Math.max(ONE.can,ONE.min);L.mMx=Math.max(MX.can,MX.min);L.canG=r2(L.gOne+L.gMx);L.canM=r2(L.mOne+L.mMx);
+  L.netG=r2(L.favST-L.canG);L.netM=r2(L.favST-L.canM);
   return {c,ONE,MX,EX,L,liq,gas,otr,nInv,nCn}}
 function ctLine(l,v,cls,note){if(v===0||Object.is(v,-0))v=0;return '<div class="ctl'+(cls?" "+cls:"")+'"><span>'+l+(note?'<small>'+note+"</small>":"")+'</span><b>'+eur(v)+"</b></div>"}
 const ctPct=n=>String(n).replace(".",",")+" %";
@@ -7691,7 +7694,6 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
     if(INV.err&&!INV.list){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin datos de Zoho Books</h3><p>'+esc(INV.err)+"</p></div>";return}
     if(!INV.list||!S.deals){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Leyendo Zoho…</h3><p>Facturas y rectificativas de Books, e inscripciones del CRM.</p></div>';return}
     const R=ctMadCalc(),{c,ONE,MX,EX,L}=R;
-    const pc=ctPend(L.fi),pm=ctPend(L.fm);
     B.innerHTML=(CN.err?'<p class="ctwarn">No se han podido leer las devoluciones (rectificativas de Books): '+esc(CN.err)+". Las devoluciones salen a 0.</p>":"")+
       '<div class="ctgrid">'+
       '<section class="ctcard"><h3>ONE <small>programa</small></h3>'+
@@ -7712,12 +7714,18 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
         EX.fams.map(x=>ctLine(esc(x.l),x.n,"",(x.d?"Facturado "+eur(x.f)+" − devuelto "+eur(x.d)+" · ":"")+"IVA "+ctPct(x.iva)+" · sin IVA "+eur(x.b))).join("")+
         ctLine("Total extras",EX.tot,"tot")+ctLine("Canon extras ("+ctPct(c.ext)+(c.base==="sin"?" sobre el importe sin IVA":" sobre lo cobrado")+")",EX.can,"tot can","Se suma al canon de ONE y cuenta para su mínimo")+"</section>"+
       "</div>"+
-      '<section class="ctcard ctliq"><h3>Liquidación con la FRM</h3><div class="ctcols"><div>'+
-        ctLine("Facturación total (ONE + MAX + extras)",L.fact,"tot")+ctLine("Gastos FRM",-L.gas,"neg")+ctLine("Importe liquidado por la FRM",-L.liq,"neg")+(L.st?ctLine("Cobros directos de ST",-L.st,"neg"):"")+
-      '</div><div class="ctscen"><h4>Con el canon generado</h4>'+ctLine("Canon generado (ONE con extras + MAX)",-L.can,"neg")+ctLine("Balance inicial",L.bi)+ctLine("Balance final",L.fi,"tot")+
-        '<p class="ctpend'+(pc[0]?"":" ok")+'">'+(pc[0]?"Pendiente de liquidar por la "+pc[0]+": <b>"+eur(pc[1])+"</b>":"Liquidación cuadrada")+"</p></div>"+
-      '<div class="ctscen"><h4>Con el canon mínimo garantizado</h4>'+ctLine("Canon mínimo (ONE + MAX)",-L.min,"neg")+ctLine("Balance inicial",L.bm)+ctLine("Balance final",L.fm,"tot")+
-        '<p class="ctpend'+(pm[0]?"":" ok")+'">'+(pm[0]?"Pendiente de liquidar por la "+pm[0]+": <b>"+eur(pm[1])+"</b>":"Liquidación cuadrada")+"</p></div></div></section>"+
+      '<section class="ctcard ctliq"><h3>Pendiente de liquidar por la FRM <small>a favor de ST</small></h3><div class="ctcols2"><div>'+
+        ctLine("Facturación total (ONE + MAX + extras)",L.fact)+(L.st?ctLine("Cobrado directamente por ST",-L.st,"neg","No pasa por la FRM"):"")+ctLine("Cobrado por la FRM",L.frm,"tot")+
+        ctLine("Gastos FRM",-L.gas,"neg","Los descuenta en la última liquidación")+ctLine("Ya transferido por la FRM",-L.liq,"neg")+
+      '</div><div class="ctscen2"><h4>Canon generado</h4><p class="ctbig">'+eur(L.favST)+'</p><h4>Canon mínimo garantizado</h4><p class="ctbig">'+eur(L.favST)+'</p><small class="muted">El canon no cambia lo que la FRM os tiene que transferir</small></div></div></section>'+
+      '<section class="ctcard ctliq"><h3>Pendiente de liquidar por ST <small>a favor de la FRM · canon a final de ejercicio</small></h3><div class="ctcols2"><div class="ctscen"><h4>Canon generado</h4>'+
+        ctLine("Canon ONE (programa + extras)",L.gOne)+ctLine("Canon MAX",L.gMx)+ctLine("Total canon",L.canG,"tot can")+
+      '</div><div class="ctscen"><h4>Canon mínimo garantizado</h4>'+
+        ctLine("Canon ONE",L.mOne,"",L.mOne>ONE.can?"Se aplica el mínimo ("+eur(ONE.min)+")":"El generado supera el mínimo")+ctLine("Canon MAX",L.mMx,"",L.mMx>MX.can?"Se aplica el mínimo ("+eur(MX.min)+")":"El generado supera el mínimo")+ctLine("Total canon",L.canM,"tot can")+
+      "</div></div></section>"+
+      '<section class="ctcard ctliq"><h3>Saldo final</h3><div class="ctcols2">'+
+        [["Con el canon generado",L.netG],["Con el canon mínimo garantizado",L.netM]].map(([t,v])=>'<div class="ctscen"><h4>'+t+'</h4><p class="ctpend'+(v?"":" ok")+'">'+(v>0?"La FRM os debe <b>"+eur(v)+"</b>":v<0?"Debéis a la FRM <b>"+eur(-v)+"</b>":"Cuadrado")+"</p></div>").join("")+
+      "</div></section>"+
       '<p class="ctnote">'+R.nInv+" facturas y "+R.nCn+" rectificativas de Madrid. Las reservas de 50 € van a la modalidad que se ha registrado; el resto de cada factura se reparte entre programa ONE, MAX y extras según los productos de su inscripción en el CRM. Porcentajes, mínimos e IVA se cambian en Configuración.</p>";
     return}
   if(CT.tab==="liq"||CT.tab==="gas"||CT.tab==="otr"){const k=CT.tab,L=ctList(k).sort((a,b)=>String(b.f||"").localeCompare(String(a.f||"")));const tot=r2(L.reduce((a,o)=>a+(+o.imp||0),0));
