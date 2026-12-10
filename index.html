@@ -2427,7 +2427,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctcard h3{margin:0 0 8px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:.95rem;color:var(--navy)} .ctcard h3 small{font-family:var(--f-body);font-style:normal;text-transform:none;font-weight:600;font-size:12px;color:var(--ink-3);margin-left:6px}
 .ctl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(15,33,69,.08);font-size:13.5px}
 .ctl span{display:flex;flex-direction:column} .ctl small{font-size:11.5px;color:var(--ink-3)} .ctl b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
-.ctl.sub{color:var(--ink-3)} .ctl.neg b{color:var(--ink-3)} .ctl.tot{font-weight:800} .ctl.tot b{font-weight:900;color:var(--navy)}
+.ctl.sub{color:var(--ink-3)} .ctl.warn small{color:#ea456c} .ctl.neg b{color:var(--ink-3)} .ctl.tot{font-weight:800} .ctl.tot b{font-weight:900;color:var(--navy)}
 .ctl.can b{color:#2f3e40} .ctl.tot.can{background:rgba(15,33,69,.06);padding:8px 10px;border-radius:6px;border:0;margin-top:4px} .ctl.min{padding:8px 10px;border:1.5px dashed rgba(15,33,69,.25);border-radius:6px;margin-top:6px}
 .ctliq{margin-top:14px} .ctcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px} @media (max-width:1100px){.ctcols{grid-template-columns:1fr}}
 .ctscen h4{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
@@ -7629,7 +7629,7 @@ function rrDocSum(w){const o={ok:0,falta:0,cad:0,pronto:0};RR_DOCS.forEach(d=>o[
      El canon generado y el canon mínimo garantizado se calculan por separado, como en el cierre 2026.
    - Becas: se leerán del CRM cuando estén marcadas; de momento 0.
    - A mano (colección «contmad»): configuración (porcentajes, mínimos, IVA), liquidaciones de la FRM, gastos FRM y cobros directos de ST (Carrefour). */
-const CT_DEF={ceLim:2000000,ce1:12,ce2:14,ceMin:560000,mx:15,mxMin:240000,ext:12,base:"con",ivaProg:0,ivaBus:10,ivaRopa:21,ivaPlan:0,ivaNoche:10,ivaOtros:21};
+const CT_DEF={ceLim:2000000,ce1:12,ce2:14,ceMin:560000,mx:15,mxLim:2250000,mx2:15,mxMin:240000,ext:12,base:"con",ivaProg:0,ivaBus:10,ivaRopa:21,ivaPlan:0,ivaNoche:10,ivaOtros:21};
 const CT_FAM=[["bus","Transporte (autobús y traslados)","ivaBus"],["ropa","Equipación y merchandising","ivaRopa"],["plan","Protection plan","ivaPlan"],["noche","Noches extra","ivaNoche"],["otros","Otros extras","ivaOtros"]];
 const CT_GAS=["Limpieza","Seguridad","DUES","Sanitas","Comisiones","Entradas Tour","Gastos varios"];
 var CT={tab:"res",docs:{},add:"",on:false};
@@ -7641,25 +7641,43 @@ function ctFamOf(pn){const p=parseProduct(pn);if(p)return p.prog==="MAX"?"MAX":"
   if(isBusProd(pn))return "bus";if(/^(Uniforme|Mochila|Jersey|Camiseta|Medias|Pantal|Equipaci|Kit|Bal[oó]n|Gorra|Sudadera)/i.test(pn))return "ropa";if(/prote[cg]|portection/i.test(pn))return "plan";if(/noche/i.test(pn))return "noche";return "otros"}
 function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&l.Parent_Id.id;if(!id)return;const a=+l.Importe||0;if(!(a>0))return;const f=ctFamOf(l.Producto&&l.Producto.name);const o=by[id]=by[id]||{};o[f]=(o[f]||0)+a});
   const out={};Object.entries(by).forEach(([id,o])=>{const t=Object.values(o).reduce((a,b)=>a+b,0);if(t>0)out[String(id)]=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v/t]))});return out}
-function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let pre=0,nInv=0,nCn=0,noSplit=0;
+/* reparto de cada factura (Pau, 10/12):
+   - reserva de 50 € de una inscripción ya registrada → entera al programa elegido (MAX si tiene alguna semana MAX; si no, ONE);
+   - reserva de 50 € sin registrar todavía (sin productos en el CRM) → ONE, como «pendiente de registro»;
+   - reservas antiguas sin número de inscripción en Books → se buscan por el email de la familia entre sus inscripciones registradas (una reserva por inscripción);
+   - resto de facturas y rectificativas → en la proporción de los productos de la inscripción (programa ONE, programa MAX y extras);
+   - facturas sin inscripción en el CRM → ONE, y se listan para revisarlas. */
+function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nInv=0,nCn=0;const pend={n:0,a:0},orph=[];
   const add=(m,k,v)=>{m[k]=(m[k]||0)+v};
-  ingRows().filter(o=>o.camp==="mad").forEach(o=>{const s=o.deal?sh[String(o.deal)]:null;let parts=s;
-    if(!o.deal){parts={ONE:1};if(o.amt>0)pre+=o.amt}else if(!s){parts={ONE:1};noSplit++}
-    if(o.cn)nCn++;else nInv++;
+  const mad=(S.allRows||[]).filter(r=>r.camp==="mad");const prog={};mad.forEach(r=>{prog[String(r.id)]=r.weeks.some(w=>w.prog==="MAX")?"MAX":r.weeks.length?"ONE":null});
+  const nm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+  const byEmail={},byName={};mad.forEach(r=>{[r.d.Email,r.d.Email_persona].map(x=>String(x||"").toLowerCase().trim()).filter(Boolean).forEach(e=>(byEmail[e]=byEmail[e]||[]).push(r));const n=nm(r.name);if(n)(byName[n]=byName[n]||[]).push(r)});
+  const rows=ingRows().filter(o=>o.camp==="mad");const isRes=o=>o.i&&Math.abs(o.amt-50)<.01;
+  const hasRes={};rows.forEach(o=>{if(o.deal&&isRes(o))hasRes[String(o.deal)]=1});
+  rows.forEach(o=>{if(!o.i||o.deal)return;let r=null;
+    if(isRes(o)){const cs=(byEmail[String(o.i.email||"").toLowerCase().trim()]||[]).filter(x=>prog[String(x.id)]&&!hasRes[String(x.id)]);r=cs[0]||null;if(r)hasRes[String(r.id)]=1}
+    else{const p=nm(o.i.cf_player_name||o.player);const cs=p?byName[p]||[]:[];if(cs.length===1)r=cs[0]}
+    if(r)o._deal=String(r.id)});
+  rows.forEach(o=>{const id=o.deal?String(o.deal):o._deal||null;if(o.cn)nCn++;else nInv++;let parts;
+    if(id&&isRes(o)){const p=prog[id];if(p)parts={[p]:1};else{parts={ONE:1};pend.n++;pend.a+=o.amt}}
+    else if(id){parts=sh[id]||{[prog[id]||"ONE"]:1}}
+    else if(isRes(o)){parts={ONE:1};pend.n++;pend.a+=o.amt}
+    else{parts={ONE:1};if(!o.cn)orph.push(o)}
     Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)add(F,k,v);else add(D,k,-v)})});
   const liq=ctList("liq"),gas=ctList("gas"),otr=ctList("otr");
   const sum=a=>r2(a.reduce((x,o)=>x+(+o.imp||0),0));
-  const carr=sum(otr),liqT=sum(liq),gasT=sum(gas),becCE=0,becMX=0;
-  const ivaB=(v,iva)=>c.base==="sin"?v/(1+(+iva||0)/100):v;
-  const CE={fact:r2(F.ONE||0),pre:r2(pre),bec:becCE,carr,dev:r2(D.ONE||0)};CE.tot=r2(CE.fact+CE.bec+CE.carr-CE.dev);CE.base=r2(ivaB(CE.tot-CE.bec,c.ivaProg));
-  CE.c1=r2(Math.min(CE.base,c.ceLim)*c.ce1/100);CE.c2=r2(Math.max(0,CE.base-c.ceLim)*c.ce2/100);CE.can=r2(CE.c1+CE.c2);CE.min=+c.ceMin||0;
-  const MX={fact:r2(F.MAX||0),bec:becMX,dev:r2(D.MAX||0)};MX.tot=r2(MX.fact+MX.bec-MX.dev);MX.base=r2(ivaB(MX.tot-MX.bec,c.ivaProg));MX.can=r2(MX.base*c.mx/100);MX.min=+c.mxMin||0;
+  const st=sum(otr),liqT=sum(liq),gasT=sum(gas);
+  const tram=(b,lim,p1,p2)=>{const a=r2(Math.min(b,lim)*p1/100),z=r2(Math.max(0,b-lim)*p2/100);return [a,z]};
   const EX={fams:CT_FAM.map(([k,l,ik])=>{const f=r2(F[k]||0),d=r2(D[k]||0),n=r2(f-d),iva=+c[ik]||0;return {k,l,f,d,n,iva,b:r2(n/(1+iva/100))}})};
   EX.fact=r2(EX.fams.reduce((a,x)=>a+x.f,0));EX.dev=r2(EX.fams.reduce((a,x)=>a+x.d,0));EX.tot=r2(EX.fact-EX.dev);
   EX.base=r2(c.base==="sin"?EX.fams.reduce((a,x)=>a+x.b,0):EX.tot);EX.can=r2(EX.base*c.ext/100);
-  const L={fact:r2(CE.tot+MX.tot+EX.tot),can:r2(CE.can+MX.can+EX.can),min:r2(CE.min+MX.min+EX.can),gas:gasT,liq:liqT,carr};
-  L.bi=r2(L.fact-L.can-L.gas);L.bm=r2(L.fact-L.min-L.gas);L.fi=r2(L.bi-L.liq-L.carr);L.fm=r2(L.bm-L.liq-L.carr);
-  return {c,CE,MX,EX,L,liq,gas,otr,nInv,nCn,noSplit}}
+  const ONE={fact:r2(F.ONE||0),pend:{n:pend.n,a:r2(pend.a)},orph,bec:0,st,dev:r2(D.ONE||0)};ONE.tot=r2(ONE.fact+ONE.bec+ONE.st-ONE.dev);
+  [ONE.c1,ONE.c2]=tram(r2(ONE.tot-ONE.bec),c.ceLim,c.ce1,c.ce2);ONE.cp=r2(ONE.c1+ONE.c2);ONE.cx=EX.can;ONE.can=r2(ONE.cp+ONE.cx);ONE.min=+c.ceMin||0;
+  const MX={fact:r2(F.MAX||0),bec:0,dev:r2(D.MAX||0)};MX.tot=r2(MX.fact+MX.bec-MX.dev);
+  [MX.c1,MX.c2]=tram(r2(MX.tot-MX.bec),c.mxLim,c.mx,c.mx2);MX.can=r2(MX.c1+MX.c2);MX.min=+c.mxMin||0;
+  const L={fact:r2(ONE.tot+MX.tot+EX.tot),can:r2(ONE.can+MX.can),min:r2(ONE.min+MX.min),gas:gasT,liq:liqT,st};
+  L.bi=r2(L.fact-L.can-L.gas);L.bm=r2(L.fact-L.min-L.gas);L.fi=r2(L.bi-L.liq-L.st);L.fm=r2(L.bm-L.liq-L.st);
+  return {c,ONE,MX,EX,L,liq,gas,otr,nInv,nCn}}
 function ctLine(l,v,cls,note){if(v===0||Object.is(v,-0))v=0;return '<div class="ctl'+(cls?" "+cls:"")+'"><span>'+l+(note?'<small>'+note+"</small>":"")+'</span><b>'+eur(v)+"</b></div>"}
 const ctPct=n=>String(n).replace(".",",")+" %";
 function ctPend(bal){return bal>0?["FRM",bal]:bal<0?["ST",-bal]:["",0]}
@@ -7672,30 +7690,35 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
   if(CT.tab==="res"){
     if(INV.err&&!INV.list){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin datos de Zoho Books</h3><p>'+esc(INV.err)+"</p></div>";return}
     if(!INV.list||!S.deals){B.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Leyendo Zoho…</h3><p>Facturas y rectificativas de Books, e inscripciones del CRM.</p></div>';return}
-    const R=ctMadCalc(),{c,CE,MX,EX,L}=R;
+    const R=ctMadCalc(),{c,ONE,MX,EX,L}=R;
     const pc=ctPend(L.fi),pm=ctPend(L.fm);
     B.innerHTML=(CN.err?'<p class="ctwarn">No se han podido leer las devoluciones (rectificativas de Books): '+esc(CN.err)+". Las devoluciones salen a 0.</p>":"")+
       '<div class="ctgrid">'+
-      '<section class="ctcard"><h3>Campus Experience <small>programa</small></h3>'+
-        ctLine("Facturación programa CE",CE.fact,"",CE.pre?"Incluye "+eur(CE.pre)+" de pre-reservas sin inscripción":"")+
-        ctLine("Becas",CE.bec,"sub","Se leerán del CRM cuando estén marcadas")+ctLine("Carrefour (cobrado ST)",CE.carr,"sub")+ctLine("Devoluciones programa CE",-CE.dev,"neg")+
-        ctLine("Total CE",CE.tot,"tot")+
-        ctLine("Canon "+ctPct(c.ce1)+" hasta "+eur(c.ceLim),CE.c1,"can")+ctLine("Canon "+ctPct(c.ce2)+" de lo que pasa de "+eur(c.ceLim),CE.c2,"can")+
-        ctLine("Canon generado CE",CE.can,"tot can")+ctLine("Canon mínimo CE",CE.min,"min")+"</section>"+
-      '<section class="ctcard"><h3>Campus Experience MAX <small>programa</small></h3>'+
-        ctLine("Facturación programa CE MAX",MX.fact)+ctLine("Becas",MX.bec,"sub","Se leerán del CRM cuando estén marcadas")+ctLine("Devoluciones programa CE MAX",-MX.dev,"neg")+
-        ctLine("Total CE MAX",MX.tot,"tot")+ctLine("Canon generado CE MAX ("+ctPct(c.mx)+")",MX.can,"tot can")+ctLine("Canon mínimo CE MAX",MX.min,"min")+"</section>"+
-      '<section class="ctcard"><h3>Extras <small>CE y CE MAX</small></h3>'+
-        EX.fams.map(x=>ctLine(esc(x.l),x.n,"",(x.d?"Facturado "+eur(x.f)+" − devuelto "+eur(x.d)+" · ":"")+"IVA "+ctPct(x.iva)+" · base "+eur(x.b))).join("")+
-        ctLine("Total extras",EX.tot,"tot")+ctLine("Canon extras ("+ctPct(c.ext)+(c.base==="sin"?" sobre la base sin IVA":"")+")",EX.can,"tot can","Todos los extras, aparte del canon del programa")+"</section>"+
+      '<section class="ctcard"><h3>ONE <small>programa</small></h3>'+
+        ctLine("Facturación programa ONE",ONE.fact)+
+        (ONE.pend.n?ctLine("De ellos, reservas pendientes de registro",ONE.pend.a,"sub",ONE.pend.n+" reservas de 50 €; al registrarse pasan a su modalidad"):"")+
+        (ONE.orph.length?ctLine("De ellos, facturas sin inscripción en el CRM",r2(ONE.orph.reduce((a,o)=>a+o.amt,0)),"sub warn",ONE.orph.length+": "+esc(ONE.orph.map(o=>o.num+" ("+(o.fam||"—")+")").join(", "))):"")+
+        ctLine("Becas",ONE.bec,"sub","Se leerán del CRM cuando estén marcadas")+(ONE.st?ctLine("Cobros directos de ST",ONE.st,"sub"):"")+ctLine("Devoluciones programa ONE",-ONE.dev,"neg")+
+        ctLine("Total ONE",ONE.tot,"tot")+
+        ctLine("Canon programa "+ctPct(c.ce1)+" hasta "+eur(c.ceLim),ONE.c1,"can")+ctLine("Canon programa "+ctPct(c.ce2)+" de lo que pasa de "+eur(c.ceLim),ONE.c2,"can")+
+        ctLine("Canon de extras ("+ctPct(c.ext)+")",ONE.cx,"can","Viene del bloque Extras")+
+        ctLine("Canon generado ONE",ONE.can,"tot can","Programa ONE + extras")+ctLine("Canon mínimo ONE",ONE.min,"min")+"</section>"+
+      '<section class="ctcard"><h3>MAX <small>programa</small></h3>'+
+        ctLine("Facturación programa MAX",MX.fact)+ctLine("Becas",MX.bec,"sub","Se leerán del CRM cuando estén marcadas")+ctLine("Devoluciones programa MAX",-MX.dev,"neg")+
+        ctLine("Total MAX",MX.tot,"tot")+
+        ctLine("Canon "+ctPct(c.mx)+" hasta "+eur(c.mxLim),MX.c1,"can")+ctLine("Canon "+ctPct(c.mx2)+" de lo que pasa de "+eur(c.mxLim),MX.c2,"can")+
+        ctLine("Canon generado MAX",MX.can,"tot can")+ctLine("Canon mínimo MAX",MX.min,"min")+"</section>"+
+      '<section class="ctcard"><h3>Extras <small>ONE y MAX</small></h3>'+
+        EX.fams.map(x=>ctLine(esc(x.l),x.n,"",(x.d?"Facturado "+eur(x.f)+" − devuelto "+eur(x.d)+" · ":"")+"IVA "+ctPct(x.iva)+" · sin IVA "+eur(x.b))).join("")+
+        ctLine("Total extras",EX.tot,"tot")+ctLine("Canon extras ("+ctPct(c.ext)+(c.base==="sin"?" sobre el importe sin IVA":" sobre lo cobrado")+")",EX.can,"tot can","Se suma al canon de ONE y cuenta para su mínimo")+"</section>"+
       "</div>"+
       '<section class="ctcard ctliq"><h3>Liquidación con la FRM</h3><div class="ctcols"><div>'+
-        ctLine("Facturación total (CE + CE MAX + extras)",L.fact,"tot")+ctLine("Gastos FRM",-L.gas,"neg")+ctLine("Importe liquidado por la FRM",-L.liq,"neg")+ctLine("Carrefour (cobrado ST)",-L.carr,"neg")+
-      '</div><div class="ctscen"><h4>Con el canon generado</h4>'+ctLine("Cánones (programa CE, CE MAX y extras)",-L.can,"neg")+ctLine("Balance inicial",L.bi)+ctLine("Balance final",L.fi,"tot")+
+        ctLine("Facturación total (ONE + MAX + extras)",L.fact,"tot")+ctLine("Gastos FRM",-L.gas,"neg")+ctLine("Importe liquidado por la FRM",-L.liq,"neg")+(L.st?ctLine("Cobros directos de ST",-L.st,"neg"):"")+
+      '</div><div class="ctscen"><h4>Con el canon generado</h4>'+ctLine("Canon generado (ONE con extras + MAX)",-L.can,"neg")+ctLine("Balance inicial",L.bi)+ctLine("Balance final",L.fi,"tot")+
         '<p class="ctpend'+(pc[0]?"":" ok")+'">'+(pc[0]?"Pendiente de liquidar por la "+pc[0]+": <b>"+eur(pc[1])+"</b>":"Liquidación cuadrada")+"</p></div>"+
-      '<div class="ctscen"><h4>Con el canon mínimo garantizado</h4>'+ctLine("Cánones mínimos + canon extras",-L.min,"neg")+ctLine("Balance inicial",L.bm)+ctLine("Balance final",L.fm,"tot")+
+      '<div class="ctscen"><h4>Con el canon mínimo garantizado</h4>'+ctLine("Canon mínimo (ONE + MAX)",-L.min,"neg")+ctLine("Balance inicial",L.bm)+ctLine("Balance final",L.fm,"tot")+
         '<p class="ctpend'+(pm[0]?"":" ok")+'">'+(pm[0]?"Pendiente de liquidar por la "+pm[0]+": <b>"+eur(pm[1])+"</b>":"Liquidación cuadrada")+"</p></div></div></section>"+
-      '<p class="ctnote">'+R.nInv+" facturas y "+R.nCn+" rectificativas de Madrid. Cada factura se reparte entre programa CE, CE MAX y extras según los productos de su inscripción en el CRM"+(R.noSplit?" ("+R.noSplit+" sin productos en el CRM cuentan como programa CE)":"")+". Porcentajes, mínimos e IVA se cambian en Configuración.</p>";
+      '<p class="ctnote">'+R.nInv+" facturas y "+R.nCn+" rectificativas de Madrid. Las reservas de 50 € van a la modalidad que se ha registrado; el resto de cada factura se reparte entre programa ONE, MAX y extras según los productos de su inscripción en el CRM. Porcentajes, mínimos e IVA se cambian en Configuración.</p>";
     return}
   if(CT.tab==="liq"||CT.tab==="gas"||CT.tab==="otr"){const k=CT.tab,L=ctList(k).sort((a,b)=>String(b.f||"").localeCompare(String(a.f||"")));const tot=r2(L.reduce((a,o)=>a+(+o.imp||0),0));
     const T={liq:["Liquidaciones FRM → ST","Cada transferencia que hace la FRM con su factura","+ Apuntar liquidación"],gas:["Gastos FRM","Gastos que la FRM descuenta de la liquidación","+ Apuntar gasto"],otr:["Cobros directos de ST","Lo que cobra ST directamente y se descuenta de la liquidación (Carrefour…)","+ Apuntar cobro"]}[k];
@@ -7710,10 +7733,11 @@ function renderCtMad(){const V=$("view-ctmad");if(!V||V.hidden)return;
     return}
   if(CT.tab==="cfg"){const c=ctCfg();const n=(k,l,u,h)=>'<label class="attf"><small>'+l+'</small><span class="ctin"><input data-ctcfg="'+k+'" inputmode="decimal" value="'+String(c[k]).replace(".",",")+'"'+(ed?"":" disabled")+"><i>"+u+"</i></span>"+(h?'<em class="muted">'+h+"</em>":"")+"</label>";
     B.innerHTML='<div class="ctgrid ctcfg">'+
-      '<section class="ctcard"><h3>Canon CE <small>programa</small></h3>'+n("ce1","Canon del primer tramo","%")+n("ceLim","Límite del primer tramo","€")+n("ce2","Canon de lo que pasa del límite","%")+n("ceMin","Canon mínimo garantizado CE","€")+"</section>"+
-      '<section class="ctcard"><h3>Canon CE MAX <small>programa</small></h3>'+n("mx","Canon CE MAX","%")+n("mxMin","Canon mínimo garantizado CE MAX","€")+'<h3 style="margin-top:14px">Canon extras</h3>'+n("ext","Canon de todos los extras","%")+
-        '<label class="attf"><small>El canon se calcula sobre</small><select data-ctcfg="base"'+(ed?"":" disabled")+'><option value="con"'+(c.base==="con"?" selected":"")+'>El total cobrado, con IVA (como en 2026)</option><option value="sin"'+(c.base==="sin"?" selected":"")+">La base, sin IVA</option></select></label></section>"+
-      '<section class="ctcard"><h3>IVA</h3>'+n("ivaProg","Programa (CE y CE MAX)","%")+CT_FAM.map(([k,l,ik])=>n(ik,l,"%")).join("")+"</section></div>"+
+      '<section class="ctcard"><h3>Canon ONE <small>programa</small></h3>'+n("ce1","Canon del primer tramo","%")+n("ceLim","Hasta esta facturación","€")+n("ce2","Canon de lo que pasa de esa facturación","%")+n("ceMin","Canon mínimo garantizado ONE","€","Incluye el canon de los extras")+"</section>"+
+      '<section class="ctcard"><h3>Canon MAX <small>programa</small></h3>'+n("mx","Canon del primer tramo","%")+n("mxLim","Hasta esta facturación","€")+n("mx2","Canon de lo que pasa de esa facturación","%")+n("mxMin","Canon mínimo garantizado MAX","€")+"</section>"+
+      '<section class="ctcard"><h3>Canon extras</h3>'+n("ext","Canon de todos los extras","%","Se suma al canon de ONE")+
+        '<label class="attf"><small>Los extras llevan IVA. ¿El canon de extras se calcula con el IVA incluido o sin él?</small><select data-ctcfg="base"'+(ed?"":" disabled")+'><option value="con"'+(c.base==="con"?" selected":"")+'>Con IVA: sobre lo que paga la familia (como en 2026)</option><option value="sin"'+(c.base==="sin"?" selected":"")+">Sin IVA: sobre el importe antes de impuestos</option></select><em class='muted'>El programa no lleva IVA, por eso esta pregunta solo afecta a los extras.</em></label>"+
+        '<h3 style="margin-top:14px">IVA</h3>'+n("ivaProg","Programa (ONE y MAX)","%")+CT_FAM.map(([k,l,ik])=>n(ik,l,"%")).join("")+"</section></div>"+
       '<p class="ctnote">Valores de la temporada '+ctY()+". "+(ed?"Se guardan al salir de cada casilla.":"Solo puede cambiarlos quien tenga edición en Contabilidad › Madrid.")+"</p>"}}
 async function ctPut(id,doc,msg){try{await S.db.collection("contmad").doc(id).set(doc);if(msg)toast(msg)}catch(e){toast(e&&e.code==="permission_denied"?"No tienes permiso para cambiar la contabilidad de Madrid":"No se pudo guardar. Vuelve a intentarlo.")}}
 (function(){const V=$("view-ctmad");if(!V)return;
