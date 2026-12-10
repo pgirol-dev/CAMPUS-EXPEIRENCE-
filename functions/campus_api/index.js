@@ -40,7 +40,9 @@ const CATALOG = [
   { k: "equipos", b: "Operativa", l: "Equipos", subs: [["madrid", "Madrid (semanas)"], ["campus", "Nacionales e institucionales"]] },
   { k: "buses", b: "Operativa", l: "Buses", subs: [["madrid", "Madrid (semanas)"]] },
   { k: "incidencias", b: "Operativa", l: "Incidencias", subs: [["general", "Incidencias"]] },
-  { k: "contabilidad", b: "Administración", l: "Contabilidad", subs: [["pagos", "Pagos"], ["devoluciones", "Devoluciones"], ["cancelaciones", "Cancelaciones"], ["agentes", "Agentes"], ["facturas", "Control de facturas"], ["ingresos", "Cuentas"]] },
+  { k: "contabilidad", b: "Administración", l: "Conciliación, Facturación, Tesorería y Proveedores", subs: [["pagos", "Conciliación · Pagos"], ["devoluciones", "Conciliación · Devoluciones"], ["cancelaciones", "Conciliación · Cancelaciones"], ["agentes", "Conciliación · Agentes"], ["facturas", "Facturación"], ["ingresos", "Tesorería"], ["proveedores", "Proveedores"]] },
+  /* Contabilidad general (todas las temporadas): cierre económico por sede */
+  { k: "contgen", b: "Contabilidad", l: "Contabilidad", subs: [["madrid", "Madrid"], ["nacionales", "Nacionales"], ["institucionales", "Institucionales"]] },
   { k: "atencion", b: "Atención al público", l: "Atención al público", subs: [["bbdd", "Base de datos"], ["limpieza", "Limpieza"], ["estadisticas", "Estadísticas"]] },
   { k: "logistica", b: "Logística", l: "Logística", subs: [["necesidades", "Necesidades"], ["inventario", "Inventario"], ["entradas", "Entradas"], ["preparacion", "Preparación"], ["envios", "Envíos a sedes"], ["peticiones", "Peticiones (responsables de sede)"], ["configuracion", "Configuración"]] },
   { k: "marketing", b: "Marketing", l: "Marketing", subs: [["general", "Marketing"]] },

@@ -277,3 +277,7 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 - `/api/zoho/coql` rechaza (403) cualquier consulta `from Trabajadores`, `from LLamamientos` o `from Documentos_del_trabajador`.
 - El permiso `rrhh.general` pasa a `rrhh.trabajadores` («Base de datos de trabajadores»): hay que volver a darlo en Administración › Usuarios.
 
+## Permisos de Administración y Contabilidad (10/12/2026)
+- `contabilidad.*` sigue igual por dentro; en Usuarios se muestra como Conciliación, Facturación y Tesorería. Nuevo `contabilidad.proveedores`.
+- Nuevo bloque `contgen` (Contabilidad general): `contgen.madrid`, `contgen.nacionales`, `contgen.institucionales`.
+
