@@ -2911,7 +2911,7 @@ const DEAL_FIELDS=[...new Set(BASE_FIELDS.concat(FIELDS.flatMap(f=>(f.z?[f.z]:[]
 const DEAL_WHERE=" from Deals where Event_Name.Name in "+EVS+" and Stage not in "+STAGES_OUT;
 const DEAL_PARTS=[];for(let i=0;i<DEAL_FIELDS.length;i+=40)DEAL_PARTS.push(DEAL_FIELDS.slice(i,i+40));
 /* canceladas y con importe de devolución (Refund amount): para Devoluciones y Cancelaciones. No son inscripciones activas */
-const X_FIELDS=["Deal_Name","Player","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
+const X_FIELDS=["Deal_Name","Player","Tipo_Modalidad","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
 const X_WHERE=" from Deals where Event_Name.Name in "+EVS+" and (Stage = 'Cancelled' or Refund is not null)";
 /* reembolsos (desde el 30/11): se registran en el módulo «Refunds Payments» de cada aplicación (Identifier, Amount refunded, Type, Status, Reason, Details).
    Importe a devolver de una inscripción = suma de sus reembolsos que no estén «Failed». Las inscripciones antiguas sin reembolsos ahí siguen usando «Refund amount». */
@@ -7676,7 +7676,9 @@ function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&
    - facturas sin inscripción en el CRM → ONE, y se listan para revisarlas. */
 function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nInv=0,nCn=0;const pend={n:0,a:0},orph=[];
   const add=(m,k,v)=>{m[k]=(m[k]||0)+v};
-  const mad=(S.allRows||[]).filter(r=>r.camp==="mad");const prog={};mad.forEach(r=>{prog[String(r.id)]=r.weeks.some(w=>w.prog==="MAX")?"MAX":r.weeks.length?"ONE":null});
+  const mad=(S.allRows||[]).filter(r=>r.camp==="mad");const prog={};
+  /* inscripciones canceladas (sin productos cargados): su modalidad del CRM (Tipo_Modalidad) */
+  (S.xRows||[]).filter(r=>r.camp==="mad").forEach(r=>{prog[String(r.id)]=/MAX/i.test(String(r.d.Tipo_Modalidad||""))?"MAX":"ONE"});mad.forEach(r=>{prog[String(r.id)]=r.weeks.some(w=>w.prog==="MAX")?"MAX":r.weeks.length?"ONE":null});
   const nm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
   const byEmail={},byName={};mad.forEach(r=>{[r.d.Email,r.d.Email_persona].map(x=>String(x||"").toLowerCase().trim()).filter(Boolean).forEach(e=>(byEmail[e]=byEmail[e]||[]).push(r));const n=nm(r.name);if(n)(byName[n]=byName[n]||[]).push(r)});
   const rows=ingRows().filter(o=>o.camp==="mad");const isRes=o=>o.i&&Math.abs(o.amt-50)<.01;
@@ -7813,11 +7815,14 @@ function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.al
     const r=byId[id];if(r&&!prodCancel(l)){const s=sold[r.camp]=sold[r.camp]||{};const x=s[pn]=s[pn]||{n:0,imp:0};x.n++;x.imp+=a}});
   Object.keys(sh).forEach(id=>{const t=Object.values(sh[id]).reduce((a,b)=>a+b,0);Object.keys(sh[id]).forEach(k=>sh[id][k]/=t)});
   const S2={};sedes.forEach(c=>{S2[c.id]={c,cfg:cfg[c.id],F:{},D:{},orph:[],nInv:0,nCn:0}});
-  ingRows().forEach(o=>{const X=S2[o.camp];if(!X)return;if(o.cn)X.nCn++;else X.nInv++;const parts=o.deal&&sh[String(o.deal)];
+  const canc=new Set((S.xRows||[]).map(r=>String(r.id)));const CK="Programa · inscripciones canceladas";
+  ingRows().forEach(o=>{const X=S2[o.camp];if(!X)return;if(o.cn)X.nCn++;else X.nInv++;let parts=o.deal&&sh[String(o.deal)];
+    /* inscripción cancelada: en el CRM ya no tiene productos activos; su factura y su devolución cuentan como programa */
+    if(!parts&&o.deal&&canc.has(String(o.deal)))parts={[CK]:1};
     if(!parts){if(!o.cn)X.orph.push(o);const k="Sin inscripción en el CRM";if(o.amt>=0)X.F[k]=(X.F[k]||0)+o.amt;else X.D[k]=(X.D[k]||0)-o.amt;return}
     Object.entries(parts).forEach(([k,p])=>{const v=o.amt*p;if(o.amt>=0)X.F[k]=(X.F[k]||0)+v;else X.D[k]=(X.D[k]||0)-v})});
   const liq=ctnList("liq");
-  const rows=sedes.map(c=>{const X=S2[c.id];const s=sold[c.id]||{};const isProg=k=>!!parseProduct(k)||k==="Sin inscripción en el CRM";
+  const rows=sedes.map(c=>{const X=S2[c.id];const s=sold[c.id]||{};const isProg=k=>!!parseProduct(k)||k==="Sin inscripción en el CRM"||k===CK;
     const keys=[...new Set([...Object.keys(X.F),...Object.keys(X.D),...Object.keys(s)])];
     const prods=keys.map(k=>({k,prog:isProg(k),n:(s[k]||{}).n||0,f:r2(X.F[k]||0),d:r2(X.D[k]||0),pvp:CTN.prices?CTN.prices[k]:undefined})).map(p=>Object.assign(p,{net:r2(p.f-p.d)}))
       .sort((a,b)=>(b.prog-a.prog)||b.f-a.f);
