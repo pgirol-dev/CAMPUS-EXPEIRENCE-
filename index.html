@@ -2444,6 +2444,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctdot{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:#ea456c;color:#fff;font-size:11px;font-weight:800;text-align:center} .ctwarnt{color:#ea456c;font-weight:700}
 .ctncfg input{width:120px} .ctncfg td{vertical-align:middle}
 .eqrat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px} @media (max-width:900px){.eqrat{grid-template-columns:1fr 1fr}} .eqrat input{width:80px} .eqover .ctl small{color:#ea456c}
+.eqdlbox{display:inline-flex;gap:6px} #eqDl:disabled{opacity:.55;cursor:not-allowed}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2589,6 +2590,8 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
         <div class="eqact">
           <button class="btn primary" type="button" id="eqAuto">Crear equipos automáticamente</button>
           <button class="btn" type="button" id="eqManual" aria-pressed="false">Modificar manualmente</button>
+          <button class="btn" type="button" id="eqDl" hidden>Descargar equipos</button>
+          <span class="eqdlbox" id="eqDlBox" hidden><button class="btn" type="button" data-eqdl="pdf">PDF</button><button class="btn" type="button" data-eqdl="xlsx">Excel</button></span>
           <span class="count" id="eqSave"></span>
         </div>
         <div class="eqalerts" id="eqAlerts" hidden></div>
@@ -3566,6 +3569,7 @@ function renderEquipos(){try{sbSync()}catch(e){}
   document.querySelector("#view-equipos .eqbar").hidden=L0;$("eqWeekGrid").hidden=!L0;
   $("eqCrumbs").innerHTML=L0?"":'<button type="button" data-eqback>Semanas</button><span class="sep">›</span><span class="cur">'+(eqCamp()?esc(wLabel(EQ.week)):"Week "+EQ.week)+(EQ.mode==="table"?"":" · "+esc(eqLabel()))+"</span>";
   $("eqCfgBtn").hidden=!L0;$("eqCfgBtn").setAttribute("aria-pressed",String(!!EQ.cfg));$("eqCfg").hidden=!(L0&&EQ.cfg);
+  if(L0){EQ.dlOpen=false;try{eqDlRender()}catch(e){}}
   if(L0&&EQ.cfg){$("eqWeekGrid").hidden=true;eqCfgRender();return}
   if(L0){EQ.sel.clear();updateSelBar();
     let h="";for(let n=1;n<=9;n++){const it=weekItems(n);const one=it.filter(x=>x.w.prog==="ONE").length,max=it.length-one;
@@ -3639,7 +3643,7 @@ function renderEquipos(){try{sbSync()}catch(e){}
       h+='<div class="team'+(t.length>cap?" over":"")+'" data-team="'+gi+"."+ti+'"><div class="th"><span class="tn2">'+esc(teamLabel(g,ti))+'</span><span class="tc">'+t.length+"<small>/"+cap+'</small></span></div><div class="tfill"><i style="width:'+Math.min(100,t.length/cap*100)+'%"></i></div><div class="tmeta"'+(t.length?"":" hidden")+'><span class="tchip">Nacidos <b>'+rng+'</b></span><span class="tchip"><i class="dot-m"></i>'+pl(nm,"chico","chicos")+'</span><span class="tchip"><i class="dot-f"></i>'+pl(nf,"chica","chicas")+'</span><span class="tchip">'+pl(gks,"portero","porteros")+"</span>"+(bad.size?'<span class="tchip bad">'+bad.size+" fuera de su año</span>":"")+((nf===1&&nm>0)?'<span class="tchip bad">Chica sola</span>':(nm===1&&nf>0)?'<span class="tchip bad">Chico solo</span>':"")+'</div><div class="plist">'+(sorted.map(id=>prow(id,bad.has(id),gi+"."+ti)).join("")||'<span class="sub">Vacío</span>')+"</div></div>"});
     h+="</div></div>";
   });
-  board.innerHTML=h;
+  board.innerHTML=h;try{eqDlRender()}catch(e){}
   [...EQ.sel].forEach(id=>{if(!st.byId[id])EQ.sel.delete(id)});updateSelBar(st);
   if(EQ.focus){const el=board.querySelector('[data-team="'+EQ.focus+'"]');EQ.focus="";if(el){el.classList.add("flash");requestAnimationFrame(()=>el.scrollIntoView({block:"center",behavior:"smooth"}))}}
   updateHomeTeams();
@@ -4684,7 +4688,7 @@ function simPdf(w){const days=simExportData(w);if(!days.length)return null;
     const line=(x1,y1,x2,y2,col,lw)=>{s+=rgb(col)+" RG "+(lw||.4)+" w "+x1.toFixed(2)+" "+Y(y1)+" m "+x2.toFixed(2)+" "+Y(y2)+" l S\n"};
     const text=(x,y,str,sz,b,col)=>{s+="BT /"+(b?"F2":"F1")+" "+sz+" Tf "+rgb(col)+" rg "+x.toFixed(2)+" "+Y(y)+" Td ("+enc(str)+") Tj ET\n"};
     text(M,M+6,H.sim?"CAMPUS EXPERIENCE · SIMULACIÓN":"CAMPUS EXPERIENCE · HORARIO",7.5,true,H.sim?"EA456C":"0F2145");
-    text(M,M+24,"WEEK "+w+" · "+D.name.toUpperCase()+" "+D.date+" · "+MODSHORT(P.ap)+(P.part?" ("+P.part+")":""),14,true,"0F2145");
+    text(M,M+24,String(hWL(w)).toUpperCase()+" · "+D.name.toUpperCase()+" "+D.date+" · "+MODSHORT(P.ap)+(P.part?" ("+P.part+")":""),14,true,"0F2145");
     const top=M+38,bottom=Hh-M-14,TC=34,head=18;const n=P.cols.length;const cw=Math.min(150,(W-2*M-TC)/n);
     const slots=(D.mx-D.mn)/15;const rh=(bottom-top-head)/slots;const gy=top+head;
     for(let k=0;k<=slots;k++){const t=D.mn+k*15;const y=gy+k*rh;if(t%60===0){line(M,y,M+TC+n*cw,y,"D2D2D2",.5);if(k<slots)text(M+2,y+7,ts(t),6.5,true,"2F3E40")}else line(M+TC,y,M+TC+n*cw,y,"EEEEEE",.3)}
@@ -4697,7 +4701,7 @@ function simPdf(w){const days=simExportData(w);if(!days.length)return null;
         const L=wrap(l1,fs,true,mw,Math.max(1,maxL-(sub?1:0)));L.forEach((t,j)=>text(tx,y1+fs+1+j*lh,t,fs,true,fg));
         if(sub&&L.length<maxL)text(tx,y1+fs+1+L.length*lh,fit(sub,fs-.4,false,mw),fs-.4,false,fg)})});
     line(M+TC+n*cw,gy,M+TC+n*cw,bottom,"D2D2D2",.4);
-    text(M,Hh-M+2,"Datos ficticios del simulador · no corresponden a inscritos reales",6.5,false,"808080");
+    if(H.sim)text(M,Hh-M+2,"Datos ficticios del simulador · no corresponden a inscritos reales",6.5,false,"808080");
     text(W-M-40,Hh-M+2,"Pág. "+(pi+1)+" / "+pages.length,6.5,false,"808080");
     return s});
   const objs=[];const add=s=>{objs.push(s);return objs.length};
@@ -7917,6 +7921,54 @@ $("eqCfg").addEventListener("change",async e=>{const i=e.target.closest("[data-e
     const ov=eqOver();toast(ov.length?"Ratio guardada. Atención: "+ov.length+(ov.length===1?" grupo de equipos pasa":" grupos de equipos pasan")+" de la ratio":"Ratio guardada. Todos los equipos la cumplen")}
   catch(err){toast(err&&err.code==="permission_denied"?"No tienes permiso para cambiar las ratios":"No se pudo guardar. Vuelve a intentarlo.")}
   renderEquipos()});
+
+/* ---------- Equipos: descargar los equipos de la semana (PDF / Excel). Solo si todos los niños tienen equipo (Pau, 11/12) ---------- */
+function eqWeekAps(week){return isCampKey(week)?campAps(week):APARTADOS.map(([p,m])=>p+"|"+m).filter(ap=>rowsFor(week,ap).length)}
+function eqWeekPending(week){return eqWeekAps(week).reduce((a,ap)=>a+apState(week,ap).unassigned.length,0)}
+function eqExportData(week){return eqWeekAps(week).map(ap=>{const st=apState(week,ap);
+  return {ap,mod:MODSHORT(ap),groups:st.groups.map(g=>({name:g.name,teams:g.teams.map((t,ti)=>({label:teamLabel(g,ti),players:t.slice().sort((a,b)=>String(st.byId[a].d.A_o_de_nacimiento||"").localeCompare(String(st.byId[b].d.A_o_de_nacimiento||""))).map(id=>{const r=st.byId[id];
+    return {name:r.name,year:yearOf(r)||"",born:r.d.A_o_de_nacimiento?fmtDL(r.d.A_o_de_nacimiento):"",gen:r.d.Gender==="Female"?"Chica":r.d.Gender==="Male"?"Chico":"",gk:r.d.Posicion_participante==="Portero/a"}})})).filter(t=>t.players.length)}))}})}
+function eqXlsx(week){const D=eqExportData(week);const rows=[["Equipos · "+wLabel(week)+" · Campus Experience "+SEASON],["Descargado el "+fmtDL(todayISO())],[],["Modalidad","Grupo","Equipo","Jugador","Nacimiento","Chico / Chica","Portero/a"]];
+  D.forEach(m=>m.groups.forEach(g=>g.teams.forEach(t=>t.players.forEach(p=>rows.push([m.mod,g.name,t.label,p.name,p.born,p.gen,p.gk?"Sí":""])))));
+  return simpleXlsx("Equipos",rows,[16,18,20,34,14,14,10],4)}
+function eqPdf(week){const D=eqExportData(week);const W=595,Hh=842,M=32;
+  const WIN={"–":150,"—":151,"…":133,"’":146,"‘":145,"“":147,"”":148,"•":149};
+  const enc=s=>{let o="";for(const ch of String(s)){let c=ch.codePointAt(0);if(WIN[ch])c=WIN[ch];else if(c>255)c=63;const x=String.fromCharCode(c);o+=x==="("||x===")"||x==="\\"?"\\"+x:x}return o};
+  const rgb=h=>[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  const tw=(s,sz,b)=>String(s).length*sz*(b?.56:.51);const fit=(s,sz,b,max)=>{s=String(s);if(tw(s,sz,b)<=max)return s;while(s.length>1&&tw(s+"…",sz,b)>max)s=s.slice(0,-1);return s+"…"};
+  const pages=[];let s="",y=0;const Y=v=>(Hh-v).toFixed(2);
+  const rect=(x,y0,w0,h0,fill)=>{s+=rgb(fill)+" rg "+x.toFixed(2)+" "+Y(y0+h0)+" "+w0.toFixed(2)+" "+h0.toFixed(2)+" re f\n"};
+  const text=(x,y0,str,sz,b,col)=>{s+="BT /"+(b?"F2":"F1")+" "+sz+" Tf "+rgb(col)+" rg "+x.toFixed(2)+" "+Y(y0)+" Td ("+enc(str)+") Tj ET\n"};
+  const head=(cont,mod)=>{text(M,M+8,"CAMPUS EXPERIENCE · EQUIPOS",7.5,true,"0F2145");text(M,M+28,String(wLabel(week)).toUpperCase()+(mod?" · "+mod:"")+(cont?" (sigue)":""),15,true,"0F2145");y=M+48};
+  const newPage=(mod,cont)=>{if(s)pages.push(s);s="";head(cont,mod)};
+  const CW2=(W-2*M-16)/2,RH=12.5,TH=18;
+  D.forEach(m=>{newPage(m.mod,false);let col=0,colY=[y,y];
+    m.groups.forEach(g=>g.teams.forEach(t=>{const h=TH+t.players.length*RH+10;
+      let c=colY[0]<=colY[1]?0:1;if(colY[c]+h>Hh-M-20){c=1-c;if(colY[c]+h>Hh-M-20){newPage(m.mod,true);colY=[y,y];c=0}}
+      const x=M+c*(CW2+16),y0=colY[c];const ys=t.players.map(p=>p.year).filter(Boolean);const rng=ys.length?(Math.min(...ys)===Math.max(...ys)?String(ys[0]):Math.min(...ys)+"–"+Math.max(...ys)):"";
+      rect(x,y0,CW2,TH,"0F2145");text(x+6,y0+12.5,fit(t.label,9,true,CW2-90),9,true,"FFFFFF");text(x+CW2-84,y0+12.5,t.players.length+" jug."+(rng?" · "+rng:""),7.5,false,"FFFFFF");
+      t.players.forEach((p,i)=>{const yy=y0+TH+(i+1)*RH-3;if(i%2)rect(x,yy-9,CW2,RH,"F1F1F1");text(x+6,yy,(i+1)+".",7,false,"808080");text(x+20,yy,fit(p.name,8,false,CW2-120),8,false,"2F3E40");
+        text(x+CW2-96,yy,String(p.year||"—"),7.5,false,"2F3E40");text(x+CW2-66,yy,p.gen,7.5,false,"2F3E40");if(p.gk)text(x+CW2-28,yy,"POR",7,true,"EA456C")});
+      colY[c]=y0+h}))});
+  if(s)pages.push(s);if(!pages.length)return null;
+  const streams=pages.map((st,i)=>st+"BT /F1 6.5 Tf "+rgb("808080")+" rg "+(W-M-40)+" "+(M-8)+" Td ("+enc("Pág. "+(i+1)+" / "+pages.length)+") Tj ET\n");
+  const objs=[];const add=x=>{objs.push(x);return objs.length};
+  const cat=add(""),pagesId=add("");const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=streams.map(st=>{const c=add("<< /Length "+st.length+" >>\nstream\n"+st+"endstream");return add("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 "+W+" "+Hh+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>")});
+  objs[cat-1]="<< /Type /Catalog /Pages "+pagesId+" 0 R >>";objs[pagesId-1]="<< /Type /Pages /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] /Count "+kids.length+" >>";
+  let out="%PDF-1.4\n%âãÏÓ\n";const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+  const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info << /Title ("+enc("Equipos "+wLabel(week))+") /Producer (Campus Experience) >> >>\nstartxref\n"+xr+"\n%%EOF";
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+function eqDlRender(){const b=$("eqDl"),box=$("eqDlBox");if(!b)return;const on=!!EQ.week&&!!S.dl;b.hidden=!on;if(!on){box.hidden=true;return}
+  const pend=eqWeekPending(EQ.week);b.disabled=pend>0;b.title=pend?"Faltan "+pend+" niños por asignar a un equipo":"";b.textContent=pend?"Descargar equipos (faltan "+pend+" por asignar)":"Descargar equipos";
+  box.hidden=!EQ.dlOpen||pend>0}
+async function eqDownload(f){const w=EQ.week;if(!w||!S.dl)return;if(eqWeekPending(w)){toast("Faltan niños por asignar: no se puede descargar todavía");return}
+  try{const data=f==="pdf"?eqPdf(w):eqXlsx(w);if(!data){toast("No hay equipos para descargar");return}
+    const wn=String(wLabel(w)).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    await S.dl.save({filename:"Equipos_"+wn+(f==="pdf"?".pdf":".xlsx"),data});EQ.dlOpen=false;eqDlRender();toast("Equipos descargados")}
+  catch(e){const c=e&&e.code;if(c!=="declined")toast(c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":"No se pudo descargar en esta vista.")}}
+$("eqDl").addEventListener("click",()=>{EQ.dlOpen=!EQ.dlOpen;eqDlRender()});
+$("eqDlBox").addEventListener("click",e=>{const b=e.target.closest("[data-eqdl]");if(b)eqDownload(b.dataset.eqdl)});
 
 async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
   try{let v;
