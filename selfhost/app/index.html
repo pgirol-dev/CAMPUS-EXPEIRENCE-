@@ -2449,6 +2449,13 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .lgnone{color:var(--ink-3);font-style:italic} .lgpkrow{cursor:pointer} .lgpkrow:hover td,.lgpkrow.open td{background:rgba(15,33,69,.05)} .lgpkdet>td{background:rgba(15,33,69,.04);padding:6px 10px 12px} .incpill.lgagg{font-weight:800}
 .eqmax{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-2)} .eqmax input{width:84px} .team.apr{outline:2px solid #1f8a5b;outline-offset:-2px} .tapr{font-size:11px;font-weight:800;color:#1f8a5b;margin-left:auto;margin-right:8px} .tapr-x{all:unset;cursor:pointer;margin-left:4px;color:var(--ink-3)} .tapr-b{margin-left:auto;margin-right:8px}
 .ist-ag{background:#2f3e40;color:#fff} .ist-res{background:var(--navy);color:#fff} .ist-test{background:#b9bfc4;color:#2f3e40} .frow.is-test{opacity:.8}
+.lgcfgbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.lgtabs{display:flex;gap:4px;border-bottom:2px solid rgba(15,33,69,.12)} .lgtabs button{all:unset;cursor:pointer;padding:10px 18px;font-weight:800;font-size:14px;color:var(--ink-3);border-bottom:3px solid transparent;margin-bottom:-2px} .lgtabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)} .lgtabs button:focus-visible{outline:2px solid var(--navy)}
+.lgscope{display:flex;flex-direction:column;gap:10px} .lgsc2{display:flex;flex-wrap:wrap;gap:6px} .lgsc2 small{font-weight:600;opacity:.75}
+.lgbad{display:inline-block;min-width:18px;margin-left:6px;padding:0 6px;border-radius:9px;background:#ea456c;color:#fff;font-size:11px;font-style:normal;font-weight:800;line-height:18px;text-align:center}
+.lgdrawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,92vw);background:var(--bg,#e4e4e4);box-shadow:-12px 0 32px rgba(15,33,69,.18);z-index:60;overflow-y:auto;padding:18px 20px 40px}
+.lgdh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-18px;background:inherit;padding:6px 0 10px;z-index:1} .lgdh h3{margin:0;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;color:var(--navy);font-size:1rem}
+.lgdx{all:unset;cursor:pointer;font-size:26px;line-height:1;color:var(--ink-3);padding:0 6px} .lgdsec{margin-top:18px} .lgdsec h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)} .lgdrawer .tablebox{overflow-x:auto}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2685,10 +2692,12 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <nav class="bkgrid" id="hubLogistica" aria-label="Logística"></nav>
   </section>
   <section id="view-lgnec" class="stack" hidden>
-    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Necesidades</h2><span class="sub">Lo que hace falta según los inscritos, comparado con el stock del almacén</span></div></div>
-    <div class="incscope sedebar" id="lgNecScope" role="group" aria-label="Ámbito"></div>
-    <div class="lgnecbar"><div class="seg" id="lgNecWho" role="group" aria-label="Jugadores o staff"></div><div class="seg" id="lgNecMode" role="group" aria-label="Cálculo"></div></div>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Necesidades</h2><span class="sub">Lo que hace falta según los inscritos, comparado con el stock del almacén</span></div>
+      <button type="button" class="btn lgcfgbtn" id="lgNecCfgBtn" aria-expanded="false" aria-controls="lgNecCfg"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg> Configuración</button></div>
+    <div class="lgtabs" id="lgNecWho" role="tablist" aria-label="Qué ver"></div>
+    <div class="lgscope" id="lgNecScope"></div>
     <div id="lgNecBody" class="stack"></div>
+    <aside class="lgdrawer" id="lgNecCfg" hidden aria-label="Configuración de Necesidades"><div class="lgdh"><h3>Configuración de Necesidades</h3><button type="button" class="lgdx" id="lgNecCfgX" aria-label="Cerrar">×</button></div><div id="lgNecCfgBody" class="stack"></div></aside>
   </section>
   <section id="view-lginv" class="stack" hidden>
     <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Inventario</h2><span class="sub">Superproductos (kits) y productos (equipaciones y material). Pulsa uno para ver sus partidas</span></div></div>
@@ -6879,7 +6888,8 @@ const LG_KITS=[["minikit","Minikit"],["lightblue","Light blue"],["black","Black"
 const LG_PACKS=[["one","Pack ONE","ONE y nacionales"],["max","Pack MAX","MAX"],["inst","Pack Institucional","Institucionales"]];
 const lgPackOf=mod=>mod==="inst"?"inst":/^max/.test(mod)?"max":"one";
 /* extras que se compran aparte (los kits extra se suman a los kits): qué extras tiene cada modalidad se elige en Configuración */
-const LG_EXT=[["jersey","Sudadera",true],["portero-cam","Camiseta de portero",true],["mochila-one","Mochila ONE",false],["mochila-max","Mochila MAX",false],["portabotas","Portabotas",false]];
+/* el kit de portero (Uniforme Portero Oficial Adidas) va con las equipaciones; el portabotas solo va en el Pack MAX */
+const LG_EXT=[["jersey","Sudadera",true],["mochila-one","Mochila ONE",false],["mochila-max","Mochila MAX",false]];
 const LG_WPI=[["botella","Botella"],["mochila-one","Mochila ONE"],["mochila-max","Mochila MAX"],["gymsack","Gymsack"],["gorra","Gorra"],["portabotas","Portabotas"],["lanyard","Lanyard"],["pulsera","Pulsera"]];
 const LG_DEPS=[["ropa","Ropa"],["medias","Medias"],["kits","Kits"],["material","Material"],["tbc","TBC"]];
 /* tipo de producto: [id, nombre, departamento, tipo de talla (ropa | pie | none)] */
@@ -6965,7 +6975,7 @@ function lgNeeds(sc,prog){const cfg=lgCfg();const N={},P={one:0,max:0,inst:0},PC
     /* el kit ya lleva camiseta, pantalón y medias: las medias no se calculan aparte */
     Object.entries(kits).forEach(([K,q])=>add(K+"-kit",t,+q));
     /* extras de equipación (Form 1 y Form 3): todos se entregan en la primera semana del participante; en institucional son black */
-    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra)}ext(u.mod,"portero-cam",t,r.gkExtra||0);
+    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra)}add("portero-cam",t,r.gkExtra||0);
       /* la mochila extra es la que dice el producto: «Mochila Oficial Adidas ONE» (la única a la venta hoy, también para jugadores MAX) y, cuando salga, «… MAX» */
       ext(u.mod,"mochila-one","",r.bagOne||0);ext(u.mod,"mochila-max","",r.bagMax||0);ext(u.mod,"jersey",t,r.jersey||0)}
     /* un pack por registro: el de su modalidad, sin lo que se quite esa semana (Configuración › Cambios por semana) */
@@ -6988,7 +6998,7 @@ function lgFamStock(st){const F={};const add=(f,t,loc,q)=>{const k=f+"|"+(t||"")
 /* ---- guardar ---- */
 function lgSaveCfg(){if(!lgCan("configuracion")&&!lgCan("envios")){CE_SOLO_LECTURA();return}clearTimeout(LG.saveT);LG.saveT=setTimeout(async()=>{if(!S.db){toast("No se puede guardar en esta vista");return}
   try{await saved("lgcfg",()=>S.db.collection("lgcfg").doc("main").set(Object.assign({},LG.doc,{updatedAt:new Date().toISOString()})),"logística");setStatus("Guardado")}catch(e){toast("No se pudo guardar la configuración")}},400)}
-function lgSetCfg(fn){const c=lgCfg();fn(c);LG.doc=c;lgRenderAll();lgSaveCfg()}
+function lgSetCfg(fn){const c=lgCfg();fn(c);LG.doc=c;lgRenderAll();try{renderLgNecCfg()}catch(e){}lgSaveCfg()}
 async function lgMove(m,perm){if(!lgCan(perm||"inventario")){CE_SOLO_LECTURA();return false}if(!S.db){toast("No se puede guardar en esta vista");return false}
   const me=await ingMe().catch(()=>({}));m.at=new Date().toISOString();m.by=(me&&(me.name||me.email))||"";const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   LG.movs[id]=Object.assign({id},m);lgRenderAll();
@@ -7010,30 +7020,38 @@ function lgScopes(){const sc=[["all","Temporada"],["mad","Madrid"]];for(let n=1;
 /* Necesidades (Pau, 11/12): Jugadores (Equipaciones jugador, Extras, Packs) y Staff (Uniformes, Pack de staff).
    «Con los inscritos» = datos reales, sin margen. «Previsión» (solo en Temporada) = objetivo de registros o % de crecimiento sobre los de hoy,
    con los porcentajes (tallas) de los inscritos y el margen de seguridad de Configuración. En W1–W9, una tabla para ONE y otra para MAX. */
-function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const sc=LG.nec.sc;const prev=LG.nec.prev&&sc==="all";const who=LG.nec.who==="staff"?"staff":"jug";
-  const SCs=lgScopes();
-  $("lgNecScope").innerHTML=SCs.map(([k,l],i)=>(i===2||k==="nac"||k==="inst"||(k.startsWith("c:")&&i&&!SCs[i-1][0].startsWith("c:")&&SCs[i-1][0]!=="nac"&&SCs[i-1][0]!=="inst")?'<span class="sep"></span>':"")+'<button type="button" class="incpill'+(k==="nac"||k==="inst"?" lgagg":"")+'" data-lgsc="'+k+'" aria-pressed="'+(sc===k)+'">'+esc(l)+"</button>").join("");
+/* ámbito en dos niveles (Pau, 11/12): Temporada · Madrid · Nacionales · Institucionales y, debajo, las semanas (con fecha) o las ciudades.
+   Cada botón lleva cuántos artículos faltan. Pestañas: Jugadores · Staff · Previsión. La configuración, en un panel a la derecha. */
+const lgScGrp=sc=>sc==="all"?"all":(sc==="mad"||/^w\d$/.test(sc))?"mad":sc==="nac"||sc==="inst"?sc:sc.startsWith("c:")?((campById(sc.slice(2))||{}).kind||"nac"):"all";
+function lgFaltan(sc){try{const {N}=lgNeeds(sc);const F=LG._F||lgFamStock(lgStockAll());let n=0;Object.entries(N).forEach(([k,q])=>{const s=F[k]||{alm:0,seri:0};if(Math.ceil(q)>s.alm+s.seri)n++});return n}catch(e){return 0}}
+function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const who=LG.nec.who==="staff"?"staff":LG.nec.who==="prev"?"prev":"jug";const prev=who==="prev";const sc=prev?"all":LG.nec.sc;
+  $("lgNecWho").innerHTML=[["jug","Jugadores"],["staff","Staff"],["prev","Previsión"]].map(([k,l])=>'<button type="button" role="tab" data-lgwho="'+k+'" aria-selected="'+(who===k)+'">'+l+"</button>").join("");
+  LG._F=lgFamStock(lgStockAll());const g=lgScGrp(sc);const badge=k=>{if(!(S.allRows||[]).length||who!=="jug")return "";const n=lgFaltan(k);return n?'<i class="lgbad" title="'+n+' artículos con faltante">'+n+"</i>":""};
+  let sh="";
+  if(prev)sh='<p class="hnote lgprevnote">La previsión es siempre de toda la temporada.</p>';
+  else{sh='<div class="seg lgsc1" role="group" aria-label="Ámbito">'+[["all","Temporada"],["mad","Madrid"],["nac","Nacionales"],["inst","Institucionales"]].filter(([k])=>k==="all"||k==="mad"||CAMPS.some(c=>c.kind===k)).map(([k,l])=>'<button type="button" data-lgsc="'+k+'" aria-pressed="'+(g===k)+'">'+l+badge(k)+"</button>").join("")+"</div>";
+    if(g!=="all"){const L=g==="mad"?[["mad","Todas"]].concat([1,2,3,4,5,6,7,8,9].map(n=>{const d=weekDates(n);return ["w"+n,"W"+n,d?String(d).split(" – ")[0]:""]})):[[g,"Todas"]].concat(CAMPS.filter(c=>c.kind===g).map(c=>["c:"+c.id,c.n,""]));
+      sh+='<div class="lgsc2" role="group" aria-label="'+(g==="mad"?"Semanas":"Sedes")+'">'+L.map(([k,l,d])=>'<button type="button" class="incpill" data-lgsc="'+k+'" aria-pressed="'+(sc===k)+'">'+esc(l)+(d?"<small> · "+esc(d)+"</small>":"")+badge(k)+"</button>").join("")+"</div>"}}
+  $("lgNecScope").innerHTML=sh;
   const reg=lgRegistros();const target=cfg.prevModo==="crec"?Math.round(reg*(1+(+cfg.crec||0)/100)):(+cfg.objetivo||0);
-  $("lgNecWho").innerHTML='<button type="button" data-lgwho="jug" aria-pressed="'+(who==="jug")+'">Jugadores</button><button type="button" data-lgwho="staff" aria-pressed="'+(who==="staff")+'">Staff</button>';
-  $("lgNecMode").hidden=sc!=="all"||who!=="jug";$("lgNecMode").innerHTML='<button type="button" data-lgprev="0" aria-pressed="'+!prev+'">Con los inscritos</button><button type="button" data-lgprev="1" aria-pressed="'+prev+'">Previsión: '+(cfg.prevModo==="crec"?"+"+cfg.crec+" % ("+nfmt(target)+" registros)":"objetivo "+nfmt(target)+" registros")+"</button>";
   if(!(S.allRows||[]).length){$("lgNecBody").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Cargando inscripciones…</h3></div>';return}
   const st=lgStockAll();const F=lgFamStock(st);const cur=lgCurva();
   const fac=prev?Math.max(1,target/Math.max(1,reg)):1;const m=prev?1+(+cfg.margin||0)/100:1;
   const needOf=N=>(f,t)=>{if(!prev)return Math.ceil(N[f+"|"+t]||0);if(!t||!LG_T.includes(t))return Math.ceil((N[f+"|"+t]||0)*fac*m);const tot=LG_T.concat(["?"]).reduce((a,x)=>a+(N[f+"|"+x]||0),0);return Math.ceil(tot*fac*(cur.p[t]||0)/100*m)};
   const cell=(q,s)=>{const f=Math.max(0,q-(s?s.alm+s.seri:0));const pd=s&&s.ped||0;return '<td class="'+(f?(pd>=f?"lgp":"lgf"):"lgok")+'">'+(q?lgN(q):"—")+(q?"<small>"+(f?"faltan "+lgN(f)+(pd?" · "+lgN(pd)+" pedidas":""):"cubierto")+"</small>":"")+"</td>"};
-  const table=(need,rows,cols)=>{let any=false;let b='<div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+cols.map(c=>"<th>"+esc(c||"Unidades")+"</th>").join("")+(cols.length>1?"<th>Total</th>":"")+"</tr></thead><tbody>";
+  const table=(need,rows,cols0)=>{let any=false;const cols=cols0.length>1?cols0.filter(c=>rows.some(([f])=>need(f,c)>0)):cols0;if(!cols.length)return "";let b='<div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+cols.map(c=>"<th>"+esc(c||"Unidades")+"</th>").join("")+(cols.length>1?"<th>Total</th>":"")+"</tr></thead><tbody>";
     rows.forEach(([f,l])=>{const qs=cols.map(c=>need(f,c));const tot=qs.reduce((a,b)=>a+b,0);if(!tot)return;any=true;const ss=cols.map(c=>F[f+"|"+c]);
       b+='<tr><td class="nm"><b>'+esc(l)+"</b><small>Stock en almacén "+lgN(ss.reduce((a,s)=>a+(s?s.alm:0),0))+(ss.some(s=>s&&s.seri)?" + "+lgN(ss.reduce((a,s)=>a+(s?s.seri:0),0))+" en serigrafía":"")+"</small></td>"+qs.map((q,i)=>cell(q,ss[i])).join("")+(cols.length>1?cell(tot,{alm:ss.reduce((a,s)=>a+(s?s.alm+s.seri:0),0),seri:0,ped:ss.reduce((a,s)=>a+(s&&s.ped||0),0)}):"")+"</tr>"});
     return any?b+"</tbody></table></div>":""};
   const box=(title,sub,inner)=>'<div class="lgblk"><h3 class="wide lgh">'+esc(title)+"</h3>"+(sub?'<p class="sub">'+sub+"</p>":"")+(inner||'<p class="sub lgnone">No hace falta nada en este ámbito.</p>')+"</div>";
   const tlOf=N=>LG_T.concat(Object.keys(N).some(k=>/\|\?$/.test(k))?["?"]:[]);
   let h="";
-  if(who==="jug"){
+  if(who!=="staff"){
     const block=(prog,label)=>{const R=lgNeeds(sc,prog);const need=needOf(R.N);const tl=tlOf(R.N);let o=label?'<h2 class="lgprog">'+esc(label)+" <small>"+nfmt(R.n)+" registros</small></h2>":"";
       if(!R.n)return label?o+'<p class="sub lgnone">Sin registros de '+esc(label)+" en este ámbito.</p>":"";
-      o+=box("Equipaciones jugador","Kits de jugador por talla, incluidos los kits extra que se han comprado. Cada kit lleva camiseta, pantalón y medias."+(tl.includes("?")?" «?» = inscritos sin talla.":""),table(need,LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]),tl));
+      o+=box("Equipaciones jugador","Kits de jugador por talla, incluidos los kits extra y los kits de portero que se han comprado. Cada kit lleva camiseta, pantalón y medias. Solo salen las tallas que hacen falta."+(tl.includes("?")?" «?» = inscritos sin talla.":""),table(need,LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]).concat([["portero-cam","Kit de portero"]]),tl));
       const exS=LG_EXT.filter(x=>x[2]).map(([k,l])=>[k,l]),exU=LG_EXT.filter(x=>!x[2]).map(([k,l])=>[k,l]);
-      o+=box("Extras","Lo que se ha comprado aparte: sudadera, camiseta de portero, mochilas, portabotas… Qué extras tiene cada modalidad se elige en Configuración › Kits y extras.",table(need,exS,tl)+table(need,exU,[""]));
+      o+=box("Extras","Lo que se ha comprado aparte (sudadera, mochilas). Se entrega la primera semana de cada jugador.",table(need,exS,tl)+table(need,exU,[""]));
       const pk=LG_PACKS.filter(([k])=>R.P[k]);let pb="";
       if(pk.length){pb='<div class="tablebox"><table class="lgmat lgpacks"><thead><tr><th>Pack</th><th>Packs necesarios</th><th>Lleva</th></tr></thead><tbody>'+pk.map(([k,l])=>{const q=prev?Math.ceil(R.P[k]*fac*m):R.P[k];const op=LG.nec.pk===k;const comp=(cfg.packs[k]||[]).map(x=>(LG_WPI.find(y=>y[0]===x)||[0,x])[1]);
           let r='<tr class="lgpkrow'+(op?" open":"")+'" data-lgpack="'+k+'" tabindex="0" role="button" aria-expanded="'+op+'"><td class="nm"><b>'+esc(l)+'</b><small>'+(op?"Ocultar componentes":"Pulsa para ver lo que hace falta de cada componente")+"</small></td><td><b>"+lgN(q)+"</b></td><td>"+esc(comp.join(", ")||"Nada configurado")+"</td></tr>";
@@ -7066,6 +7084,16 @@ function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const 
 /* reparte q unidades según porcentajes, con restos mayores: la suma da exactamente q */
 function lgSplit(q,ps){const tot=ps.reduce((a,b)=>a+b,0)||1;const raw=ps.map(p=>q*p/tot);const out=raw.map(Math.floor);let left=q-out.reduce((a,b)=>a+b,0);raw.map((r,i)=>[r-Math.floor(r),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){out[i]++;left--}});return out}
 document.addEventListener("keydown",e=>{const b=e.target.closest&&e.target.closest("[data-lgpack]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.click()}});
+/* panel de configuración de Necesidades (a la derecha) */
+function renderLgNecCfg(){const D=$("lgNecCfg");if(!D)return;D.hidden=!LG.nec.cfg;$("lgNecCfgBtn").setAttribute("aria-expanded",String(!!LG.nec.cfg));if(!LG.nec.cfg)return;
+  const c=lgCfg(),dis=lgCan("configuracion")?"":" disabled";const sec=(t,sub,h)=>'<section class="lgdsec"><h4>'+t+"</h4>"+(sub?'<p class="sub">'+sub+"</p>":"")+h+"</section>";
+  const prevH='<div class="lgform"><label>Previsión de la temporada<select data-lgc="prevModo"'+dis+'><option value="obj"'+(c.prevModo!=="crec"?" selected":"")+'>Con un objetivo de registros</option><option value="crec"'+(c.prevModo==="crec"?" selected":"")+'>Con un % de crecimiento sobre los registros de hoy</option></select></label>'+(c.prevModo==="crec"?'<label>Crecimiento (%)<input type="number" min="0" max="500" step="1" data-lgc="crec" value="'+c.crec+'"'+dis+'></label>':'<label>Objetivo (registros)<input type="number" min="0" step="100" data-lgc="objetivo" value="'+c.objetivo+'"'+dis+'></label>')+'<label>Margen de seguridad (%)<input type="number" min="0" max="100" step="1" data-lgc="margin" value="'+c.margin+'"'+dis+"></label></div>";
+  $("lgNecCfgBody").innerHTML=(dis?'<p class="hnote">Solo lectura: para cambiarla hace falta permiso de edición en Logística › Configuración.</p>':"")+
+    sec("Previsión","Solo para la pestaña Previsión.",prevH)+sec("Kits por modalidad","",lgCfgBuild("kits"))+
+    sec("Packs","",lgCfgBuild("packs"))+sec("Cambios por semana","Quitar algo del pack en una semana concreta.",lgCfgBuild("sem"))+sec("Staff","Correcciones a mano por semana, hasta que lleguen los cuadrantes de Recursos Humanos.",lgCfgBuild("staff"))}
+$("lgNecCfgBtn").addEventListener("click",()=>{LG.nec.cfg=!LG.nec.cfg;renderLgNecCfg()});
+$("lgNecCfgX").addEventListener("click",()=>{LG.nec.cfg=false;renderLgNecCfg();$("lgNecCfgBtn").focus()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&LG.nec&&LG.nec.cfg&&!$("view-lgnec").hidden){LG.nec.cfg=false;renderLgNecCfg()}});
 /* staff de una semana: lo puesto a mano o la propuesta con la proporción de Horarios */
 function lgStaffProp(w){const U=lgUnits().filter(u=>u.r.camp==="mad"&&u.w===w);const o={};
   ["e","i"].forEach(x=>{const n=U.filter(u=>x==="i"?/-int$/.test(u.mod):/-ext$/.test(u.mod)).length;const eq=Math.ceil(n/15),gr=Math.ceil(eq/3);o["navy"+x]=eq;o["burdeos"+x]=gr;o["royal"+x]=gr});
@@ -7399,13 +7427,14 @@ async function lgSaveMove(){const a=LG.arts[LG.panel];if(!a)return;const k=$("lg
 function renderLgCfg(){if($("view-lgcfg").hidden)return;const c=lgCfg();const ro=!lgCan("configuracion");const dis=ro?" disabled":"";
   const tabs=[["gen","General"],["prov","Proveedores"],["kits","Kits y extras"],["packs","Packs"],["sem","Cambios por semana"],["med","Tallas de medias"],["sedes","Sedes"],["staff","Staff por semana"]];
   $("lgCfgTabs").innerHTML=tabs.map(([k,l])=>'<button type="button" role="tab" data-lgct="'+k+'" aria-selected="'+(LG.cfgTab===k)+'" aria-pressed="'+(LG.cfgTab===k)+'">'+l+"</button>").join("");
-  let h="";const T=LG.cfgTab;
+  $("lgCfgBody").innerHTML=lgCfgBuild(LG.cfgTab)}
+function lgCfgBuild(T){const c=lgCfg();const ro=!lgCan("configuracion");const dis=ro?" disabled":"";let h="";
   if(T==="gen")h='<div class="lgform lgcard"><label>Previsión de la temporada<select data-lgc="prevModo"'+dis+'><option value="obj"'+(c.prevModo!=="crec"?" selected":"")+'>Con un objetivo de registros</option><option value="crec"'+(c.prevModo==="crec"?" selected":"")+'>Con un % de crecimiento sobre los registros de hoy</option></select></label>'+(c.prevModo==="crec"?'<label>Crecimiento (%)<input type="number" min="0" max="500" step="1" data-lgc="crec" value="'+c.crec+'"'+dis+'></label>':'<label>Objetivo de la temporada (registros)<input type="number" min="0" step="100" data-lgc="objetivo" value="'+c.objetivo+'"'+dis+'></label>')+'<label>Margen de seguridad de la previsión (%)<input type="number" min="0" max="100" step="1" data-lgc="margin" value="'+c.margin+'"'+dis+'></label><label>Se calcula<select data-lgc="unidad"'+dis+'><option value="insc"'+(c.unidad==="insc"?" selected":"")+'>Un kit y un pack por inscripción</option><option value="sem"'+(c.unidad==="sem"?" selected":"")+'>Un kit y un pack por cada semana inscrita</option></select></label><label>Stock mínimo en sede por talla<input type="number" min="0" data-lgc="mini.talla" value="'+c.mini.talla+'"'+dis+'></label><label>Stock mínimo de lanyards por color<input type="number" min="0" data-lgc="mini.lanyard" value="'+c.mini.lanyard+'"'+dis+'></label></div><p class="sub">El stock mínimo en sede se usará en Envíos a sedes (próximamente) para proponer reposiciones.</p>';
   if(T==="gen"&&!ro){const n=[LG.prod,LG.part,LG.kpart,LG.arts,LG.movs,LG.ped,LG.env,LG.pet,LG.prep].reduce((a,m)=>a+Object.keys(m||{}).length,0);
     h+='<div class="lgcard lgwipe"><h4 class="wide lgh">Vaciar inventario</h4><p class="sub">Borra todos los productos, partidas, kits, montajes, tallas, movimientos, pedidos, envíos, peticiones y preparaciones ('+nfmt(n)+' registros). La configuración no se toca. Queda copia en la papelera del servidor.</p><div class="filters"><input id="lgWipeTxt" placeholder="Escribe VACIAR" autocomplete="off" aria-label="Escribe VACIAR para confirmar"><button class="btn" type="button" data-lgwipe'+(LG.busy||!n?" disabled":"")+'>'+(LG.busy?"Vaciando…":"Vaciar inventario")+"</button></div></div>"}
   if(T==="kits"){h='<div class="tablebox"><table class="lgcfgt"><thead><tr><th>Modalidad</th>'+LG_KITS.map(([,l])=>"<th>"+l+"</th>").join("")+"<th>Kit de los extras</th>"+LG_EXT.map(([,l])=>"<th>Extra: "+l+"</th>").join("")+"</tr></thead><tbody>";
     LG_MODS.forEach(([m,l])=>{h+='<tr><td class="nm"><b>'+l+"</b></td>"+LG_KITS.map(([K])=>'<td><input class="lgnum" type="number" min="0" max="5" data-lgkit="'+m+"|"+K+'" value="'+((c.kits[m]||{})[K]||0)+'"'+dis+"></td>").join("")+'<td><select data-lgxk="'+m+'"'+dis+">"+LG_KITS.map(([K,l])=>'<option value="'+K+'"'+((c.xk[m]||"minikit")===K?" selected":"")+">"+l+"</option>").join("")+"</select></td>"+LG_EXT.map(([k])=>'<td><input type="checkbox" data-lgext="'+m+"|"+k+'"'+((c.ext[m]||[]).includes(k)?" checked":"")+dis+"></td>").join("")+"</tr>"});
-    h+='</tbody></table></div><p class="sub">Número de kits de cada tipo por modalidad, de qué kit son los kits extra que se compran (se suman a los kits necesarios) y qué extras tiene cada modalidad (sudadera, camiseta de portero, mochilas, portabotas). Cada kit lleva camiseta, pantalón y medias. En institucional, el tipo de kit se elige por campus:</p>';
+    h+='</tbody></table></div><p class="sub">Número de kits de cada tipo por modalidad, de qué kit son los kits extra que se compran (se suman a los kits necesarios) y qué extras tiene cada modalidad (sudadera, mochilas). Cada kit lleva camiseta, pantalón y medias. Los kits de portero comprados se suman solos. En institucional, el tipo de kit se elige por campus:</p>';
     const inst=CAMPS.filter(x=>x.kind==="inst");h+=inst.length?'<div class="lgform lgcard">'+inst.map(x=>'<label>'+esc(x.n)+'<select data-lginst="'+x.id+'"'+dis+'><option value="black">Black</option><option value="minikit"'+(c.inst[x.id]==="minikit"?" selected":"")+">Minikit</option></select></label>").join("")+"</div>":'<p class="sub">Todavía no hay campus institucionales en el software.</p>'}
   if(T==="packs"){const chips=(key,cur)=>'<div class="lgchips">'+LG_WPI.map(([k,l])=>'<label class="chk"><input type="checkbox" data-lgpk="'+key+"|"+k+'"'+(cur.includes(k)?" checked":"")+dis+"> "+esc(l)+"</label>").join("")+"</div>";
     h='<p class="sub">Lo que lleva cada pack. Se da un pack por registro: Pack ONE a ONE y nacionales, Pack MAX a MAX y Pack Institucional a institucionales. Los cambios de una semana concreta se hacen en «Cambios por semana».</p>'+
@@ -7421,7 +7450,7 @@ function renderLgCfg(){if($("view-lgcfg").hidden)return;const c=lgCfg();const ro
     for(let w=1;w<=9;w++){const p=lgStaffProp(w),s=c.staff["w"+w]||{};const inp=k=>'<td><input class="lgnum" type="number" min="0" data-lgstf="'+w+"|"+k+'" placeholder="'+p[k]+'" value="'+(s[k]!=null&&s[k]!==""?s[k]:"")+'"'+dis+"></td>";
       h+='<tr><td class="nm"><b>W'+w+"</b></td>"+LG_STAFF.map(([k])=>inp(k+"e")+inp(k+"i")).join("")+inp("of")+"</tr>"}
     h+="</tbody></table></div>"}
-  $("lgCfgBody").innerHTML=h}
+  return h}
 /* eventos */
 document.addEventListener("click",e=>{let b;
   if((b=e.target.closest("[data-lgsc]"))){LG.nec.sc=b.dataset.lgsc;renderLgNec();return}
