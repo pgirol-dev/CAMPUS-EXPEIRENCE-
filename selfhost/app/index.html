@@ -2447,6 +2447,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .eqdlbox{display:inline-flex;gap:6px} #eqDl:disabled{opacity:.55;cursor:not-allowed}
 .lgnecbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center} .lgprog{margin:18px 0 4px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:1.2rem;color:var(--navy)} .lgprog small{font-family:var(--f-body);font-style:normal;text-transform:none;font-weight:600;font-size:13px;color:var(--ink-3);margin-left:8px}
 .lgnone{color:var(--ink-3);font-style:italic} .lgpkrow{cursor:pointer} .lgpkrow:hover td,.lgpkrow.open td{background:rgba(15,33,69,.05)} .lgpkdet>td{background:rgba(15,33,69,.04);padding:6px 10px 12px} .incpill.lgagg{font-weight:800}
+.eqmax{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-2)} .eqmax input{width:84px} .team.apr{outline:2px solid #1f8a5b;outline-offset:-2px} .tapr{font-size:11px;font-weight:800;color:#1f8a5b;margin-left:auto;margin-right:8px} .tapr-x{all:unset;cursor:pointer;margin-left:4px;color:var(--ink-3)} .tapr-b{margin-left:auto;margin-right:8px}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2590,6 +2591,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div class="eqbar">
       <div class="eqtool">
         <div class="eqact">
+          <label class="eqmax" title="Máximo de equipos que puede usar el software al crearlos en esta semana y modalidad. Vacío = sin límite">Máx. equipos <input id="eqMaxIn" inputmode="numeric" placeholder="Sin límite" aria-label="Máximo de equipos"></label>
           <button class="btn primary" type="button" id="eqAuto">Crear equipos automáticamente</button>
           <button class="btn" type="button" id="eqManual" aria-pressed="false">Modificar manualmente</button>
           <button class="btn" type="button" id="eqDl" hidden>Descargar equipos</button>
@@ -3455,6 +3457,8 @@ const eqCamp=()=>isCampKey(EQ.week);
 const wkey=(week,ap)=>isCampKey(week)?week.replace(":","-")+"-"+apKey(ap):"w"+week+"-"+apKey(ap);
 var CAP_CAMP=18;
 var CAP_INST=20; // institucionales: equipos de hasta 20 jugadores, sin grupos ni heads (el director lidera los equipos)
+const eqSig=t=>t.slice().sort().join(",");
+function eqMaxT(){const v=(EQ.maxT||{})[eqKey()];return v>0?+v:0}
 function capApply(v){v=Object.assign({},CAP_DEF,v||{});CAP.ONE=+v.ONE||CAP_DEF.ONE;CAP.MAX=+v.MAX||CAP_DEF.MAX;CAP_CAMP=+v.camp||CAP_DEF.camp;CAP_INST=+v.inst||CAP_DEF.inst}
 const capFor=(week,prog)=>isCampKey(week)?((campById(week.slice(2))||{}).kind==="inst"?CAP_INST:CAP_CAMP):(CAP[prog]||14);
 function rowsFor(week,ap){if(isCampKey(week)){const id=week.slice(2);return (S.allRows||[]).filter(r=>r.camp===id&&r.weeks.some(w=>w.prog+"|"+w.mod===ap))}return S.rows.filter(r=>r.weeks.some(w=>w.n===week&&w.prog+"|"+w.mod===ap))}
@@ -3516,7 +3520,10 @@ function splitBlock(bl,cap){
   while(mi<major.length)teams[teams.length-1].push(major[mi++]);
   return teams;
 }
-function autoGroups(players,cap){
+/* máximo de equipos por semana y modalidad (Pau, 11/12): si hacen falta más, se juntan los equipos vecinos más pequeños
+   (de edades seguidas). Lo que incumpla las normas queda marcado para aprobarlo. */
+function capMerge(ids,maxT){if(!(maxT>0))return ids;ids=ids.slice();while(ids.length>maxT){let bi=0,bs=Infinity;for(let i=0;i<ids.length-1;i++){const z=ids[i].length+ids[i+1].length;if(z<bs){bs=z;bi=i}}ids.splice(bi,2,ids[bi].concat(ids[bi+1]))}return ids}
+function autoGroups(players,cap,maxT){
   const byDob=(a,b)=>String(a.d.A_o_de_nacimiento||"9").localeCompare(String(b.d.A_o_de_nacimiento||"9"));
   const sorted=players.slice().sort(byDob);
   if(!sorted.length)return [];
@@ -3548,14 +3555,16 @@ function autoGroups(players,cap){
       const left=ids[from].filter(x=>x!==id);const lf=left.filter(x=>isF(byId[x])).length;if(lf===1&&left.length>1)return; // no dejar a una chica sola
       ids[from]=left;ids[ti]=cand});
   });
-  ids=ids.filter(t=>t.length);
+  ids=capMerge(ids.filter(t=>t.length),maxT);
   /* grupos de 3 equipos; si no cuadra, un grupo de 4 (resto 1) o de 2 (resto 2) */
   const n=ids.length,sizes=[];if(eqCamp()){for(let i=0;i<n;i++)sizes.push(1)}else if(n<=4&&n!==3){if(n)sizes.push(n)}else{let k=Math.floor(n/3),r=n%3;if(r===1){k--;for(let i=0;i<k;i++)sizes.push(3);sizes.push(4)}else{for(let i=0;i<k;i++)sizes.push(3);if(r===2)sizes.push(2)}}
   const NM=groupNames(sizes.length);const groups=[];let off=0;sizes.forEach((z,g)=>{groups.push({name:NM[g],teams:ids.slice(off,off+z)});off+=z})
   return groups;
 }
-async function eqSave(groups){
-  const key=eqKey();const body={week:EQ.week,prog:eqProgOf(),mod:EQ.ap.split("|")[1],groups:groups.map(g=>({name:g.name,teams:g.teams.map(t=>t.slice())})),updatedAt:new Date().toISOString()};
+async function eqSave(groups,ok){
+  const key=eqKey();const prev=EQ.docs[key]||{};const body={week:EQ.week,prog:eqProgOf(),mod:EQ.ap.split("|")[1],groups:groups.map(g=>({name:g.name,teams:g.teams.map(t=>t.slice())})),updatedAt:new Date().toISOString()};
+  /* excepciones aprobadas: se guardan por equipo (sus jugadores); si el equipo cambia, hay que volver a aprobarlo */
+  const sigs=new Set(body.groups.flatMap(g=>g.teams.map(eqSig)));const okl=(ok||prev.ok||[]).filter(x=>sigs.has(x));if(okl.length)body.ok=okl;
   if(S.me)body.updatedBy=S.me;
   EQ.docs[key]=body;renderEquipos();
   if(!S.db){$("eqSave").textContent="No se puede guardar en esta vista";return}
@@ -3601,18 +3610,25 @@ function renderEquipos(){try{sbSync()}catch(e){}
   $("eqBoard").classList.toggle("manual",EQ.manual);$("eqBoard").classList.toggle("camp",eqCamp());
   if(eqCamp())$("eqWeeks").innerHTML="";else renderWeekStrip(false);
   const st=eqState(),cap=capFor(EQ.week,eqProgOf());
+  {const mi=$("eqMaxIn");if(document.activeElement!==mi)mi.value=eqMaxT()||"";mi.disabled=!eqCfgEdit()}
+  const OKS=new Set((eqDoc()||{}).ok||[]);const canOk=eqCfgEdit();
   $("eqConfirm").hidden=!EQ.confirm;
   const board=$("eqBoard");
   if(!(S.allRows||S.rows).length){$("eqReqs").hidden=true;board.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin registros</h3></div>';$("eqAlerts").innerHTML="";return}
   if(!st.players.length){$("eqReqs").hidden=true;board.innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Sin inscritos en '+esc(eqLabel())+'</h3></div>';$("eqAlerts").innerHTML="";return}
   // alerts
   let nBad=0,nOver=0,nLone=0;const badByTeam=[];const lone=new Set();
-  st.groups.forEach((g,gi)=>{badByTeam[gi]=[];g.teams.forEach((t,ti)=>{const b=badSet(t,st.byId);badByTeam[gi][ti]=b;nBad+=b.size;if(t.length>cap)nOver++;const fs=t.filter(id=>isF(st.byId[id])),f=fs.length,m=t.length-f;if(f===1&&m>0){nLone++;lone.add(fs[0])}else if(m===1&&f>0){nLone++;lone.add(t.find(id=>!isF(st.byId[id])))}})});
+  let nApr=0,nErrP=0;const errOf=[];
+  st.groups.forEach((g,gi)=>{badByTeam[gi]=[];errOf[gi]=[];g.teams.forEach((t,ti)=>{const b=badSet(t,st.byId);badByTeam[gi][ti]=b;const fs=t.filter(id=>isF(st.byId[id])),f=fs.length,m=t.length-f;const isLone=(f===1&&m>0)||(m===1&&f>0);
+    const err=b.size>0||t.length>cap||isLone;const apr=err&&OKS.has(eqSig(t));errOf[gi][ti]=err?(apr?"apr":"pend"):"";if(apr){nApr++;return}if(err)nErrP++;
+    nBad+=b.size;if(t.length>cap)nOver++;if(f===1&&m>0){nLone++;lone.add(fs[0])}else if(m===1&&f>0){nLone++;lone.add(t.find(id=>!isF(st.byId[id])))}})});
   const al=[];
   if(st.unassigned.length)al.push('<span class="alert"><b>'+st.unassigned.length+"</b> sin equipo</span>");
   if(nBad)al.push('<span class="alert"><b>'+nBad+"</b> fuera de su año</span>");
   if(nLone)al.push('<span class="alert"><b>'+nLone+"</b> "+(nLone===1?"equipo":"equipos")+" con una chica o un chico solo</span>");
   if(nOver)al.push('<span class="alert"><b>'+nOver+"</b> equipos por encima de "+cap+"</span>");
+  if(nErrP)al.push('<span class="alert"><b>'+nErrP+"</b> "+(nErrP===1?"equipo":"equipos")+" que incumplen las normas: apruébalos o corrígelos</span>");
+  if(nApr)al.push('<span class="alert ok"><b>'+nApr+"</b> "+(nApr===1?"excepción aprobada":"excepciones aprobadas")+"</span>");
 
   const RQ=renderReqs(st);$("eqReqs").hidden=false;
   const nPend=Object.entries(RQ).filter(([id,q])=>q.d<q.n).length;
@@ -3642,7 +3658,8 @@ function renderEquipos(){try{sbSync()}catch(e){}
       const gks=t.filter(id=>st.byId[id].d.Posicion_participante==="Portero/a").length;const bad=badByTeam[gi][ti];const nf=t.filter(id=>st.byId[id].d.Gender==="Female").length,nm=t.length-nf;
       const sorted=t.slice().sort((a,b)=>String(st.byId[a].d.A_o_de_nacimiento||"").localeCompare(String(st.byId[b].d.A_o_de_nacimiento||"")));
       const pl=(n,a,b)=>n+" "+(n===1?a:b);
-      h+='<div class="team'+(t.length>cap?" over":"")+'" data-team="'+gi+"."+ti+'"><div class="th"><span class="tn2">'+esc(teamLabel(g,ti))+'</span><span class="tc">'+t.length+"<small>/"+cap+'</small></span></div><div class="tfill"><i style="width:'+Math.min(100,t.length/cap*100)+'%"></i></div><div class="tmeta"'+(t.length?"":" hidden")+'><span class="tchip">Nacidos <b>'+rng+'</b></span><span class="tchip"><i class="dot-m"></i>'+pl(nm,"chico","chicos")+'</span><span class="tchip"><i class="dot-f"></i>'+pl(nf,"chica","chicas")+'</span><span class="tchip">'+pl(gks,"portero","porteros")+"</span>"+(bad.size?'<span class="tchip bad">'+bad.size+" fuera de su año</span>":"")+((nf===1&&nm>0)?'<span class="tchip bad">Chica sola</span>':(nm===1&&nf>0)?'<span class="tchip bad">Chico solo</span>':"")+'</div><div class="plist">'+(sorted.map(id=>prow(id,bad.has(id),gi+"."+ti)).join("")||'<span class="sub">Vacío</span>')+"</div></div>"});
+      const eo=errOf[gi][ti];
+      h+='<div class="team'+(t.length>cap&&eo!=="apr"?" over":"")+(eo==="apr"?" apr":"")+'" data-team="'+gi+"."+ti+'"><div class="th"><span class="tn2">'+esc(teamLabel(g,ti))+'</span>'+(eo==="apr"?'<span class="tapr">Excepción aprobada'+(canOk?' <button type="button" class="tapr-x" data-eqok="'+gi+"."+ti+'" title="Quitar la aprobación">×</button>':"")+"</span>":eo==="pend"&&canOk?'<button type="button" class="btn sm tapr-b" data-eqok="'+gi+"."+ti+'">Aprobar</button>':"")+'<span class="tc">'+t.length+"<small>/"+cap+'</small></span></div><div class="tfill"><i style="width:'+Math.min(100,t.length/cap*100)+'%"></i></div><div class="tmeta"'+(t.length?"":" hidden")+'><span class="tchip">Nacidos <b>'+rng+'</b></span><span class="tchip"><i class="dot-m"></i>'+pl(nm,"chico","chicos")+'</span><span class="tchip"><i class="dot-f"></i>'+pl(nf,"chica","chicas")+'</span><span class="tchip">'+pl(gks,"portero","porteros")+"</span>"+(bad.size?'<span class="tchip bad">'+bad.size+" fuera de su año</span>":"")+((nf===1&&nm>0)?'<span class="tchip bad">Chica sola</span>':(nm===1&&nf>0)?'<span class="tchip bad">Chico solo</span>':"")+'</div><div class="plist">'+(sorted.map(id=>prow(id,bad.has(id),gi+"."+ti)).join("")||'<span class="sub">Vacío</span>')+"</div></div>"});
     h+="</div></div>";
   });
   board.innerHTML=h;try{eqDlRender()}catch(e){}
@@ -3757,8 +3774,8 @@ $("eqProg").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");i
 $("eqWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-eqweek]");if(!b)return;EQ.week=+b.dataset.eqweek;EQ.sel.clear();EQ.confirm=false;renderEquipos()});
 $("eqWeekGrid").addEventListener("click",e=>{const b=e.target.closest("[data-eqweek]");if(!b)return;const v=b.dataset.eqweek;EQ.week=isCampKey(v)?v:+v;EQ.mode="board";EQ.sel.clear();EQ.confirm=false;renderEquipos();window.scrollTo(0,0)});
 $("eqCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-eqback]")){EQ.week=0;EQ.sel.clear();EQ.manual=false;renderEquipos();window.scrollTo(0,0)}});
-$("eqAuto").addEventListener("click",()=>{if(eqCurrentGroups().length){EQ.confirm=true;renderEquipos();return}eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf())))});
-$("eqConfirmYes").addEventListener("click",()=>{EQ.confirm=false;eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf())))});
+$("eqAuto").addEventListener("click",()=>{if(eqCurrentGroups().length){EQ.confirm=true;renderEquipos();return}eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf()),eqMaxT()))});
+$("eqConfirmYes").addEventListener("click",()=>{EQ.confirm=false;eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf()),eqMaxT()))});
 $("eqConfirmNo").addEventListener("click",()=>{EQ.confirm=false;renderEquipos()});
 $("eqManual").addEventListener("click",()=>{EQ.manual=!EQ.manual;if(!EQ.manual)EQ.sel.clear();renderEquipos()});
 $("eqBoard").addEventListener("change",e=>{
@@ -6724,7 +6741,7 @@ renderRegistros();
   C.use("db").then(db=>{
     if(!db)return;S.db=db;
     db.collection("reqs").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});EQ.reqs=m;renderEquipos()},()=>{});
-    try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
+    try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);const mx=snap.docs.find(x=>x.id==="max");EQ.maxT=(mx&&mx.data()&&mx.data().v)||{};try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
     db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios()},()=>{});
     db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
     db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
@@ -7965,6 +7982,13 @@ function eqCfgRender(){const B=$("eqCfg");const r=eqRatNow(),ed=eqCfgEdit(),ov=e
     '</div><p class="ctnote">'+(ed?"Se guarda al salir de cada casilla. ":"Solo puede cambiarlas quien tenga edición en Equipos. ")+"Un cambio se aplica a los equipos que se creen a partir de ahora; los equipos que ya están hechos no se tocan.</p></div>"+
     (ov.length?'<div class="ctcard eqover"><h3>Equipos que pasan de la ratio</h3>'+ov.map(o=>'<div class="ctl"><span>'+esc(o.label)+"<small>"+o.n+(o.n===1?" equipo":" equipos")+" con más de "+o.cap+" jugadores (hasta "+o.max+")</small></span><b>"+o.n+"</b></div>").join("")+'<p class="ctnote">Rehaz los equipos de esa semana y modalidad o muévelos a mano para que cumplan la ratio.</p></div>'
       :'<div class="ctcard"><p class="ctpend ok" style="margin:0">Todos los equipos hechos cumplen las ratios.</p></div>')}
+$("eqMaxIn").addEventListener("change",async e=>{if(!eqCfgEdit()||!EQ.week)return;const raw=String(e.target.value).trim();const v=raw===""?0:parseInt(raw.replace(/\D/g,""),10);
+  if(raw!==""&&!(v>=1&&v<=99)){toast("Pon un número de equipos entre 1 y 99, o déjalo vacío");renderEquipos();return}
+  const m=Object.assign({},EQ.maxT||{});if(v)m[eqKey()]=v;else delete m[eqKey()];EQ.maxT=m;
+  try{await S.db.collection("eqcfg").doc("max").set({v:m,at:new Date().toISOString(),by:S.me||null});toast(v?"Máximo de "+v+" equipos guardado. Se aplica al crear los equipos automáticamente":"Sin límite de equipos")}
+  catch(err){toast(err&&err.code==="permission_denied"?"No tienes permiso para cambiarlo":"No se pudo guardar. Vuelve a intentarlo.")}renderEquipos()});
+$("eqBoard").addEventListener("click",e=>{const b=e.target.closest("[data-eqok]");if(!b||!eqCfgEdit())return;e.stopPropagation();const [gi,ti]=b.dataset.eqok.split(".").map(Number);const st=eqState();const t=(st.groups[gi]||{teams:[]}).teams[ti];if(!t)return;
+  const sig=eqSig(t);const cur=new Set((eqDoc()||{}).ok||[]);const on=!cur.has(sig);if(on)cur.add(sig);else cur.delete(sig);eqSave(st.groups,[...cur]);toast(on?"Excepción aprobada":"Aprobación quitada")},true);
 $("eqCfgBtn").addEventListener("click",()=>{EQ.cfg=!EQ.cfg;renderEquipos()});
 $("eqCfg").addEventListener("change",async e=>{const i=e.target.closest("[data-eqrat]");if(!i||!eqCfgEdit())return;const v=parseInt(String(i.value).replace(/\D/g,""),10);
   if(!(v>=1&&v<=60)){toast("Pon un número de jugadores entre 1 y 60");eqCfgRender();return}
