@@ -2443,6 +2443,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctnd>td{background:rgba(15,33,69,.04);padding:4px 12px 14px} .ctndet .ctnt.sm{font-size:12.5px;background:var(--surface-2);border-radius:6px}
 .ctdot{display:inline-block;min-width:18px;padding:1px 6px;border-radius:9px;background:#ea456c;color:#fff;font-size:11px;font-weight:800;text-align:center} .ctwarnt{color:#ea456c;font-weight:700}
 .ctncfg input{width:120px} .ctncfg td{vertical-align:middle}
+.eqrat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px} @media (max-width:900px){.eqrat{grid-template-columns:1fr 1fr}} .eqrat input{width:80px} .eqover .ctl small{color:#ea456c}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2570,11 +2571,13 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
         <h2 class="eqtitle">Equipos</h2>
         <nav class="crumbs" id="eqCrumbs" aria-label="Ruta"></nav>
       </div>
+      <button class="btn" type="button" id="eqCfgBtn" aria-pressed="false">Configuración</button>
       <div class="seg" id="eqMode" role="group" aria-label="Vista">
         <button type="button" data-mode="board" aria-pressed="true">Tablero</button>
         <button type="button" data-mode="table" aria-pressed="false">Tabla de la semana</button>
       </div>
     </div>
+    <div id="eqCfg" class="stack" hidden></div>
     <div id="eqWeekGrid" class="wkgrid" aria-label="Semanas"></div>
     <div class="eqctl" id="eqCtl">
       <div class="season" id="eqWeeks" aria-label="Semana" hidden></div>
@@ -3375,9 +3378,12 @@ function exportCsv(){
 
 /* events */
 const VIEWS=["inicio","temporada","registros","operativa","horarios","equipos","buses","administracion","pagos","facturas","ingresos","incidencias","atencion","bbdd","limpieza","attstats","logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg","marketing","rrhh","proveedores","contabilidad","ctmad","ctnac","ctins"];
+/* pantallas visitadas, para que «Atrás» vuelva a la anterior (no al inicio) */
+var CE_NAV=[],CE_NAV_BACK=false;
 function show(v){
   if(v==="conciliacion")v="pagos";if(v==="cuentas"||v==="tesoreria")v="ingresos";if(v==="facturacion")v="facturas";if(v==="recursos-humanos")v="rrhh";if(v==="atencion-al-publico")v="atencion";
   if(!VIEWS.includes(v))v="inicio";
+  try{const cur=curView();if(!CE_NAV_BACK&&cur!==v&&!$("view-"+cur).hidden){CE_NAV.push(cur);if(CE_NAV.length>50)CE_NAV.shift()}}catch(e){}CE_NAV_BACK=false;
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.view===v?"true":"false"));
   VIEWS.forEach(n=>{$("view-"+n).hidden=n!==v});
   if(v==="horarios")try{renderHorarios()}catch(e){}
@@ -3431,6 +3437,9 @@ $("btnRefresh").addEventListener("click",()=>load(true));
 
 
 /* ===== EQUIPOS ===== */
+/* ratios: jugadores por equipo. Se pueden cambiar en Equipos › Configuración (colección «eqcfg», doc «ratios»).
+   Un cambio solo afecta a los equipos que se creen después; los equipos ya hechos que pasan de la nueva ratio se avisan. */
+const CAP_DEF={ONE:16,MAX:14,camp:18,inst:20};
 const CAP={ONE:16,MAX:14};
 /* Base de datos de nombres de grupos (pestaña "Data Teams"): se usan en este orden y no se repiten dentro de la misma semana y programa */
 const TEAM_DB={ONE:["Mbappé","Diomande","Courtois","Rüdiger","Tchouaméni","Arda Güler","E. Militão","Huijsen","Rodrygo","Espí","Á. Carreras","Lunin","Asencio","Kroos","F. Mendy","Camavinga","Marcelo","Zidane","R. Carlos","Xabi Alonso","Di Stéfano","Casillas","Butragueño","Figo","Morientes","Hugo Sánchez","Hierro","Juanito","Santillana","Schuster","Buyo"],
@@ -3439,8 +3448,9 @@ NAC:["Mbappé","Vini Jr.","Bellingham","Courtois","Valverde","Diomande","Cucurel
 MAX:["Vini Jr.","Cucurella","Bellingham","Konaté","Bernardo Silva","Valverde","Trent","Endrick","Dumfries","Brahim","Puskás","David Beckham","Makelele","Seedorf","M. Salgado","Gento","I. Helguera","Prosinečki","Míchel"]};
 const eqCamp=()=>isCampKey(EQ.week);
 const wkey=(week,ap)=>isCampKey(week)?week.replace(":","-")+"-"+apKey(ap):"w"+week+"-"+apKey(ap);
-const CAP_CAMP=18;
-const CAP_INST=20; // institucionales: equipos de hasta 20 jugadores, sin grupos ni heads (el director lidera los equipos)
+var CAP_CAMP=18;
+var CAP_INST=20; // institucionales: equipos de hasta 20 jugadores, sin grupos ni heads (el director lidera los equipos)
+function capApply(v){v=Object.assign({},CAP_DEF,v||{});CAP.ONE=+v.ONE||CAP_DEF.ONE;CAP.MAX=+v.MAX||CAP_DEF.MAX;CAP_CAMP=+v.camp||CAP_DEF.camp;CAP_INST=+v.inst||CAP_DEF.inst}
 const capFor=(week,prog)=>isCampKey(week)?((campById(week.slice(2))||{}).kind==="inst"?CAP_INST:CAP_CAMP):(CAP[prog]||14);
 function rowsFor(week,ap){if(isCampKey(week)){const id=week.slice(2);return (S.allRows||[]).filter(r=>r.camp===id&&r.weeks.some(w=>w.prog+"|"+w.mod===ap))}return S.rows.filter(r=>r.weeks.some(w=>w.n===week&&w.prog+"|"+w.mod===ap))}
 function campAps(week){return APARTADOS.map(([p,m])=>p+"|"+m).filter(ap=>rowsFor(week,ap).length)}
@@ -3555,6 +3565,8 @@ function renderEquipos(){try{sbSync()}catch(e){}
   ["eqCtl","eqMode","eqTable","eqReqs","eqBoard"].forEach(id=>{if(L0)$(id).hidden=true});
   document.querySelector("#view-equipos .eqbar").hidden=L0;$("eqWeekGrid").hidden=!L0;
   $("eqCrumbs").innerHTML=L0?"":'<button type="button" data-eqback>Semanas</button><span class="sep">›</span><span class="cur">'+(eqCamp()?esc(wLabel(EQ.week)):"Week "+EQ.week)+(EQ.mode==="table"?"":" · "+esc(eqLabel()))+"</span>";
+  $("eqCfgBtn").hidden=!L0;$("eqCfgBtn").setAttribute("aria-pressed",String(!!EQ.cfg));$("eqCfg").hidden=!(L0&&EQ.cfg);
+  if(L0&&EQ.cfg){$("eqWeekGrid").hidden=true;eqCfgRender();return}
   if(L0){EQ.sel.clear();updateSelBar();
     let h="";for(let n=1;n<=9;n++){const it=weekItems(n);const one=it.filter(x=>x.w.prog==="ONE").length,max=it.length-one;
       const tc=APARTADOS.reduce((a,[p,m])=>{const d=EQ.docs["w"+n+"-"+apKey(p+"|"+m)];return a+(d&&d.groups?d.groups.reduce((x,g)=>x+(g.teams||[]).filter(t=>t&&t.length).length,0):0)},0);
@@ -3647,7 +3659,7 @@ function renderEqTable(){
   const q=EQ.tq.trim().toLowerCase();
   let rows="",nTeams=0,nShown=0;
   APARTADOS.forEach(([p,m])=>{
-    const ap=p+"|"+m,cap=CAP[p]||14;
+    const ap=p+"|"+m,cap=capFor(EQ.week,p);
     const players=S.rows.filter(r=>r.weeks.some(w=>w.n===EQ.week&&w.prog+"|"+w.mod===ap));
     if(!players.length)return;
     const byId={};players.forEach(r=>byId[r.id]=r);
@@ -4561,7 +4573,7 @@ function renderHorarios(){try{sbSync()}catch(e){}
   const iss=dayIssues(CW(),H.dow);
   const has=aps.some(ap=>Object.values(schedOf(CW(),H.dow,ap)).some(x=>x.length));
   $("hManual").setAttribute("aria-pressed",H.manual?"true":"false");$("hManual").textContent=H.manual?"Terminar edición":"Editar horario";
-  $("hManual").hidden=!aps.length;$("hDl").hidden=!(H.sim&&S.dl&&simHasGen());renderDl();$("hAuto").textContent=H.sim?"Generar horario":"Crear horario automáticamente";$("hAuto").hidden=hNac(CW());{const NAC=hNac(CW()),od=weekDays(CW()).filter(d=>d!==H.dow);$("hRep").hidden=!(NAC&&has&&od.length);$("hRep").innerHTML=NAC&&has&&od.length?'<span class="mlab">Replicar el '+DOWS[H.dow].toLowerCase()+' a</span>'+od.map(d=>'<button type="button" class="btn mini" data-cday="'+d+'">'+DOWS[d].slice(0,3)+"</button>").join("")+(od.length>1?'<button type="button" class="btn mini" data-cday="all">Todos</button>':""):""}$("hDel").textContent=H.sim?"Borrar simulación":"Borrar todo";$("hDel").hidden=!weekDays(CW()).some(d=>APARTADOS.some(([p,m])=>(H.sim?H.simDocs:H.docs)[hKey(CW(),d,p+"|"+m)]));
+  $("hManual").hidden=!aps.length;$("hDl").hidden=!(S.dl&&(H.sim?simHasGen():hRealHas()));renderDl();$("hAuto").textContent=H.sim?"Generar horario":"Crear horario automáticamente";$("hAuto").hidden=hNac(CW());{const NAC=hNac(CW()),od=weekDays(CW()).filter(d=>d!==H.dow);$("hRep").hidden=!(NAC&&has&&od.length);$("hRep").innerHTML=NAC&&has&&od.length?'<span class="mlab">Replicar el '+DOWS[H.dow].toLowerCase()+' a</span>'+od.map(d=>'<button type="button" class="btn mini" data-cday="'+d+'">'+DOWS[d].slice(0,3)+"</button>").join("")+(od.length>1?'<button type="button" class="btn mini" data-cday="all">Todos</button>':""):""}$("hDel").textContent=H.sim?"Borrar simulación":"Borrar todo";$("hDel").hidden=!weekDays(CW()).some(d=>APARTADOS.some(([p,m])=>(H.sim?H.simDocs:H.docs)[hKey(CW(),d,p+"|"+m)]));
   const cf=$("hConfirm");cf.hidden=!H.confirm;const nDays=weekDays(CW()).length;
   if(H.confirm==="auto")cf.innerHTML='<span>Crear el horario automáticamente (se sustituye lo que haya):</span><button class="btn primary" type="button" data-hc="auto-day">Solo el '+DOWS[H.dow].toLowerCase()+'</button><button class="btn primary" type="button" data-hc="auto-week">Toda la '+esc(hWL(CW()))+' ('+nDays+' días)</button><button class="btn" type="button" data-hc="no">Cancelar</button>';
   if(/^cday-/.test(H.confirm)){const d0=H.confirm.slice(5);const all=d0==="all";cf.innerHTML='<span>¿Copiar el horario del '+DOWS[H.dow].toLowerCase()+' de todos los grupos '+(all?"a todos los demás días":"al "+DOWS[+d0].toLowerCase())+'? Se sustituye lo que haya'+(all?" esos días":" ese día")+'.</span><button class="btn primary" type="button" data-hc="docday-'+d0+'">Copiar</button><button class="btn" type="button" data-hc="no">Cancelar</button>'}
@@ -4636,7 +4648,7 @@ function simXlsx(w){const days=simExportData(w);const X=s=>String(s).replace(/&/
   const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="'+(nF+cats.length)+'">'+fonts+'</fonts><fills count="'+(4+cats.length)+'">'+fills+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC8C8C8"/></left><right style="thin"><color rgb="FFC8C8C8"/></right><top style="thin"><color rgb="FFC8C8C8"/></top><bottom style="thin"><color rgb="FFC8C8C8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+(5+cats.length)+'">'+xfs+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   const sty=c=>5+cats.indexOf(c);
   const sheets=days.map(D=>{const rows={};const put=(r,c,v,s)=>{(rows[r]=rows[r]||{})[c]={v,s}};const merges=[];
-    put(1,0,"Campus Experience · Simulación",4);put(2,0,hWL(w)+" · "+D.name+" "+D.date,3);
+    put(1,0,H.sim?"Campus Experience · Simulación":"Campus Experience · Horario",4);put(2,0,hWL(w)+" · "+D.name+" "+D.date,3);
     put(3,0,"Hora",1);D.cols.forEach((c,i)=>put(3,i+1,c.mod+" · "+c.g,1));
     const R0=4,nS=(D.mx-D.mn)/15;
     for(let k=0;k<nS;k++){const t=D.mn+k*15;put(R0+k,0,t%60===0?ts(t):"",2)}
@@ -4671,7 +4683,7 @@ function simPdf(w){const days=simExportData(w);if(!days.length)return null;
     const box=(x,y,w0,h0,col)=>{s+=rgb(col)+" RG 0.4 w "+x.toFixed(2)+" "+Y(y+h0)+" "+w0.toFixed(2)+" "+h0.toFixed(2)+" re S\n"};
     const line=(x1,y1,x2,y2,col,lw)=>{s+=rgb(col)+" RG "+(lw||.4)+" w "+x1.toFixed(2)+" "+Y(y1)+" m "+x2.toFixed(2)+" "+Y(y2)+" l S\n"};
     const text=(x,y,str,sz,b,col)=>{s+="BT /"+(b?"F2":"F1")+" "+sz+" Tf "+rgb(col)+" rg "+x.toFixed(2)+" "+Y(y)+" Td ("+enc(str)+") Tj ET\n"};
-    text(M,M+6,"CAMPUS EXPERIENCE · SIMULACIÓN",7.5,true,"EA456C");
+    text(M,M+6,H.sim?"CAMPUS EXPERIENCE · SIMULACIÓN":"CAMPUS EXPERIENCE · HORARIO",7.5,true,H.sim?"EA456C":"0F2145");
     text(M,M+24,"WEEK "+w+" · "+D.name.toUpperCase()+" "+D.date+" · "+MODSHORT(P.ap)+(P.part?" ("+P.part+")":""),14,true,"0F2145");
     const top=M+38,bottom=Hh-M-14,TC=34,head=18;const n=P.cols.length;const cw=Math.min(150,(W-2*M-TC)/n);
     const slots=(D.mx-D.mn)/15;const rh=(bottom-top-head)/slots;const gy=top+head;
@@ -4693,14 +4705,17 @@ function simPdf(w){const days=simExportData(w);if(!days.length)return null;
   const kids=streams.map(st=>{const c=add("<< /Length "+st.length+" >>\nstream\n"+st+"endstream");return add("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 "+W+" "+Hh+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>")});
   objs[cat-1]="<< /Type /Catalog /Pages "+pagesId+" 0 R >>";objs[pagesId-1]="<< /Type /Pages /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] /Count "+kids.length+" >>";
   let out="%PDF-1.4\n%âãÏÓ\n";const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
-  const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info << /Title ("+enc("Simulación horario Week "+w)+") /Producer (Campus Experience) >> >>\nstartxref\n"+xr+"\n%%EOF";
+  const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info << /Title ("+enc((H.sim?"Simulación horario ":"Horario ")+hWL(w))+") /Producer (Campus Experience) >> >>\nstartxref\n"+xr+"\n%%EOF";
   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+/* horario real (no simulación): hay algo que descargar si algún día de la semana tiene horario guardado */
+function hRealHas(){const w=CW();return !H.sim&&!!w&&weekDays(w).some(d=>APARTADOS.some(([p,m])=>H.docs[hKey(w,d,p+"|"+m)]))}
 function simHasGen(){const w=CW();return H.sim&&weekDays(w).some(d=>APARTADOS.some(([p,m])=>H.simDocs[hKey(w,d,p+"|"+m)]))}
 function renderDl(){const m=$("hDlModal");if(!m)return;m.hidden=!H.dlOpen;if(!H.dlOpen)return;
   m.querySelectorAll("[data-dlf]").forEach(b=>b.setAttribute("aria-pressed",String(H.dlFmt===b.dataset.dlf)));$("hDlGo").disabled=!H.dlFmt||!!H.dlBusy;$("hDlGo").textContent=H.dlBusy?"Preparando…":"Descargar";$("hDlMsg").textContent=H.dlMsg||""}
 async function simDownload(){const w=CW();const f=H.dlFmt;if(!f||!S.dl)return;H.dlBusy=true;H.dlMsg="";renderDl();
   try{const data=f==="pdf"?simPdf(w):simXlsx(w);if(!data){H.dlMsg="No hay horario generado para descargar.";return}
-    await S.dl.save({filename:"Simulacion_Horario_Week"+w+(f==="pdf"?".pdf":".xlsx"),data});H.dlOpen=false;setStatus("Horario descargado")}
+    const wn=String(hWL(w)).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    await S.dl.save({filename:(H.sim?"Simulacion_Horario_":"Horario_")+wn+(f==="pdf"?".pdf":".xlsx"),data});H.dlOpen=false;setStatus("Horario descargado")}
   catch(e){const c=e&&e.code;H.dlMsg=c==="declined"?"":c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":c==="extension_not_enabled"||c==="rejected_extension"?"Este formato no se puede descargar aquí.":"No se pudo descargar en esta vista."}
   finally{H.dlBusy=false;renderDl()}}
 /* ---------- SIMULADOR ---------- */
@@ -6703,6 +6718,7 @@ renderRegistros();
   C.use("db").then(db=>{
     if(!db)return;S.db=db;
     db.collection("reqs").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});EQ.reqs=m;renderEquipos()},()=>{});
+    try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
     db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios()},()=>{});
     db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
     db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
@@ -7875,6 +7891,33 @@ function ctnDetail(r){const e=v=>eur(v);
 async function ctnPut(id,doc,msg){try{await S.db.collection("contnac").doc(id).set(doc);if(msg)toast(msg)}catch(e){toast(e&&e.code==="permission_denied"?"No tienes permiso para cambiar la contabilidad de Nacionales":"No se pudo guardar. Vuelve a intentarlo.")}}
 function ctnWatch(){if(CTN.on||!S.db||!viewOk("ctnac"))return;CTN.on=true;try{S.db.collection("contnac").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});CTN.docs=m;renderCtNac()},()=>{})}catch(e){CTN.on=false}}
 
+
+/* ---------- Equipos › Configuración: ratios ---------- */
+const EQ_RAT=[["ONE","Madrid · ONE"],["MAX","Madrid · MAX"],["camp","Nacionales"],["inst","Institucionales"]];
+const eqCfgEdit=()=>CAN("equipos.madrid",2)||CAN("equipos.campus",2);
+function eqRatNow(){return {ONE:CAP.ONE,MAX:CAP.MAX,camp:CAP_CAMP,inst:CAP_INST}}
+/* equipos ya hechos que tienen más jugadores que la ratio actual */
+function eqOver(){const out=[];Object.entries(EQ.docs||{}).forEach(([k,d])=>{if(!d||!Array.isArray(d.groups))return;
+    const camp=/^c-/.test(k);const ap=APARTADOS.map(([p,m])=>p+"|"+m).find(a=>k.endsWith("-"+apKey(a)));if(!ap)return;
+    let week,label;if(camp){const id=k.slice(2,k.length-apKey(ap).length-1);week="c:"+id;const c=campById(id);if(!c)return;label=c.n}else{const n=+(k.match(/^w(\d+)-/)||[])[1];if(!n)return;week=n;label="Week "+n}
+    const cap=capFor(week,ap.split("|")[0]);const big=[];d.groups.forEach(g=>(g.teams||[]).forEach((t,i)=>{if(t&&t.length>cap)big.push(t.length)}));
+    if(big.length)out.push({label:label+" · "+MODSHORT(ap),n:big.length,max:Math.max(...big),cap})});
+  return out.sort((a,b)=>a.label.localeCompare(b.label,"es",{numeric:true}))}
+function eqCfgRender(){const B=$("eqCfg");const r=eqRatNow(),ed=eqCfgEdit(),ov=eqOver();
+  B.innerHTML='<div class="ctcard"><h3>Ratios <small>jugadores por equipo</small></h3><div class="eqrat">'+
+    EQ_RAT.map(([k,l])=>'<label class="attf"><small>'+l+'</small><span class="ctin"><input data-eqrat="'+k+'" inputmode="numeric" value="'+r[k]+'"'+(ed?"":" disabled")+"><i>jugadores</i></span></label>").join("")+
+    '</div><p class="ctnote">'+(ed?"Se guarda al salir de cada casilla. ":"Solo puede cambiarlas quien tenga edición en Equipos. ")+"Un cambio se aplica a los equipos que se creen a partir de ahora; los equipos que ya están hechos no se tocan.</p></div>"+
+    (ov.length?'<div class="ctcard eqover"><h3>Equipos que pasan de la ratio</h3>'+ov.map(o=>'<div class="ctl"><span>'+esc(o.label)+"<small>"+o.n+(o.n===1?" equipo":" equipos")+" con más de "+o.cap+" jugadores (hasta "+o.max+")</small></span><b>"+o.n+"</b></div>").join("")+'<p class="ctnote">Rehaz los equipos de esa semana y modalidad o muévelos a mano para que cumplan la ratio.</p></div>'
+      :'<div class="ctcard"><p class="ctpend ok" style="margin:0">Todos los equipos hechos cumplen las ratios.</p></div>')}
+$("eqCfgBtn").addEventListener("click",()=>{EQ.cfg=!EQ.cfg;renderEquipos()});
+$("eqCfg").addEventListener("change",async e=>{const i=e.target.closest("[data-eqrat]");if(!i||!eqCfgEdit())return;const v=parseInt(String(i.value).replace(/\D/g,""),10);
+  if(!(v>=1&&v<=60)){toast("Pon un número de jugadores entre 1 y 60");eqCfgRender();return}
+  const nv=Object.assign(eqRatNow(),{[i.dataset.eqrat]:v});capApply(nv);
+  try{await S.db.collection("eqcfg").doc("ratios").set({v:nv,at:new Date().toISOString(),by:S.me||null});
+    const ov=eqOver();toast(ov.length?"Ratio guardada. Atención: "+ov.length+(ov.length===1?" grupo de equipos pasa":" grupos de equipos pasan")+" de la ratio":"Ratio guardada. Todos los equipos la cumplen")}
+  catch(err){toast(err&&err.code==="permission_denied"?"No tienes permiso para cambiar las ratios":"No se pudo guardar. Vuelve a intentarlo.")}
+  renderEquipos()});
+
 async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
   try{let v;
     if(window.CE_API){v=await window.CE_API("GET","/api/rrhh/trabajadores"+(force?"?refresh=1":""))}
@@ -8041,7 +8084,9 @@ async function ceBack(){
   if(v==="limpieza"&&ATT.lpW){ATT.lpW=0;renderLimpieza();window.scrollTo(0,0);return}
   const up={temporada:"inicio",registros:"temporada",operativa:"temporada",administracion:"temporada",atencion:"temporada",marketing:"temporada",rrhh:"temporada",
     horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",pagos:"administracion",facturas:"administracion",ingresos:"administracion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",admin:"inicio"};
-  let t=up[v]||"inicio";if(!viewOk(t))t=t==="inicio"?"inicio":"temporada";sbGo(t)}
+  /* vuelve a la pantalla anterior; si se ha entrado directamente, al apartado del que cuelga */
+  while(CE_NAV.length){const p=CE_NAV.pop();if(p&&p!==v&&viewOk(p)){CE_NAV_BACK=true;sbGo(p);return}}
+  let t=up[v]||(GRP_OF[v]&&GRP_OF[v]!==v?GRP_OF[v]:"temporada");if(!viewOk(t))t=t==="inicio"?"inicio":"temporada";CE_NAV_BACK=true;sbGo(t)}
 $("tbBack").addEventListener("click",ceBack);
 /* con una ficha o panel abierto, el botón queda por encima del fondo oscuro, en el mismo sitio */
 const CE_BACK_HOME=$("tbBack").parentNode,CE_BACK_NEXT=$("tbWhere");
