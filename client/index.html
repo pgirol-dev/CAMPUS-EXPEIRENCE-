@@ -2458,6 +2458,8 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .ctncfg input{width:120px} .ctncfg td{vertical-align:middle}
 .eqrat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px} @media (max-width:900px){.eqrat{grid-template-columns:1fr 1fr}} .eqrat input{width:80px} .eqover .ctl small{color:#ea456c}
 .eqdlbox{display:inline-flex;gap:6px} #eqDl:disabled{opacity:.55;cursor:not-allowed}
+.lgnecbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center} .lgprog{margin:18px 0 4px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:1.2rem;color:var(--navy)} .lgprog small{font-family:var(--f-body);font-style:normal;text-transform:none;font-weight:600;font-size:13px;color:var(--ink-3);margin-left:8px}
+.lgnone{color:var(--ink-3);font-style:italic} .lgpkrow{cursor:pointer} .lgpkrow:hover td,.lgpkrow.open td{background:rgba(15,33,69,.05)} .lgpkdet>td{background:rgba(15,33,69,.04);padding:6px 10px 12px} .incpill.lgagg{font-weight:800}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2695,7 +2697,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   <section id="view-lgnec" class="stack" hidden>
     <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Necesidades</h2><span class="sub">Lo que hace falta según los inscritos, comparado con el stock del almacén</span></div></div>
     <div class="incscope sedebar" id="lgNecScope" role="group" aria-label="Ámbito"></div>
-    <div class="seg" id="lgNecMode" role="group" aria-label="Cálculo"></div>
+    <div class="lgnecbar"><div class="seg" id="lgNecWho" role="group" aria-label="Jugadores o staff"></div><div class="seg" id="lgNecMode" role="group" aria-label="Cálculo"></div></div>
     <div id="lgNecBody" class="stack"></div>
   </section>
   <section id="view-lginv" class="stack" hidden>
@@ -2735,7 +2737,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
   <div class="incscrim" id="lgDocScrim" hidden></div>
   <aside class="incpanel lgpanel lgpedpanel" id="lgDocPanel" role="dialog" aria-modal="true" aria-label="Detalle" hidden></aside>
   <section id="view-lgcfg" class="stack" hidden>
-    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Configuración</h2><span class="sub">Kits, welcome packs, sedes y staff de Logística</span></div></div>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Configuración</h2><span class="sub">Kits, extras, packs, sedes y staff de Logística</span></div></div>
     <div class="seg lgtabs" id="lgCfgTabs" role="tablist" aria-label="Configuración"></div>
     <div id="lgCfgBody" class="stack"></div>
   </section>
@@ -6838,6 +6840,11 @@ const LG_CURVA26={"128":13.1,"140":23.9,"152":26.4,"164":16.5,"S":11.3,"M":6.5,"
 const LG_CURVA_STAFF={S:12,M:38,L:38,XL:12};
 const LG_MODS=[["one-ext","ONE externos"],["one-int","ONE internos"],["max-ext","MAX externos"],["max-int","MAX internos"],["nac","Nacionales"],["inst","Institucional"]];
 const LG_KITS=[["minikit","Minikit"],["lightblue","Light blue"],["black","Black"]];
+/* packs (antes «welcome pack»): Pack ONE (ONE y nacionales), Pack MAX e Institucional; y un único pack de staff (Pau, 11/12) */
+const LG_PACKS=[["one","Pack ONE","ONE y nacionales"],["max","Pack MAX","MAX"],["inst","Pack Institucional","Institucionales"]];
+const lgPackOf=mod=>mod==="inst"?"inst":/^max/.test(mod)?"max":"one";
+/* extras que se compran aparte (los kits extra se suman a los kits): qué extras tiene cada modalidad se elige en Configuración */
+const LG_EXT=[["jersey","Sudadera",true],["portero-cam","Camiseta de portero",true],["mochila-one","Mochila ONE",false],["mochila-max","Mochila MAX",false],["portabotas","Portabotas",false]];
 const LG_WPI=[["botella","Botella"],["mochila-one","Mochila ONE"],["mochila-max","Mochila MAX"],["gymsack","Gymsack"],["gorra","Gorra"],["portabotas","Portabotas"],["lanyard","Lanyard"],["pulsera","Pulsera"]];
 const LG_DEPS=[["ropa","Ropa"],["medias","Medias"],["kits","Kits"],["material","Material"],["tbc","TBC"]];
 /* tipo de producto: [id, nombre, departamento, tipo de talla (ropa | pie | none)] */
@@ -6884,7 +6891,10 @@ const lgTalN=t=>t||"Única";
 const lgTalOrd=t=>{const i=LG_T.indexOf(t);if(i>=0)return i;const j=LG_MED.indexOf(t);return j>=0?20+j:(t?90:99)};
 const LG_STAFF=[["royal","Azul royal","Monitores, supports y field coordinator"],["navy","Azul navy","Coach"],["burdeos","Burdeos","Heads y directores"]];
 const LG_LOC_K=[["mon","Montaje de kits"],["ent","Entrada al almacén"],["sal","Salida a sede"],["dev","Devolución de sede"],["rec","Recuento"],["seo","Enviar a serigrafía"],["sei","Vuelta de serigrafía"],["baja","Baja (pérdida o rotura)"]];
-const LG_DEF=()=>({margin:5,objetivo:8000,unidad:"sem",
+const LG_DEF=()=>({margin:5,objetivo:8000,unidad:"sem",prevModo:"obj",crec:10,
+  packs:{one:["botella","mochila-one","gorra","lanyard","pulsera"],max:["botella","mochila-max","gorra","portabotas","lanyard","pulsera"],inst:["botella","gymsack","gorra","lanyard","pulsera"]},
+  packStaff:["botella","gorra","lanyard"],
+  ext:{"one-ext":LG_EXT.map(x=>x[0]),"one-int":LG_EXT.map(x=>x[0]),"max-ext":LG_EXT.map(x=>x[0]),"max-int":LG_EXT.map(x=>x[0]),"nac":LG_EXT.map(x=>x[0]),"inst":LG_EXT.map(x=>x[0])},
   sedes:[["vbb","VBB"],["uam","UAM"],["uem","UEM"],["villa","Villa"],["fleming","Fleming"],["luisa","Luis A."],["sa","Santa Ana"]].map(([id,n])=>({id,n})).concat(CAMPS.filter(c=>c.kind!=="madrid").map(c=>({id:"c-"+c.id,n:c.n}))),
   kits:{"one-ext":{minikit:1},"one-int":{minikit:2},"max-ext":{minikit:1,lightblue:1},"max-int":{minikit:1,lightblue:1},"nac":{minikit:1},"inst":{minikit:1}},
   inst:{},
@@ -6894,7 +6904,9 @@ const LG_DEF=()=>({margin:5,objetivo:8000,unidad:"sem",
   mini:{talla:20,lanyard:100},staff:{},provs:["Adidas","CSE"],
   xk:{"one-ext":"minikit","one-int":"minikit","max-ext":"minikit","max-int":"minikit","nac":"minikit","inst":"black"}});
 const LG={doc:null,arts:{},movs:{},prod:{},part:{},kpart:{},fresh:{},pt:null,ptx:null,mk:null,mkUndo:"",pf:null,nec:{sc:"all",prev:false},inv:{q:"",cat:"ropa",nc:false,open:"",f:{},last:{}},cfgTab:"gen",cfgW:1,cfgM:"one-ext",panel:"",busy:false,saveT:0};
-function lgCfg(){const d=LG_DEF(),s=LG.doc||{};const o=Object.assign({},d,s);["kits","wp","med","mini","xk"].forEach(k=>{o[k]=Object.assign({},d[k],s[k]||{})});if(!Array.isArray(o.sedes)||!o.sedes.length)o.sedes=d.sedes;
+function lgCfg(){const d=LG_DEF(),s=LG.doc||{};const o=Object.assign({},d,s);["kits","wp","med","mini","xk","ext"].forEach(k=>{o[k]=Object.assign({},d[k],s[k]||{})});
+  /* packs: si todavía no se han guardado, salen del welcome pack que había por modalidad */
+  o.packs=Object.assign({},d.packs,s.wp?{one:s.wp["one-ext"]||d.packs.one,max:s.wp["max-ext"]||d.packs.max,inst:s.wp.inst||d.packs.inst}:{},s.packs||{});if(!Array.isArray(o.packStaff))o.packStaff=d.packStaff;if(!Array.isArray(o.sedes)||!o.sedes.length)o.sedes=d.sedes;
   const del=new Set(o.sedesDel||[]);CAMPS.filter(c=>c.kind!=="madrid").forEach(c=>{const id="c-"+c.id;if(!del.has(id)&&!o.sedes.some(x=>x.id===id))o.sedes=o.sedes.concat([{id,n:c.n}])});return o}
 const lgCan=(k)=>CAN("logistica."+k,2);
 const lgSedeN=id=>id==="alm"?"Almacén":id==="seri"?"En serigrafía":((lgCfg().sedes.find(s=>s.id===id)||{}).n||id);
@@ -6910,17 +6922,20 @@ function lgModOf(r,w){const c=CAMPS.find(x=>x.id===r.camp);if(c&&c.kind==="nac")
 function lgUnits(){const cfg=lgCfg();const U=[];(S.allRows||[]).forEach(r=>{const t=lgTalla(r.d.Talla_equipacion);const ws=r.weeks.length?r.weeks:[null];
   if(cfg.unidad==="sem")ws.forEach((w,i)=>U.push({r,t,w:w&&w.n,mod:lgModOf(r,w),first:i===0,prog:w&&w.prog}));
   else{const w=ws[0];U.push({r,t,w:w&&w.n,mod:lgModOf(r,w),first:true,prog:w&&w.prog})}});return U.filter(u=>u.mod)}
-const lgInScope=(u,sc)=>sc==="all"?true:sc==="mad"?u.r.camp==="mad":sc.startsWith("w")?(u.r.camp==="mad"&&u.w===+sc.slice(1)):sc.startsWith("c:")?u.r.camp===sc.slice(2):sc==="nac"?u.mod==="nac":sc==="inst"?u.mod==="inst":true;
-function lgNeeds(sc){const cfg=lgCfg();const N={};const add=(f,t,q)=>{if(!q)return;const k=f+"|"+(t||"");N[k]=(N[k]||0)+q};let n=0,sin=0;
-  lgUnits().filter(u=>lgInScope(u,sc)).forEach(u=>{n++;const t=u.t||"?";if(!u.t)sin++;
+const lgInScope=(u,sc)=>sc==="all"?true:sc==="mad"?u.r.camp==="mad":sc.startsWith("w")?(u.r.camp==="mad"&&u.w===+sc.slice(1)):sc.startsWith("c:")?u.r.camp===sc.slice(2):sc==="nac"?(campById(u.r.camp)||{}).kind==="nac":sc==="inst"?(campById(u.r.camp)||{}).kind==="inst":true;
+function lgNeeds(sc,prog){const cfg=lgCfg();const N={},P={one:0,max:0,inst:0},PC={one:{},max:{},inst:{}},X={};const add=(f,t,q)=>{if(!q)return;const k=f+"|"+(t||"");N[k]=(N[k]||0)+q};let n=0,sin=0;
+  const ext=(mod,f,t,q)=>{if(!q||!(cfg.ext[mod]||[]).includes(f))return;add(f,t,q);X[f+"|"+(t||"")]=(X[f+"|"+(t||"")]||0)+q};
+  lgUnits().filter(u=>lgInScope(u,sc)&&(!prog||(u.prog||"")===prog)).forEach(u=>{n++;const t=u.t||"?";if(!u.t)sin++;
     let kits=Object.assign({},cfg.kits[u.mod]||{});if(u.mod==="inst"){const tot=lgSum(kits);kits={};kits[cfg.inst[u.r.camp]||"black"]=tot}
-    Object.entries(kits).forEach(([K,q])=>{add(K+"-kit",t,+q);const kp=lgKitFor(K+"-kit");if(!(kp&&(kp.comp||{}).med))add(K+"-med",cfg.med[t]||"?",+q)});
+    /* el kit ya lleva camiseta, pantalón y medias: las medias no se calculan aparte */
+    Object.entries(kits).forEach(([K,q])=>add(K+"-kit",t,+q));
     /* extras de equipación (Form 1 y Form 3): todos se entregan en la primera semana del participante; en institucional son black */
-    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra);const xkp=lgKitFor(XK+"-kit");if(!(xkp&&(xkp.comp||{}).med))add(XK+"-med",cfg.med[t]||"?",r.kitExtra)}if(r.gkExtra)add("portero-cam",t,r.gkExtra);
+    if(u.first){const r=u.r;if(r.kitExtra){/* el kit de los extras se elige por modalidad en Configuración › Kits (por defecto black en institucional y minikit en el resto) */const XK=cfg.xk[u.mod]||"minikit";add(XK+"-kit",t,r.kitExtra)}ext(u.mod,"portero-cam",t,r.gkExtra||0);
       /* la mochila extra es la que dice el producto: «Mochila Oficial Adidas ONE» (la única a la venta hoy, también para jugadores MAX) y, cuando salga, «… MAX» */
-      add("mochila-one","",r.bagOne||0);add("mochila-max","",r.bagMax||0);if(r.jersey)add("jersey",t,r.jersey)}
-    const off=cfg.wpOff["w"+u.w+"|"+u.mod]||[];(cfg.wp[u.mod]||[]).filter(x=>!off.includes(x)).forEach(x=>add(x,"",1))});
-  return {N,n,sin}}
+      ext(u.mod,"mochila-one","",r.bagOne||0);ext(u.mod,"mochila-max","",r.bagMax||0);ext(u.mod,"jersey",t,r.jersey||0)}
+    /* un pack por registro: el de su modalidad, sin lo que se quite esa semana (Configuración › Cambios por semana) */
+    const pk=lgPackOf(u.mod);P[pk]++;const off=cfg.wpOff["w"+u.w+"|"+u.mod]||[];(cfg.packs[pk]||[]).filter(x=>!off.includes(x)).forEach(x=>{add(x,"",1);PC[pk][x]=(PC[pk][x]||0)+1})});
+  return {N,n,sin,P,PC,X}}
 function lgCurva(){const c={};let n=0;(S.allRows||[]).forEach(r=>{const t=lgTalla(r.d.Talla_equipacion);if(t){c[t]=(c[t]||0)+1;n++}});
   if(n<500)return {p:LG_CURVA26,src:"inscritos 2026"};const p={};LG_T.forEach(t=>p[t]=Math.round((c[t]||0)/n*1000)/10);return {p,src:"inscritos 2027 ("+nfmt(n)+")"}}
 function lgRegistros(){return (S.allRows||[]).reduce((a,r)=>a+Math.max(1,r.weeks.length),0)}
@@ -6950,43 +6965,72 @@ const lgSlug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowe
 function lgRenderAll(){try{renderLgEnt()}catch(e){}try{renderLgPet()}catch(e){}try{renderLgEnv()}catch(e){}try{renderLgPrep()}catch(e){}try{renderLgHub()}catch(e){}try{renderLgNec()}catch(e){}try{renderLgInv()}catch(e){}try{renderLgCfg()}catch(e){}try{if(LG.panel)lgPanelRender()}catch(e){}}
 const lgN=n=>nfmt(Math.round(n));
 function renderLgHub(){if($("view-logistica").hidden)return;const st=lgStockAll();const nc=Object.values(LG.arts).filter(a=>a.nc).length;
-  let falta=0;try{const {N}=lgNeeds("all");const F=lgFamStock(st);const m=1+lgCfg().margin/100;Object.entries(N).forEach(([k,q])=>{const s=F[k]||{alm:0,seri:0};if(Math.ceil(q*m)>s.alm+s.seri)falta++})}catch(e){}
-  const live=[["lgnec",[falta?falta+" líneas con falta":"Sin faltas"]],["lginv",[nfmt(Object.keys(LG.prod).length)+" productos"].concat(nc?[nc+" sin contar"]:[])],["lgprep",["Lista por semana y campus"]],["lgenv",(()=>{const o=Object.values(LG.env).filter(x=>x.st!=="ent").length;return [o?o+(o>1?" envíos abiertos":" envío abierto"):"Sin envíos abiertos"]})()],["lgpet",(()=>{const o=Object.values(LG.pet).filter(p=>p.st==="pend").length,u=Object.values(LG.pet).filter(p=>p.st==="pend"&&p.urg).length;return [o?o+(o>1?" pendientes":" pendiente"):"Sin pendientes"].concat(u?[u+(u>1?" URGENTES":" URGENTE")]:[])})()],["lgent",(()=>{const o=Object.values(LG.ped).filter(p=>p.st!=="recibido").length,np=Object.values(LG.ped).filter(p=>!p.pag).length;return [o?o+(o>1?" pedidos abiertos":" pedido abierto"):"Sin pedidos abiertos"].concat(np?[np+" sin pagar"]:[])})()],["lgcfg",["Kits, welcome packs, sedes y staff"]]].filter(([v])=>viewOk(v)).sort((x,y)=>["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].indexOf(x[0])-["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].indexOf(y[0]));
+  let falta=0;try{const {N}=lgNeeds("all");const F=lgFamStock(st);Object.entries(N).forEach(([k,q])=>{const s=F[k]||{alm:0,seri:0};if(Math.ceil(q)>s.alm+s.seri)falta++})}catch(e){}
+  const live=[["lgnec",[falta?falta+" líneas con falta":"Sin faltas"]],["lginv",[nfmt(Object.keys(LG.prod).length)+" productos"].concat(nc?[nc+" sin contar"]:[])],["lgprep",["Lista por semana y campus"]],["lgenv",(()=>{const o=Object.values(LG.env).filter(x=>x.st!=="ent").length;return [o?o+(o>1?" envíos abiertos":" envío abierto"):"Sin envíos abiertos"]})()],["lgpet",(()=>{const o=Object.values(LG.pet).filter(p=>p.st==="pend").length,u=Object.values(LG.pet).filter(p=>p.st==="pend"&&p.urg).length;return [o?o+(o>1?" pendientes":" pendiente"):"Sin pendientes"].concat(u?[u+(u>1?" URGENTES":" URGENTE")]:[])})()],["lgent",(()=>{const o=Object.values(LG.ped).filter(p=>p.st!=="recibido").length,np=Object.values(LG.ped).filter(p=>!p.pag).length;return [o?o+(o>1?" pedidos abiertos":" pedido abierto"):"Sin pedidos abiertos"].concat(np?[np+" sin pagar"]:[])})()],["lgcfg",["Kits, extras, packs, sedes y staff"]]].filter(([v])=>viewOk(v)).sort((x,y)=>["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].indexOf(x[0])-["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].indexOf(y[0]));
   const soon=[];
   $("lgAlerts").innerHTML=(nc?'<div class="lgal">'+nc+" artículos sin contar: cárgalos con un recuento en Inventario.</div>":"")+(falta?'<div class="lgal hot">'+falta+" líneas de la temporada con más necesidad que stock (ver Necesidades).</div>":"");
   $("hubLogistica").innerHTML=live.map(([v,mods])=>hubCard(v,{mods})).join("")+soon.map(([l,s])=>'<div class="bk soon" aria-disabled="true"><span class="bk-top"><span class="bk-ic" aria-hidden="true">'+SB_IC.logistica+'</span><span class="bk-st">Próximamente</span></span><span class="bk-tx"><span class="bk-t">'+esc(l)+'</span></span><span class="bk-ft"><span class="bk-mods"><i>'+esc(s)+'</i></span><span></span></span></div>').join("")}
-function lgScopes(){const sc=[["all","Temporada"],["mad","Madrid"]];for(let n=1;n<=9;n++)sc.push(["w"+n,"W"+n]);CAMPS.filter(c=>c.kind!=="madrid").forEach(c=>sc.push(["c:"+c.id,c.n]));return sc}
-function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const sc=LG.nec.sc;const prev=LG.nec.prev&&sc==="all";
-  $("lgNecScope").innerHTML=lgScopes().map(([k,l],i)=>(i===2||(k.startsWith("c:")&&!lgScopes()[i-1][0].startsWith("c:"))?'<span class="sep"></span>':"")+'<button type="button" class="incpill" data-lgsc="'+k+'" aria-pressed="'+(sc===k)+'">'+esc(l)+"</button>").join("");
-  $("lgNecMode").hidden=sc!=="all";$("lgNecMode").innerHTML='<button type="button" data-lgprev="0" aria-pressed="'+!prev+'">Con los inscritos</button><button type="button" data-lgprev="1" aria-pressed="'+prev+'">Previsión: objetivo '+nfmt(cfg.objetivo)+" registros</button>";
+function lgScopes(){const sc=[["all","Temporada"],["mad","Madrid"]];for(let n=1;n<=9;n++)sc.push(["w"+n,"W"+n]);
+  [["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const cs=CAMPS.filter(c=>c.kind===k);if(!cs.length)return;sc.push([k,l]);cs.forEach(c=>sc.push(["c:"+c.id,c.n]))});return sc}
+/* Necesidades (Pau, 11/12): Jugadores (Equipaciones jugador, Extras, Packs) y Staff (Uniformes, Pack de staff).
+   «Con los inscritos» = datos reales, sin margen. «Previsión» (solo en Temporada) = objetivo de registros o % de crecimiento sobre los de hoy,
+   con los porcentajes (tallas) de los inscritos y el margen de seguridad de Configuración. En W1–W9, una tabla para ONE y otra para MAX. */
+function renderLgNec(){if($("view-lgnec").hidden)return;const cfg=lgCfg();const sc=LG.nec.sc;const prev=LG.nec.prev&&sc==="all";const who=LG.nec.who==="staff"?"staff":"jug";
+  const SCs=lgScopes();
+  $("lgNecScope").innerHTML=SCs.map(([k,l],i)=>(i===2||k==="nac"||k==="inst"||(k.startsWith("c:")&&i&&!SCs[i-1][0].startsWith("c:")&&SCs[i-1][0]!=="nac"&&SCs[i-1][0]!=="inst")?'<span class="sep"></span>':"")+'<button type="button" class="incpill'+(k==="nac"||k==="inst"?" lgagg":"")+'" data-lgsc="'+k+'" aria-pressed="'+(sc===k)+'">'+esc(l)+"</button>").join("");
+  const reg=lgRegistros();const target=cfg.prevModo==="crec"?Math.round(reg*(1+(+cfg.crec||0)/100)):(+cfg.objetivo||0);
+  $("lgNecWho").innerHTML='<button type="button" data-lgwho="jug" aria-pressed="'+(who==="jug")+'">Jugadores</button><button type="button" data-lgwho="staff" aria-pressed="'+(who==="staff")+'">Staff</button>';
+  $("lgNecMode").hidden=sc!=="all"||who!=="jug";$("lgNecMode").innerHTML='<button type="button" data-lgprev="0" aria-pressed="'+!prev+'">Con los inscritos</button><button type="button" data-lgprev="1" aria-pressed="'+prev+'">Previsión: '+(cfg.prevModo==="crec"?"+"+cfg.crec+" % ("+nfmt(target)+" registros)":"objetivo "+nfmt(target)+" registros")+"</button>";
   if(!(S.allRows||[]).length){$("lgNecBody").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Cargando inscripciones…</h3></div>';return}
-  const {N,n,sin}=lgNeeds(sc);const st=lgStockAll();const F=lgFamStock(st);const m=1+cfg.margin/100;const reg=lgRegistros();const fac=prev?Math.max(1,cfg.objetivo/Math.max(1,reg)):1;const cur=lgCurva();
-  /* previsión: total por familia × factor, repartido con la curva de tallas */
-  const need=(f,t)=>{if(!prev)return Math.ceil((N[f+"|"+t]||0)*m);if(!t||!LG_T.includes(t))return Math.ceil((N[f+"|"+t]||0)*fac*m);const tot=LG_T.concat(["?"]).reduce((a,x)=>a+(N[f+"|"+x]||0),0);return Math.ceil(tot*fac*(cur.p[t]||0)/100*m)};
-  const kitsN=LG_KITS.reduce((a,[K])=>a+LG_T.concat("?").reduce((b,t)=>b+need(K+"-kit",t),0),0);const wpN=need("botella","");
-  let h='<div class="sthero in">'+stTile(nfmt(n),cfg.unidad==="sem"?"Registros (semanas)":"Inscripciones","var(--navy)",sc==="all"?nfmt(reg)+" registros de "+nfmt(cfg.objetivo)+" de objetivo":"")+stTile(lgN(kitsN),"Kits de jugador","var(--pink)",prev?"Previsión con el objetivo":"Con margen del "+cfg.margin+" %")+stTile(lgN(wpN),"Welcome packs","#2f3e40",sin?sin+" inscritos sin talla":"Todos con talla")+"</div>";
-  if(prev)h+='<p class="hnote">Previsión: la necesidad actual por artículo se multiplica por '+fac.toFixed(2).replace(".",",")+" ("+nfmt(cfg.objetivo)+" ÷ "+nfmt(reg)+" registros) y las tallas se reparten con la curva de "+esc(cur.src)+". Margen del "+cfg.margin+" %.</p>";
+  const st=lgStockAll();const F=lgFamStock(st);const cur=lgCurva();
+  const fac=prev?Math.max(1,target/Math.max(1,reg)):1;const m=prev?1+(+cfg.margin||0)/100:1;
+  const needOf=N=>(f,t)=>{if(!prev)return Math.ceil(N[f+"|"+t]||0);if(!t||!LG_T.includes(t))return Math.ceil((N[f+"|"+t]||0)*fac*m);const tot=LG_T.concat(["?"]).reduce((a,x)=>a+(N[f+"|"+x]||0),0);return Math.ceil(tot*fac*(cur.p[t]||0)/100*m)};
   const cell=(q,s)=>{const f=Math.max(0,q-(s?s.alm+s.seri:0));const pd=s&&s.ped||0;return '<td class="'+(f?(pd>=f?"lgp":"lgf"):"lgok")+'">'+(q?lgN(q):"—")+(q?"<small>"+(f?"faltan "+lgN(f)+(pd?" · "+lgN(pd)+" pedidas":""):"cubierto")+"</small>":"")+"</td>"};
-  const mat=(title,fams,cols,sub)=>{let any=false;let b='<div class="lgblk"><h3 class="wide lgh">'+esc(title)+"</h3>"+(sub?'<p class="sub">'+sub+"</p>":"")+'<div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+cols.map(c=>"<th>"+esc(c||"Unidades")+"</th>").join("")+"<th>Total</th></tr></thead><tbody>";
-    fams.forEach(([f,l])=>{const qs=cols.map(c=>need(f,c));const tot=qs.reduce((a,b)=>a+b,0);if(!tot)return;any=true;
-      const ss=cols.map(c=>F[f+"|"+c]);const stt=ss.reduce((a,s)=>a+(s?s.alm+s.seri:0),0);
-      b+='<tr><td class="nm"><b>'+esc(l)+"</b><small>Necesidad · stock en almacén "+lgN(ss.reduce((a,s)=>a+(s?s.alm:0),0))+(ss.some(s=>s&&s.seri)?" + "+lgN(ss.reduce((a,s)=>a+(s?s.seri:0),0))+" en serigrafía":"")+"</small></td>"+qs.map((q,i)=>cell(q,ss[i])).join("")+cell(tot,{alm:stt,seri:0,ped:ss.reduce((a,s)=>a+(s&&s.ped||0),0)})+"</tr>"});
-    return any?b+"</tbody></table></div></div>":""};
-  const tl=LG_T.concat(LG_KITS.some(([K])=>N[K+"-kit|?"])?["?"]:[]);
-  h+=mat("Equipaciones de jugador por talla",LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]).concat([["portero-cam","Camiseta de portero (extra)"],["jersey","Sudadera (extra)"]]),tl,"El stock son los kits montados en Inventario › Ropa (camiseta + pantalón + medias del mismo diseño)."+(tl.includes("?")?" «?» = inscritos sin talla.":""));
-  h+=mat("Medias",LG_KITS.map(([K,l])=>[K+"-med","Medias "+l]),LG_MED.concat(Object.keys(N).some(k=>/-med\|\?$/.test(k))?["?"]:[]),"Talla de medias según la talla de la equipación (se cambia en Configuración).");
-  h+=mat("Welcome pack",LG_WPI.map(([k,l])=>[k,l]),[""],"Cada modalidad lleva su welcome pack (Configuración › Kits y welcome packs).");
-  /* staff */
-  if(sc!=="mad"&&!sc.startsWith("c:")&&sc!=="nac"&&sc!=="inst"){const ws=sc==="all"?[1,2,3,4,5,6,7,8,9]:[+sc.slice(1)];const P={};let ofi=0;
-    ws.forEach(w=>{const s=lgStaffW(w);LG_STAFF.forEach(([k])=>{P[k]=P[k]||{cam:0,pan:0};P[k].cam+=s[k+"e"]+2*s[k+"i"];P[k].pan+=s[k+"e"]+s[k+"i"]});ofi=Math.max(ofi,s.of)});
-    const tot=LG_STAFF.reduce((a,[k])=>a+P[k].cam,0);
-    if(tot||ofi){h+='<div class="lgblk"><h3 class="wide lgh">Staff</h3><p class="sub">Personas por semana en Configuración › Staff (valor propuesto si no se ha puesto a mano). Externos 1 camiseta + 1 pantalón; internos 2 camisetas + 1 pantalón. Tallas repartidas con la curva de adultos (S 12 %, M 38 %, L 38 %, XL 12 %).'+(sc==="all"?" En la temporada se suman las semanas: si la misma persona repite, no necesita otra equipación.":"")+'</p><div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+LG_ST.map(t=>"<th>"+t+"</th>").join("")+"<th>Total</th></tr></thead><tbody>";
-      const row=(f,l,q)=>{const qs=LG_ST.map(t=>Math.ceil(q*LG_CURVA_STAFF[t]/100*m));const ss=LG_ST.map(t=>F[f+"|"+t]);return '<tr><td class="nm"><b>'+esc(l)+"</b></td>"+qs.map((x,i)=>cell(x,ss[i])).join("")+cell(qs.reduce((a,b)=>a+b,0),{alm:ss.reduce((a,s)=>a+(s?s.alm+s.seri:0),0),seri:0})+"</tr>"};
-      LG_STAFF.forEach(([k,l,d])=>{if(P[k].cam)h+=row("staff-"+k,"Camiseta "+l+" ("+d.toLowerCase()+")",P[k].cam)});
-      const pans=LG_STAFF.reduce((a,[k])=>a+P[k].pan,0);if(pans)h+=row("staff-short","Short negro",pans);
-      if(ofi){const ss=["M","L","XL"].map(t=>F["staff-oficial|"+t]);const s0=ss.reduce((a,s)=>a+(s?s.alm+s.sed:0),0);h+='<tr><td class="nm"><b>Equipación oficial head coach</b><small>De vuelta: la devuelven al final de la semana. Hace falta el máximo de una semana, no la suma.</small></td><td colspan="4"></td>'+cell(ofi,{alm:s0,seri:0})+"</tr>"}
-      h+="</tbody></table></div></div>"}}
+  const table=(need,rows,cols)=>{let any=false;let b='<div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+cols.map(c=>"<th>"+esc(c||"Unidades")+"</th>").join("")+(cols.length>1?"<th>Total</th>":"")+"</tr></thead><tbody>";
+    rows.forEach(([f,l])=>{const qs=cols.map(c=>need(f,c));const tot=qs.reduce((a,b)=>a+b,0);if(!tot)return;any=true;const ss=cols.map(c=>F[f+"|"+c]);
+      b+='<tr><td class="nm"><b>'+esc(l)+"</b><small>Stock en almacén "+lgN(ss.reduce((a,s)=>a+(s?s.alm:0),0))+(ss.some(s=>s&&s.seri)?" + "+lgN(ss.reduce((a,s)=>a+(s?s.seri:0),0))+" en serigrafía":"")+"</small></td>"+qs.map((q,i)=>cell(q,ss[i])).join("")+(cols.length>1?cell(tot,{alm:ss.reduce((a,s)=>a+(s?s.alm+s.seri:0),0),seri:0,ped:ss.reduce((a,s)=>a+(s&&s.ped||0),0)}):"")+"</tr>"});
+    return any?b+"</tbody></table></div>":""};
+  const box=(title,sub,inner)=>'<div class="lgblk"><h3 class="wide lgh">'+esc(title)+"</h3>"+(sub?'<p class="sub">'+sub+"</p>":"")+(inner||'<p class="sub lgnone">No hace falta nada en este ámbito.</p>')+"</div>";
+  const tlOf=N=>LG_T.concat(Object.keys(N).some(k=>/\|\?$/.test(k))?["?"]:[]);
+  let h="";
+  if(who==="jug"){
+    const block=(prog,label)=>{const R=lgNeeds(sc,prog);const need=needOf(R.N);const tl=tlOf(R.N);let o=label?'<h2 class="lgprog">'+esc(label)+" <small>"+nfmt(R.n)+" registros</small></h2>":"";
+      if(!R.n)return label?o+'<p class="sub lgnone">Sin registros de '+esc(label)+" en este ámbito.</p>":"";
+      o+=box("Equipaciones jugador","Kits de jugador por talla, incluidos los kits extra que se han comprado. Cada kit lleva camiseta, pantalón y medias."+(tl.includes("?")?" «?» = inscritos sin talla.":""),table(need,LG_KITS.map(([K,l])=>[K+"-kit","Kit "+l]),tl));
+      const exS=LG_EXT.filter(x=>x[2]).map(([k,l])=>[k,l]),exU=LG_EXT.filter(x=>!x[2]).map(([k,l])=>[k,l]);
+      o+=box("Extras","Lo que se ha comprado aparte: sudadera, camiseta de portero, mochilas, portabotas… Qué extras tiene cada modalidad se elige en Configuración › Kits y extras.",table(need,exS,tl)+table(need,exU,[""]));
+      const pk=LG_PACKS.filter(([k])=>R.P[k]);let pb="";
+      if(pk.length){pb='<div class="tablebox"><table class="lgmat lgpacks"><thead><tr><th>Pack</th><th>Packs necesarios</th><th>Lleva</th></tr></thead><tbody>'+pk.map(([k,l])=>{const q=prev?Math.ceil(R.P[k]*fac*m):R.P[k];const op=LG.nec.pk===k;const comp=(cfg.packs[k]||[]).map(x=>(LG_WPI.find(y=>y[0]===x)||[0,x])[1]);
+          let r='<tr class="lgpkrow'+(op?" open":"")+'" data-lgpack="'+k+'" tabindex="0" role="button" aria-expanded="'+op+'"><td class="nm"><b>'+esc(l)+'</b><small>'+(op?"Ocultar componentes":"Pulsa para ver lo que hace falta de cada componente")+"</small></td><td><b>"+lgN(q)+"</b></td><td>"+esc(comp.join(", ")||"Nada configurado")+"</td></tr>";
+          if(op){const PC=R.PC&&R.PC[k]||{};r+='<tr class="lgpkdet"><td colspan="3"><table class="lgmat sm"><thead><tr><th>Componente</th><th>Para este pack</th><th>Total (todos los packs)</th></tr></thead><tbody>'+
+            (cfg.packs[k]||[]).map(x=>{const qq=prev?Math.ceil((PC[x]||0)*fac*m):(PC[x]||0);const tt=need(x,"");const s=F[x+"|"];return '<tr><td class="nm"><b>'+esc((LG_WPI.find(y=>y[0]===x)||[0,x])[1])+"</b><small>Stock en almacén "+lgN(s?s.alm:0)+"</small></td><td>"+lgN(qq)+"</td>"+cell(tt,s)+"</tr>"}).join("")+"</tbody></table></td></tr>"}
+          return r}).join("")+"</tbody></table></div>"}
+      o+=box("Packs","Un pack por registro: Pack ONE (ONE y nacionales), Pack MAX y Pack Institucional. Lo que lleva cada uno se elige en Configuración › Packs.",pb);
+      return o};
+    const R0=lgNeeds(sc);const need0=needOf(R0.N);
+    const kitsN=LG_KITS.reduce((a,[K])=>a+LG_T.concat("?").reduce((b,t)=>b+need0(K+"-kit",t),0),0);const pkN=LG_PACKS.reduce((a,[k])=>a+(prev?Math.ceil(R0.P[k]*fac*m):R0.P[k]),0);
+    h='<div class="sthero in">'+stTile(nfmt(R0.n),cfg.unidad==="sem"?"Registros (semanas)":"Inscripciones","var(--navy)",sc==="all"?nfmt(reg)+" registros hoy":"")+stTile(lgN(kitsN),"Kits de jugador","var(--pink)",prev?"Previsión con margen del "+cfg.margin+" %":"Datos reales, sin margen")+stTile(lgN(pkN),"Packs","#2f3e40",R0.sin?R0.sin+" inscritos sin talla":"Todos con talla")+"</div>";
+    if(prev)h+='<p class="hnote">Previsión para '+nfmt(target)+" registros"+(cfg.prevModo==="crec"?" (+"+cfg.crec+" % sobre los "+nfmt(reg)+" de hoy)":"")+": cada necesidad se multiplica por "+fac.toFixed(2).replace(".",",")+", las tallas se reparten con la curva de "+esc(cur.src)+" y se suma el margen del "+cfg.margin+" %.</p>";
+    if(/^w\d$/.test(sc))h+=block("ONE","ONE")+block("MAX","MAX");else h+=block(null,"")}
+  else{
+    if(sc==="all"||sc==="mad"||/^w\d$/.test(sc)){const ws=/^w\d$/.test(sc)?[+sc.slice(1)]:[1,2,3,4,5,6,7,8,9];const P={};let ofi=0,pers=0;
+      ws.forEach(w=>{const s=lgStaffW(w);LG_STAFF.forEach(([k])=>{P[k]=P[k]||{cam:0,pan:0};P[k].cam+=s[k+"e"]+2*s[k+"i"];P[k].pan+=s[k+"e"]+s[k+"i"];pers+=s[k+"e"]+s[k+"i"]});ofi=Math.max(ofi,s.of)});
+      h='<p class="hnote">De momento, las personas de staff salen de Configuración › Staff por semana (o de la propuesta con la proporción de Horarios). Cuando estén los cuadrantes de Recursos Humanos, saldrán de ahí.'+(sc==="all"||sc==="mad"?" En la temporada se suman las semanas.":"")+"</p>";
+      let u="";const tot=LG_STAFF.reduce((a,[k])=>a+P[k].cam,0);
+      if(tot||ofi){u='<div class="tablebox"><table class="lgmat"><thead><tr><th>Artículo</th>'+LG_ST.map(t=>"<th>"+t+"</th>").join("")+"<th>Total</th></tr></thead><tbody>";
+        const row=(f,l,q)=>{const qs=lgSplit(q,LG_ST.map(t=>LG_CURVA_STAFF[t]));const ss=LG_ST.map(t=>F[f+"|"+t]);return '<tr><td class="nm"><b>'+esc(l)+"</b></td>"+qs.map((x,i)=>cell(x,ss[i])).join("")+cell(qs.reduce((a,b)=>a+b,0),{alm:ss.reduce((a,s)=>a+(s?s.alm+s.seri:0),0),seri:0})+"</tr>"};
+        LG_STAFF.forEach(([k,l,d])=>{if(P[k].cam)u+=row("staff-"+k,"Camiseta "+l+" ("+d.toLowerCase()+")",P[k].cam)});
+        const pans=LG_STAFF.reduce((a,[k])=>a+P[k].pan,0);if(pans)u+=row("staff-short","Short negro",pans);
+        if(ofi){const ss=["M","L","XL"].map(t=>F["staff-oficial|"+t]);const s0=ss.reduce((a,s)=>a+(s?s.alm+s.sed:0),0);u+='<tr><td class="nm"><b>Equipación oficial head coach</b><small>De vuelta: la devuelven al final de la semana. Hace falta el máximo de una semana, no la suma.</small></td><td colspan="4"></td>'+cell(ofi,{alm:s0,seri:0})+"</tr>"}
+        u+="</tbody></table></div>"}
+      h+=box("Uniformes","Externos: 1 camiseta y 1 pantalón; internos: 2 camisetas y 1 pantalón. Tallas con la curva de adultos (S 12 %, M 38 %, L 38 %, XL 12 %).",u);
+      let pb="";if(pers&&(cfg.packStaff||[]).length){pb='<div class="tablebox"><table class="lgmat"><thead><tr><th>Componente</th><th>Unidades</th></tr></thead><tbody>'+cfg.packStaff.map(x=>{const s=F[x+"|"];return '<tr><td class="nm"><b>'+esc((LG_WPI.find(y=>y[0]===x)||[0,x])[1])+"</b><small>Stock en almacén "+lgN(s?s.alm:0)+" (compartido con los packs de jugador)</small></td>"+cell(pers,s)+"</tr>"}).join("")+"</tbody></table></div>"}
+      h+=box("Pack de staff",nfmt(pers)+" packs: uno por persona de staff. Lo que lleva se elige en Configuración › Packs.",pb)}
+    else h='<div class="eqempty"><h3 class="wide" style="margin:0">Pendiente de los cuadrantes</h3><p>Las necesidades de staff de nacionales e institucionales saldrán de los cuadrantes de Recursos Humanos cuando estén creados.</p></div>'}
   $("lgNecBody").innerHTML=h}
+/* reparte q unidades según porcentajes, con restos mayores: la suma da exactamente q */
+function lgSplit(q,ps){const tot=ps.reduce((a,b)=>a+b,0)||1;const raw=ps.map(p=>q*p/tot);const out=raw.map(Math.floor);let left=q-out.reduce((a,b)=>a+b,0);raw.map((r,i)=>[r-Math.floor(r),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){out[i]++;left--}});return out}
+document.addEventListener("keydown",e=>{const b=e.target.closest&&e.target.closest("[data-lgpack]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.click()}});
 /* staff de una semana: lo puesto a mano o la propuesta con la proporción de Horarios */
 function lgStaffProp(w){const U=lgUnits().filter(u=>u.r.camp==="mad"&&u.w===w);const o={};
   ["e","i"].forEach(x=>{const n=U.filter(u=>x==="i"?/-int$/.test(u.mod):/-ext$/.test(u.mod)).length;const eq=Math.ceil(n/15),gr=Math.ceil(eq/3);o["navy"+x]=eq;o["burdeos"+x]=gr;o["royal"+x]=gr});
@@ -7318,20 +7362,24 @@ async function lgSaveMove(){const a=LG.arts[LG.panel];if(!a)return;const k=$("lg
   const ok=await lgMove(m);if(ok&&k==="rec"&&a.nc)await lgPutArt(Object.assign({},a,{nc:false}));if(ok)toast("Movimiento guardado")}
 /* configuración */
 function renderLgCfg(){if($("view-lgcfg").hidden)return;const c=lgCfg();const ro=!lgCan("configuracion");const dis=ro?" disabled":"";
-  const tabs=[["gen","General"],["prov","Proveedores"],["kits","Kits y welcome packs"],["sem","Cambios por semana"],["med","Medias"],["sedes","Sedes"],["staff","Staff por semana"]];
+  const tabs=[["gen","General"],["prov","Proveedores"],["kits","Kits y extras"],["packs","Packs"],["sem","Cambios por semana"],["med","Tallas de medias"],["sedes","Sedes"],["staff","Staff por semana"]];
   $("lgCfgTabs").innerHTML=tabs.map(([k,l])=>'<button type="button" role="tab" data-lgct="'+k+'" aria-selected="'+(LG.cfgTab===k)+'" aria-pressed="'+(LG.cfgTab===k)+'">'+l+"</button>").join("");
   let h="";const T=LG.cfgTab;
-  if(T==="gen")h='<div class="lgform lgcard"><label>Margen de seguridad (%)<input type="number" min="0" max="100" step="1" data-lgc="margin" value="'+c.margin+'"'+dis+'></label><label>Objetivo de la temporada (registros)<input type="number" min="0" step="100" data-lgc="objetivo" value="'+c.objetivo+'"'+dis+'></label><label>Se calcula<select data-lgc="unidad"'+dis+'><option value="insc"'+(c.unidad==="insc"?" selected":"")+'>Un kit y un welcome pack por inscripción</option><option value="sem"'+(c.unidad==="sem"?" selected":"")+'>Un kit y un welcome pack por cada semana inscrita</option></select></label><label>Stock mínimo en sede por talla<input type="number" min="0" data-lgc="mini.talla" value="'+c.mini.talla+'"'+dis+'></label><label>Stock mínimo de lanyards por color<input type="number" min="0" data-lgc="mini.lanyard" value="'+c.mini.lanyard+'"'+dis+'></label></div><p class="sub">El stock mínimo en sede se usará en Envíos a sedes (próximamente) para proponer reposiciones.</p>';
+  if(T==="gen")h='<div class="lgform lgcard"><label>Previsión de la temporada<select data-lgc="prevModo"'+dis+'><option value="obj"'+(c.prevModo!=="crec"?" selected":"")+'>Con un objetivo de registros</option><option value="crec"'+(c.prevModo==="crec"?" selected":"")+'>Con un % de crecimiento sobre los registros de hoy</option></select></label>'+(c.prevModo==="crec"?'<label>Crecimiento (%)<input type="number" min="0" max="500" step="1" data-lgc="crec" value="'+c.crec+'"'+dis+'></label>':'<label>Objetivo de la temporada (registros)<input type="number" min="0" step="100" data-lgc="objetivo" value="'+c.objetivo+'"'+dis+'></label>')+'<label>Margen de seguridad de la previsión (%)<input type="number" min="0" max="100" step="1" data-lgc="margin" value="'+c.margin+'"'+dis+'></label><label>Se calcula<select data-lgc="unidad"'+dis+'><option value="insc"'+(c.unidad==="insc"?" selected":"")+'>Un kit y un pack por inscripción</option><option value="sem"'+(c.unidad==="sem"?" selected":"")+'>Un kit y un pack por cada semana inscrita</option></select></label><label>Stock mínimo en sede por talla<input type="number" min="0" data-lgc="mini.talla" value="'+c.mini.talla+'"'+dis+'></label><label>Stock mínimo de lanyards por color<input type="number" min="0" data-lgc="mini.lanyard" value="'+c.mini.lanyard+'"'+dis+'></label></div><p class="sub">El stock mínimo en sede se usará en Envíos a sedes (próximamente) para proponer reposiciones.</p>';
   if(T==="gen"&&!ro){const n=[LG.prod,LG.part,LG.kpart,LG.arts,LG.movs,LG.ped,LG.env,LG.pet,LG.prep].reduce((a,m)=>a+Object.keys(m||{}).length,0);
     h+='<div class="lgcard lgwipe"><h4 class="wide lgh">Vaciar inventario</h4><p class="sub">Borra todos los productos, partidas, kits, montajes, tallas, movimientos, pedidos, envíos, peticiones y preparaciones ('+nfmt(n)+' registros). La configuración no se toca. Queda copia en la papelera del servidor.</p><div class="filters"><input id="lgWipeTxt" placeholder="Escribe VACIAR" autocomplete="off" aria-label="Escribe VACIAR para confirmar"><button class="btn" type="button" data-lgwipe'+(LG.busy||!n?" disabled":"")+'>'+(LG.busy?"Vaciando…":"Vaciar inventario")+"</button></div></div>"}
-  if(T==="kits"){h='<div class="tablebox"><table class="lgcfgt"><thead><tr><th>Modalidad</th>'+LG_KITS.map(([,l])=>"<th>"+l+"</th>").join("")+"<th>Kit de los extras</th>"+LG_WPI.map(([,l])=>"<th>"+l+"</th>").join("")+"</tr></thead><tbody>";
-    LG_MODS.forEach(([m,l])=>{h+='<tr><td class="nm"><b>'+l+"</b></td>"+LG_KITS.map(([K])=>'<td><input class="lgnum" type="number" min="0" max="5" data-lgkit="'+m+"|"+K+'" value="'+((c.kits[m]||{})[K]||0)+'"'+dis+"></td>").join("")+'<td><select data-lgxk="'+m+'"'+dis+">"+LG_KITS.map(([K,l])=>'<option value="'+K+'"'+((c.xk[m]||"minikit")===K?" selected":"")+">"+l+"</option>").join("")+"</select></td>"+LG_WPI.map(([k])=>'<td><input type="checkbox" data-lgwp="'+m+"|"+k+'"'+((c.wp[m]||[]).includes(k)?" checked":"")+dis+"></td>").join("")+"</tr>"});
-    h+='</tbody></table></div><p class="sub">Número de kits de cada tipo, de qué kit son los extras que se compran (Uniforme Oficial Adidas) y lo que lleva el welcome pack de cada modalidad. Cada kit lleva sus medias. En institucional, el tipo de kit se elige por campus:</p>';
+  if(T==="kits"){h='<div class="tablebox"><table class="lgcfgt"><thead><tr><th>Modalidad</th>'+LG_KITS.map(([,l])=>"<th>"+l+"</th>").join("")+"<th>Kit de los extras</th>"+LG_EXT.map(([,l])=>"<th>Extra: "+l+"</th>").join("")+"</tr></thead><tbody>";
+    LG_MODS.forEach(([m,l])=>{h+='<tr><td class="nm"><b>'+l+"</b></td>"+LG_KITS.map(([K])=>'<td><input class="lgnum" type="number" min="0" max="5" data-lgkit="'+m+"|"+K+'" value="'+((c.kits[m]||{})[K]||0)+'"'+dis+"></td>").join("")+'<td><select data-lgxk="'+m+'"'+dis+">"+LG_KITS.map(([K,l])=>'<option value="'+K+'"'+((c.xk[m]||"minikit")===K?" selected":"")+">"+l+"</option>").join("")+"</select></td>"+LG_EXT.map(([k])=>'<td><input type="checkbox" data-lgext="'+m+"|"+k+'"'+((c.ext[m]||[]).includes(k)?" checked":"")+dis+"></td>").join("")+"</tr>"});
+    h+='</tbody></table></div><p class="sub">Número de kits de cada tipo por modalidad, de qué kit son los kits extra que se compran (se suman a los kits necesarios) y qué extras tiene cada modalidad (sudadera, camiseta de portero, mochilas, portabotas). Cada kit lleva camiseta, pantalón y medias. En institucional, el tipo de kit se elige por campus:</p>';
     const inst=CAMPS.filter(x=>x.kind==="inst");h+=inst.length?'<div class="lgform lgcard">'+inst.map(x=>'<label>'+esc(x.n)+'<select data-lginst="'+x.id+'"'+dis+'><option value="black">Black</option><option value="minikit"'+(c.inst[x.id]==="minikit"?" selected":"")+">Minikit</option></select></label>").join("")+"</div>":'<p class="sub">Todavía no hay campus institucionales en el software.</p>'}
+  if(T==="packs"){const chips=(key,cur)=>'<div class="lgchips">'+LG_WPI.map(([k,l])=>'<label class="chk"><input type="checkbox" data-lgpk="'+key+"|"+k+'"'+(cur.includes(k)?" checked":"")+dis+"> "+esc(l)+"</label>").join("")+"</div>";
+    h='<p class="sub">Lo que lleva cada pack. Se da un pack por registro: Pack ONE a ONE y nacionales, Pack MAX a MAX y Pack Institucional a institucionales. Los cambios de una semana concreta se hacen en «Cambios por semana».</p>'+
+      LG_PACKS.map(([k,l,who])=>'<div class="lgcard"><h4 class="wide lgh">'+l+' <small class="muted">'+who+"</small></h4>"+chips(k,c.packs[k]||[])+"</div>").join("")+
+      '<div class="lgcard"><h4 class="wide lgh">Pack de staff <small class="muted">el mismo para todos los puestos</small></h4>'+chips("staff",c.packStaff||[])+"</div>"}
   if(T==="sem"){const key="w"+LG.cfgW+"|"+LG.cfgM;const off=c.wpOff[key]||[];
-    h='<div class="lgform lgcard"><label>Semana<select data-lgcw>'+[1,2,3,4,5,6,7,8,9].map(n=>'<option value="'+n+'"'+(LG.cfgW===n?" selected":"")+">Week "+n+"</option>").join("")+'</select></label><label>Modalidad<select data-lgcm>'+LG_MODS.filter(([m])=>m!=="nac"&&m!=="inst").map(([m,l])=>'<option value="'+m+'"'+(LG.cfgM===m?" selected":"")+">"+l+"</option>").join("")+'</select></label></div><p class="sub">Marca lo que <b>no</b> se da esta semana en esta modalidad. El resto de semanas no cambia.</p><div class="lgchips">'+(c.wp[LG.cfgM]||[]).map(k=>'<label class="chk"><input type="checkbox" data-lgoff="'+k+'"'+(off.includes(k)?" checked":"")+dis+"> Quitar "+esc((LG_WPI.find(x=>x[0]===k)||[0,k])[1].toLowerCase())+"</label>").join("")+"</div>";
+    h='<div class="lgform lgcard"><label>Semana<select data-lgcw>'+[1,2,3,4,5,6,7,8,9].map(n=>'<option value="'+n+'"'+(LG.cfgW===n?" selected":"")+">Week "+n+"</option>").join("")+'</select></label><label>Modalidad<select data-lgcm>'+LG_MODS.filter(([m])=>m!=="nac"&&m!=="inst").map(([m,l])=>'<option value="'+m+'"'+(LG.cfgM===m?" selected":"")+">"+l+"</option>").join("")+'</select></label></div><p class="sub">Marca lo que <b>no</b> lleva el pack esta semana en esta modalidad. El resto de semanas no cambia.</p><div class="lgchips">'+(c.packs[lgPackOf(LG.cfgM)]||[]).map(k=>'<label class="chk"><input type="checkbox" data-lgoff="'+k+'"'+(off.includes(k)?" checked":"")+dis+"> Quitar "+esc((LG_WPI.find(x=>x[0]===k)||[0,k])[1].toLowerCase())+"</label>").join("")+"</div>";
     const all=Object.entries(c.wpOff).filter(([,v])=>v&&v.length);if(all.length)h+='<h4 class="wide lgh">Cambios guardados</h4><ul class="lgul">'+all.map(([k,v])=>{const [w,m]=k.split("|");return "<li>Week "+w.slice(1)+" · "+esc((LG_MODS.find(x=>x[0]===m)||[0,m])[1])+": sin "+v.map(x=>esc((LG_WPI.find(y=>y[0]===x)||[0,x])[1].toLowerCase())).join(", ")+"</li>"}).join("")+"</ul>"}
-  if(T==="med")h='<div class="lgform lgcard">'+LG_T.map(t=>'<label>Talla '+t+'<select data-lgmed="'+t+'"'+dis+">"+LG_MED.map(x=>'<option'+(c.med[t]===x?" selected":"")+">"+x+"</option>").join("")+"</select></label>").join("")+'</div><p class="sub">Supuesto inicial: confírmalo con el equipo.</p>';
+  if(T==="med")h='<p class="sub">Solo para montar los kits: qué talla de medias lleva cada talla de equipación. En Necesidades las medias no se calculan aparte porque van dentro del kit.</p><div class="lgform lgcard">'+LG_T.map(t=>'<label>Talla '+t+'<select data-lgmed="'+t+'"'+dis+">"+LG_MED.map(x=>'<option'+(c.med[t]===x?" selected":"")+">"+x+"</option>").join("")+"</select></label>").join("")+'</div><p class="sub">Supuesto inicial: confírmalo con el equipo.</p>';
   if(T==="prov")h='<p class="sub">Los proveedores que salen al crear una partida.</p><div class="lgsedes">'+(c.provs||[]).map((s,i)=>'<div class="lgsede"><input maxlength="40" data-lgprn="'+i+'" value="'+esc(s)+'"'+dis+">"+(ro?"":'<button class="bmini x" type="button" data-lgprdel="'+i+'" title="Quitar proveedor">×</button>')+"</div>").join("")+"</div>"+(ro?"":'<div class="lgform lgcard"><label class="w">Nuevo proveedor<input id="lgPrNew" maxlength="40" placeholder="Nombre del proveedor"></label></div><div class="hea"><button class="btn" type="button" data-lgpradd>Añadir proveedor</button></div>');
   if(T==="sedes")h='<div class="lgsedes">'+c.sedes.map((s,i)=>'<div class="lgsede"><input maxlength="40" data-lgsn="'+i+'" value="'+esc(s.n)+'"'+dis+'>'+(ro?"":'<button class="bmini x" type="button" data-lgsdel="'+i+'" title="Quitar sede">×</button>')+"</div>").join("")+"</div>"+(ro?"":'<div class="lgform lgcard"><label class="w">Nueva sede<input id="lgSnew" maxlength="40" placeholder="Nombre de la sede"></label></div><div class="hea"><button class="btn" type="button" data-lgsadd>Añadir sede</button></div>')+'<p class="sub">«Residencia» no es una sede: las residencias son UAM o UEM.</p>';
   if(T==="staff"){h='<p class="sub">Personas de staff por semana en Madrid. En gris, la propuesta con la proporción de Horarios (1 coach por equipo de 15, 1 head y 1 support por grupo de 3 equipos, 1 head coach por modalidad); escribe encima para cambiarla. Más adelante saldrá del CRM con los cuadrantes.</p><div class="tablebox"><table class="lgcfgt"><thead><tr><th>Semana</th>'+LG_STAFF.map(([,l])=>"<th>"+l+" ext.</th><th>"+l+" int.</th>").join("")+"<th>Head coach (oficial)</th></tr></thead><tbody>";
@@ -7343,6 +7391,8 @@ function renderLgCfg(){if($("view-lgcfg").hidden)return;const c=lgCfg();const ro
 document.addEventListener("click",e=>{let b;
   if((b=e.target.closest("[data-lgsc]"))){LG.nec.sc=b.dataset.lgsc;renderLgNec();return}
   if((b=e.target.closest("[data-lgprev]"))){LG.nec.prev=b.dataset.lgprev==="1";renderLgNec();return}
+  if((b=e.target.closest("[data-lgwho]"))){LG.nec.who=b.dataset.lgwho;renderLgNec();return}
+  if((b=e.target.closest("[data-lgpack]"))&&!e.target.closest(".lgpkdet")){const k=b.dataset.lgpack;LG.nec.pk=LG.nec.pk===k?"":k;renderLgNec();return}
   if((b=e.target.closest("[data-lgcat]"))){LG.inv.cat=b.dataset.lgcat;LG.inv.last[lgGrpOf(LG.inv.cat)[0]]=LG.inv.cat;LG.inv.open="";renderLgInv();return}
   if((b=e.target.closest("[data-lggrp]"))){const g=LG_GRP.find(x=>x[0]===b.dataset.lggrp);if(!g||LG.pf||LG.pt||LG.mk)return;LG.inv.cat=LG.inv.last[g[0]]||g[3][0];LG.inv.open="";renderLgInv();return}
   if((b=e.target.closest("[data-lgfclr]"))){LG.inv.f[LG.inv.cat]={};renderLgInv();return}
@@ -7365,6 +7415,8 @@ document.addEventListener("change",e=>{const t=e.target;let d;
   if(t.matches("[data-lgcw]")){LG.cfgW=+t.value;renderLgCfg();return}
   if(t.matches("[data-lgcm]")){LG.cfgM=t.value;renderLgCfg();return}
   if((d=t.dataset.lgoff)){const key="w"+LG.cfgW+"|"+LG.cfgM;lgSetCfg(c=>{c.wpOff=JSON.parse(JSON.stringify(c.wpOff));const L=c.wpOff[key]||[];c.wpOff[key]=t.checked?L.concat([d]):L.filter(x=>x!==d);if(!c.wpOff[key].length)delete c.wpOff[key]});return}
+  if((d=t.dataset.lgext)){const [m,k]=d.split("|");lgSetCfg(c=>{c.ext=Object.assign({},c.ext);const cur=new Set(c.ext[m]||[]);if(t.checked)cur.add(k);else cur.delete(k);c.ext[m]=LG_EXT.map(x=>x[0]).filter(x=>cur.has(x))});return}
+  if((d=t.dataset.lgpk)){const [m,k]=d.split("|");lgSetCfg(c=>{if(m==="staff"){const cur=new Set(c.packStaff||[]);if(t.checked)cur.add(k);else cur.delete(k);c.packStaff=LG_WPI.map(x=>x[0]).filter(x=>cur.has(x))}else{c.packs=Object.assign({},c.packs);const cur=new Set(c.packs[m]||[]);if(t.checked)cur.add(k);else cur.delete(k);c.packs[m]=LG_WPI.map(x=>x[0]).filter(x=>cur.has(x))}});return}
   if((d=t.dataset.lgmed)){lgSetCfg(c=>{c.med=Object.assign({},c.med);c.med[d]=t.value});return}
   if((d=t.dataset.lgprn)!=null&&t.matches("[data-lgprn]")){const v=t.value.trim();if(!v)return;lgSetCfg(c=>{c.provs=(c.provs||[]).map((x,j)=>j===+d?v:x)});return}
   if((d=t.dataset.lgsn)!=null&&t.matches("[data-lgsn]")){const v=t.value.trim();if(!v)return;lgSetCfg(c=>{c.sedes=c.sedes.map((s,j)=>j===+d?Object.assign({},s,{n:v}):s)});return}
