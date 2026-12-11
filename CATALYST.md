@@ -285,4 +285,5 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 - Colección `contnac` (Contabilidad › Nacionales): `cfg-<temporada>` (`v.sedes.<sede>.canon` y `.cobra` = frm | st) y `liq-*` (liquidaciones FRM con `sede`). Lee con `contgen.nacionales` ≥ 1 y escribe con ≥ 2; con historial y papelera. `contgen.nacionales` también da lectura a las facturas y rectificativas de Books.
 - Colección `eqcfg`, doc `ratios` (`v.ONE`, `v.MAX`, `v.camp`, `v.inst`): ratios de Equipos. Lee quien vea Equipos u Horarios; escribe quien tenga edición en Equipos (Madrid o campus). Con historial y papelera.
 - `eqcfg/max` (`v.<clave de semana y modalidad>` = nº máximo de equipos) y `teams/<clave>.ok` (equipos con excepción aprobada, por la lista de sus jugadores).
+- Colección `invtest`: un documento por factura de Books marcada como pago de test (`i<invoice_id>`: num, total, cust, at, by, byName). Lee `contabilidad.facturas` ≥ 1, escribe ≥ 2. Con historial y papelera.
 

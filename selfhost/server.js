@@ -95,6 +95,8 @@ const COLS = {
   presence: { read: u => anyOf(u, "atencion"), write: (u, id) => anyOf(u, "atencion") && String(id) === "u" + u.id },
   /* contabilidad › facturas: errores de facturación marcados a mano (uno por inscripción, con quién y por qué) y estado de facturación de cada inscripción para Limpieza (sin facturas) */
   inverr: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "contabilidad.facturas") >= 2 },
+  /* pagos de test marcados a mano en Facturación (no cuentan para cuadrar) */
+  invtest: { read: u => lvl(u, "contabilidad.facturas") >= 1, write: u => lvl(u, "contabilidad.facturas") >= 2 },
   /* conversación de cada error de facturación entre Contabilidad y Atención al público (un documento por inscripción) */
   invrsp: { read: u => lvl(u, "contabilidad.facturas") >= 1 || lvl(u, "atencion.limpieza") >= 1, write: u => lvl(u, "atencion.limpieza") >= 2 || lvl(u, "contabilidad.facturas") >= 2 },
   invst:  { read: u => anyOf(u, "contabilidad") || lvl(u, "atencion.limpieza") >= 1, write: u => anyOf(u, "contabilidad") },

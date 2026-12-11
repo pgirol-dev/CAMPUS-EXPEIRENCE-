@@ -2448,6 +2448,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .lgnecbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center} .lgprog{margin:18px 0 4px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:1.2rem;color:var(--navy)} .lgprog small{font-family:var(--f-body);font-style:normal;text-transform:none;font-weight:600;font-size:13px;color:var(--ink-3);margin-left:8px}
 .lgnone{color:var(--ink-3);font-style:italic} .lgpkrow{cursor:pointer} .lgpkrow:hover td,.lgpkrow.open td{background:rgba(15,33,69,.05)} .lgpkdet>td{background:rgba(15,33,69,.04);padding:6px 10px 12px} .incpill.lgagg{font-weight:800}
 .eqmax{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-2)} .eqmax input{width:84px} .team.apr{outline:2px solid #1f8a5b;outline-offset:-2px} .tapr{font-size:11px;font-weight:800;color:#1f8a5b;margin-left:auto;margin-right:8px} .tapr-x{all:unset;cursor:pointer;margin-left:4px;color:var(--ink-3)} .tapr-b{margin-left:auto;margin-right:8px}
+.ist-ag{background:#2f3e40;color:#fff} .ist-res{background:var(--navy);color:#fff} .ist-test{background:#b9bfc4;color:#2f3e40} .frow.is-test{opacity:.8}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -3349,6 +3350,8 @@ async function load(fresh){
     const parts=await Promise.all(DEAL_PARTS.map(cols=>fetchCols(cols,DEAL_WHERE,opt)));
     const [b,c,xx]=await Promise.all([fetchAll(Q_WEEKS,opt),fetchAll(Q_AUTH,opt).catch(()=>({rows:null})),fetchCols(X_FIELDS,X_WHERE,opt).catch(()=>({rows:null}))]);
     if(xx&&xx.rows)S.xDeals=xx.rows;
+    /* inscripciones con la reserva pagada y todavía sin registrar: sus facturas de 50 € son «Reservas pendientes de registro» (Facturación) */
+    try{const rs=await fetchCols(["Deal_Name","Email","Email_persona","Event_Name","Stage"]," from Deals where Event_Name.Name in "+EVS+" and Stage = 'Reservation Payment Completed'",opt);S.resDeals=(rs&&rs.rows)||[]}catch(e){S.resDeals=S.resDeals||[]}
     /* reembolsos de «Refunds Payments»; si alguno es de una inscripción que no se ha leído (p. ej. otra fase), se lee aparte */
     try{const rf=await fetchAll(Q_RF,opt);const m={};(rf.rows||[]).forEach(x=>{const id=x.Application&&x.Application.id;if(id)(m[String(id)]=m[String(id)]||[]).push(x)});S.rf=m;S.rfErr="";
       const have=new Set(Object.keys(byIdOf(parts)).concat((S.xDeals||[]).map(d=>String(d.id))));const miss=Object.keys(m).filter(id=>!have.has(id));
@@ -5397,12 +5400,18 @@ async function loadBooks(force){
   catch(e){const c=e&&e.code;
     INV.err=c==="server_not_connected"?"Zoho Books no está conectado. Añádelo en claude.ai → Configuración → Conectores.":c==="needs_reauth"?"Vuelve a conectar Zoho Books en claude.ai → Configuración → Conectores.":c==="not_in_manifest"||c==="approval_required"?"Falta dar permiso a esta página para leer Zoho Books.":c==="blocked_by_policy"?"Tu organización no permite leer Zoho Books desde aquí.":"No se han podido leer las facturas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
   INV.busy=false;renderFacturas();try{renderIngresos()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}try{renderDev();renderCan();renderPagos()}catch(e){}try{sbSync()}catch(e){}}
+/* Pau, 11/12: los pagos de test se marcan a mano y salen aparte; las reservas de 50 € sin registrar, juntas; las facturas de inscripciones
+   canceladas, en Conciliación › Cancelaciones; las inscripciones de agencia no llevan factura (paga el agente en su liquidación). */
+const invIsTest=i=>!!(INVT.docs["i"+i.invoice_id]);
 function invCheck(){
-  const AR=S.allRows||[],L=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");
-  const ids=new Set(AR.map(r=>String(r.id))),byDeal={},byEmail={},orph=[];
+  const AR=S.allRows||[],L0=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");const test=L0.filter(invIsTest),L=L0.filter(i=>!invIsTest(i));
+  const ids=new Set(AR.map(r=>String(r.id))),byDeal={},byEmail={},orph=[],res=[],can=[];
+  const RD=S.resDeals||[],resIds=new Set(RD.map(d=>String(d.id))),xIds=new Set((S.xRows||[]).map(r=>String(r.id)));const dealOf=id=>RD.find(d=>String(d.id)===id)||null;
   L.forEach(i=>{const m=/-(\d{12,})$/.exec(i.reference_number||"");
     if(m&&ids.has(m[1]))(byDeal[m[1]]=byDeal[m[1]]||[]).push(i);
-    else if(m)orph.push({i,why:"La inscripción no está activa en el software (baja, devolución o borrada)"});
+    else if(m&&resIds.has(m[1]))res.push({i,d:dealOf(m[1])});
+    else if(m&&xIds.has(m[1]))can.push({i,r:(S.xRows||[]).find(r=>String(r.id)===m[1])});
+    else if(m)orph.push({i,why:"La inscripción no está activa en el software (borrada o de prueba)"});
     else{const e=String(i.email||"").toLowerCase();(byEmail[e]=byEmail[e]||[]).push(i)}});
   const used=new Set();const eq=(a,b)=>Math.abs(a-b)<0.01;
   const paidOf=r=>{const d=r.d;if(d.Paid!=null)return r2(d.Paid);try{const s=payState(r);return s.k==="paid"?r2(d.Total):r2(s.inst.filter(x=>x.st==="Paid").reduce((a,x)=>a+(+x.amt||0),0))}catch(e){return 0}};
@@ -5417,8 +5426,15 @@ function invCheck(){
     const tot=r2(sum+res.reduce((a,i)=>a+(+i.total||0),0));const unpaid=inv.concat(res).filter(i=>+i.balance>0);
     let k;if(!paid&&!inv.length&&!res.length)k="none";else if(!inv.length&&!res.length)k="sin";else if(eq(tot,paid))k=unpaid.length?"cobro":"ok";else k="dif";
     return {r,inv,res,resIn:true,paid,total,sum:tot,k,diff:r2(tot-paid),unpaid}});
-  Object.values(byEmail).flat().forEach(i=>{if(!used.has(i))orph.push({i,why:Math.abs(+i.total-50)<.01?"Reserva de 50 € sin inscripción activa con ese email":"Factura sin el código de la inscripción en la referencia"})});
-  return {rows,orph}}
+  /* reservas antiguas sin código: si no son de una inscripción activa, se buscan entre las reservas sin registrar con el mismo email */
+  const rUsed=new Set(res.map(x=>String(x.d&&x.d.id)));
+  Object.values(byEmail).flat().forEach(i=>{if(used.has(i))return;
+    if(Math.abs(+i.total-50)<.01){const e=String(i.email||"").toLowerCase();const d=RD.find(d=>!rUsed.has(String(d.id))&&[d.Email,d.Email_persona].some(x=>String(x||"").toLowerCase()===e));
+      if(d){rUsed.add(String(d.id));res.push({i,d});return}}
+    orph.push({i,why:Math.abs(+i.total-50)<.01?"Reserva de 50 € sin ninguna inscripción con ese email (ni activa ni pendiente de registro)":"Factura sin el código de la inscripción en la referencia"})});
+  /* agencia: sin factura porque paga el agente en su liquidación (Conciliación › Agentes) */
+  rows.forEach(x=>{if((x.k==="sin"||x.k==="none")&&x.r.d.Agencia&&!x.inv.length&&!x.res.length)x.k="ag"});
+  return {rows,orph,res,can,test}}
 /* vista: Todos · Pendientes de cuadrar (sin factura, no cuadra, sin cobrar, sin pagos y facturas sin inscripción) · Correctas */
 /* Desplegable «Facturas»: en las filas de Contabilidad las facturas y rectificativas se agrupan tras una palabra; al pasar el ratón (o pulsar, o con el teclado) se abre la lista y cada una se abre en Zoho Books. */
 const invDrop=(inv,cn,o)=>{o=o||{};inv=inv||[];cn=cn||[];const n=inv.length+cn.length;if(!n)return "";
@@ -5429,13 +5445,18 @@ const invDrop=(inv,cn,o)=>{o=o||{};inv=inv||[];cn=cn||[];const n=inv.length+cn.l
 document.addEventListener("click",e=>{const t=e.target.closest(".idrop-t");document.querySelectorAll(".idrop.open").forEach(d=>{if(!t||d!==t.parentNode){d.classList.remove("open");d.querySelector(".idrop-t").setAttribute("aria-expanded","false")}});
   if(t){e.stopPropagation();const d=t.parentNode,op=!d.classList.contains("open");d.classList.toggle("open",op);t.setAttribute("aria-expanded",String(op))}},true);
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const d=document.querySelector(".idrop.open,.idrop:focus-within");if(d){d.classList.remove("open");const t=d.querySelector(".idrop-t");t.setAttribute("aria-expanded","false");t.focus()}});
-const INV_BOX=[["all","Todos","Jugadores y facturas"],["err","Errores de facturación","Marcadas a mano por Contabilidad"],["pend","Pendientes de cuadrar","Con estado o error"],["ok","Correctas","Facturado igual a lo pagado"]];
-const INV_LBL={ok:"Correcta",err:"Error de facturación",sin:"Sin factura",dif:"No cuadra",cobro:"Sin cobrar",none:"Sin pagos"};
+const INV_BOX=[["all","Todos","Jugadores y facturas"],["err","Errores de facturación","Marcadas a mano por Contabilidad"],["pend","Pendientes de cuadrar","Con estado o error"],["ag","Agencias","Las paga el agente en su liquidación"],["res","Reservas sin registrar","Reserva de 50 € pagada, falta registrarse"],["test","Pagos de test","Marcados a mano: no cuentan"],["ok","Correctas","Facturado igual a lo pagado"]];
+const INV_LBL={ok:"Correcta",err:"Error de facturación",sin:"Sin factura",dif:"No cuadra",cobro:"Sin cobrar",none:"Sin pagos",ag:"Cobra la agencia"};
 const INV_ERR=k=>k==="err"||k==="sin"||k==="dif"||k==="cobro"||k==="none";
 /* ---------- ERRORES DE FACTURACIÓN (marcados a mano) y estado de facturación para Limpieza ----------
    «inverr»: un documento por inscripción {err, why, at, by, byName, log:[{to:"err"|"ok", why, at, by, byName}]}. Solo Contabilidad › Facturas (editar).
    «invst»: documento «main» con el estado automático de cada inscripción {s:{dealId:k}, at, byName}. Lo guarda quien tiene Contabilidad al leer Books;
    Limpieza lo lee para la verificación «Facturación» sin ver ninguna factura. Zoho Books no se toca. */
+/* pagos de test (Pau, 11/12): colección «invtest», un documento por factura {num,total,cust,at,by,byName}. Books no se toca. */
+var INVT={docs:{}};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-invtest]");if(!b||!facEdit())return;const id=b.dataset.invtest;const i=(INV.list||[]).find(x=>String(x.invoice_id)===id);if(!i)return;const k="i"+id;const on=!INVT.docs[k];
+  try{if(on){const d={num:i.invoice_number,total:+i.total||0,cust:i.customer_name||"",at:new Date().toISOString(),by:S.me||null,byName:(window.CE_ACL&&window.CE_ACL.name)||""};INVT.docs[k]=d;await S.db.collection("invtest").doc(k).set(d)}else{delete INVT.docs[k];await S.db.collection("invtest").doc(k).delete()}
+    toast(on?"Marcado como pago de test":"Ya no es un pago de test")}catch(err){toast(err&&err.code==="permission_denied"?"No tienes permiso para marcar pagos de test":"No se pudo guardar. Vuelve a intentarlo.")}renderFacturas()});
 var IE={docs:{},open:"",mark:"",why:"",busy:false,rsp:{},draft:{}};
 /* conversación de cada error de facturación entre Contabilidad y Atención al público (colección «invrsp», un documento por inscripción):
    {since: fecha del error, msgs:[{at, by, byName, side:"cont"|"att", text}]}. Un error nuevo empieza conversación nueva. Los contactos de Limpieza no se mezclan. */
@@ -5456,7 +5477,7 @@ function invStSave(){if(!S.db||!INV.list||!(S.allRows||[]).length)return;let ck;
   const doc={s:m,at:new Date().toISOString(),byName:(window.CE_ACL&&window.CE_ACL.name)||""};INVST.doc=doc;S.db.collection("invst").doc("main").set(doc).catch(()=>{})}
 /* verificación de Limpieza: correcta solo si el estado automático es «Correcta» y no está marcada como error */
 function lpFac(r){const d=IE.docs["d"+r.id];if(d&&d.err){const l=ieLast(String(r.id));return {ok:false,t:l&&l.side==="cont"?"Error de facturación · respuesta":"Error de facturación",why:"Contabilidad la ha marcado como error"+(d.why?": "+d.why:"")+(l&&l.side==="cont"?". Contabilidad ha respondido: "+l.text:". Responde desde la ficha.")}}
-  const k=INVST.doc&&INVST.doc.s?INVST.doc.s[r.id]:null;if(k==="ok")return {ok:true,t:"Facturación",why:"Factura correcta"};
+  const k=INVST.doc&&INVST.doc.s?INVST.doc.s[r.id]:null;if(k==="ok")return {ok:true,t:"Facturación",why:"Factura correcta"};if(k==="ag")return {ok:true,t:"Facturación",why:"Inscripción de agencia: la paga el agente en su liquidación"};
   if(!k)return {ok:false,t:"Facturación pendiente",why:"Contabilidad todavía no ha comprobado la factura de esta inscripción."};
   return {ok:false,t:"Facturación pendiente",why:(INV_LBL[k]||"Pendiente")+". Contacta con Contabilidad."}}
 /* por si las facturas llegan antes que las inscripciones: se vuelve a comprobar cada minuto (solo escribe si algo ha cambiado) */
@@ -5480,21 +5501,25 @@ function renderFacturas(){
   const ck=invCheck();const invCamp=i=>{if(i._org===BOOKS_ORG_AND)return "and";const se=invSeries(i.invoice_number);return se===INV_PREFIX?"mad":(ING_SER[se.replace(/27$/,"")]||"mad")};
   $("invSede").innerHTML=sedeBar("inv",ck.rows.map(x=>x.r.camp||"mad"));
   setTimeout(invStSave,0);ck.rows.forEach(x=>{if(x.k==="ok"&&ieErr(x.r.id))x.k="err"});
-  const rows=ck.rows.filter(x=>sedeOk("inv",x.r.camp||"mad")),orph=ck.orph.filter(o=>sedeOk("inv",invCamp(o.i)));if(!["all","err","pend","ok"].includes(INV.f))INV.f="ok";
-  const cnt={ok:0,err:0,pend:orph.length};rows.forEach(x=>{if(x.k==="ok")cnt.ok++;else if(x.k==="err")cnt.err++;else cnt.pend++});cnt.all=rows.length+orph.length;
+  const rows=ck.rows.filter(x=>sedeOk("inv",x.r.camp||"mad")),orph=ck.orph.filter(o=>sedeOk("inv",invCamp(o.i)));if(!INV_BOX.some(b=>b[0]===INV.f))INV.f="ok";
+  const resL=ck.res.filter(o=>sedeOk("inv",invCamp(o.i))),canL=ck.can.filter(o=>sedeOk("inv",invCamp(o.i))),testL=ck.test.filter(i=>sedeOk("inv",invCamp(i)));
+  const cnt={ok:0,err:0,pend:orph.length,ag:0,res:resL.length,test:testL.length};rows.forEach(x=>{if(x.k==="ok")cnt.ok++;else if(x.k==="err")cnt.err++;else if(x.k==="ag")cnt.ag++;else cnt.pend++});cnt.all=rows.length+orph.length+resL.length;
   const nRsp=rows.filter(x=>x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att").length;
   $("invBoxes").innerHTML=INV_BOX.map(([k,t,sub])=>'<button type="button" class="pbx ib-'+k+'" data-if="'+k+'" aria-pressed="'+(INV.f===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+cnt[k]+'</span><span class="ps2">'+sub+"</span>"+(k==="err"&&nRsp?'<span class="perr">'+nRsp+(nRsp>1?" con respuesta nueva":" con respuesta nueva")+"</span>":"")+"</button>").join("");
   const nrm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=nrm(INV.q.trim());
-  let it=rows.filter(x=>INV.f==="all"||(INV.f==="pend"?x.k!=="ok"&&x.k!=="err":x.k===INV.f));
-  let oi=INV.f==="ok"||INV.f==="err"?[]:orph.slice();
+  let it=rows.filter(x=>INV.f==="all"||(INV.f==="pend"?x.k!=="ok"&&x.k!=="err"&&x.k!=="ag":x.k===INV.f));
+  let oi=INV.f==="all"||INV.f==="pend"?orph.slice():[];
   if(q)it=it.filter(x=>nrm(x.r.hay+" "+x.r.name+" "+x.r.code+" "+((campById(x.r.camp||"mad")||{}).n||"")+" "+x.inv.map(i=>i.invoice_number).join(" ")).includes(q));
   if(q)oi=oi.filter(o=>nrm((o.i.customer_name||"")+" "+(o.i.email||"")+" "+o.i.invoice_number).includes(q));
   const ord={err:-1,sin:0,dif:1,cobro:2,none:3,ok:4};it.sort((a,b)=>ord[a.k]-ord[b.k]||a.r.name.localeCompare(b.r.name));
   $("invCount").textContent=it.length+" jugadores"+(oi.length?" · "+oi.length+" facturas sin inscripción":"");
   const chip=(i,extra)=>'<a class="ichip'+(+i.balance>0?" ko":"")+'" href="'+booksUrl(i)+'" target="_blank" rel="noopener" title="Abrir en Zoho Books · '+esc(i.date||"")+(+i.balance>0?" · pendiente "+eur(i.balance):"")+'">'+esc(i.invoice_number)+" <b>"+eur(i.total)+"</b>"+(extra||"")+"</a>";
-  const orphRow=o=>'<div class="prow frow is-orph"><span class="pnm"><b>'+esc(o.i.customer_name||"—")+'</b><span class="code">'+esc(o.i.email||"")+'</span></span><span class="pst ist-sin">Sin inscripción</span><span class="pnx ko">'+esc(o.why)+'</span><span class="fchips">'+invDrop([chip(o.i)])+"</span></div>";
+  const tBtn=(i,on)=>fe?'<button type="button" class="ifact'+(on?" back":"")+'" data-invtest="'+esc(i.invoice_id)+'">'+(on?"No es un test":"Es un test")+"</button>":"";
+  const orphRow=o=>'<div class="prow frow is-orph"><span class="pnm"><b>'+esc(o.i.customer_name||"—")+'</b><span class="code">'+esc(o.i.email||"")+'</span></span><span class="pst ist-sin">Sin inscripción</span><span class="pnx ko">'+esc(o.why)+'</span><span class="fchips">'+invDrop([chip(o.i)])+tBtn(o.i,false)+"</span></div>";
+  const resRow=o=>'<div class="prow frow is-res"><span class="pnm"><b>'+esc(o.d?String(o.d.Deal_Name||"").split(" - ").slice(1).join(" - ")||o.d.Deal_Name:o.i.customer_name||"—")+'</b><span class="code">'+esc(o.i.customer_name||"")+" · "+esc(o.i.email||"")+'</span></span><span class="pst ist-res">Reserva sin registrar</span><span class="pnx">Reserva de '+eur(o.i.total)+" pagada el "+esc(fmtDL(o.i.date))+". Cuando se registre pasará a su inscripción.</span><span class=\"fchips\">"+invDrop([chip(o.i)])+tBtn(o.i,false)+"</span></div>";
+  const testRow=i=>{const t=INVT.docs["i"+i.invoice_id]||{};return '<div class="prow frow is-test"><span class="pnm"><b>'+esc(i.customer_name||"—")+'</b><span class="code">'+esc(i.cf_player_name||i.email||"")+'</span></span><span class="pst ist-test">Test</span><span class="pnx">Marcado como test'+(t.byName?" por "+esc(t.byName):"")+(t.at?" el "+esc(fmtDL(String(t.at).slice(0,10))):"")+'</span><span class="fchips">'+invDrop([chip(i)])+tBtn(i,true)+"</span></div>"};
   oi.sort((a,b)=>String(b.i.date).localeCompare(String(a.i.date)));
-  const errIt=it.filter(x=>x.k==="err"),pendIt=it.filter(x=>x.k!=="ok"&&x.k!=="err"),okIt=it.filter(x=>x.k==="ok");const fe=facEdit();
+  const errIt=it.filter(x=>x.k==="err"),pendIt=it.filter(x=>x.k!=="ok"&&x.k!=="err"&&x.k!=="ag"),okIt=it.filter(x=>x.k==="ok");const fe=facEdit();
   /* acciones e historial de cada inscripción: pasar a error (solo las correctas), volver a correcta, quién y por qué */
   const fx=x=>{const id=String(x.r.id),doc=IE.docs["d"+id]||{},log=Array.isArray(doc.log)?doc.log:[];const can=fe&&(x.k==="ok"||x.k==="err");
     if(!can&&!log.length&&x.k!=="err")return {b:"",x:""};const open=IE.open===id,mark=IE.mark===id;
@@ -5513,8 +5538,13 @@ function renderFacturas(){
     const chips=invDrop(x.inv.map(i=>chip(i)).concat(x.res.map(i=>chip(i,' <i>reserva</i>'))));
     return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att"?'<span class="ifnew">Respuesta nueva</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
   const secH=(t,n)=>INV.f==="all"&&n?'<div class="devsec">'+t+"<span>"+n+"</span></div>":"";
-  $("invList").innerHTML=(errIt.length||pendIt.length||oi.length||okIt.length)?
-    secH("Errores de facturación",errIt.length)+errIt.map(rowOf).join("")+secH("Pendientes de cuadrar",pendIt.length+oi.length)+pendIt.map(rowOf).join("")+(oi.length?'<div class="devsec cerr" style="margin-top:10px">Facturas sin inscripción activa<span>'+oi.length+" · reservas sin inscripción, bajas o devoluciones: revisa si necesitan rectificativa</span></div>"+oi.map(orphRow).join(""):"")+
+  const agIt=it.filter(x=>x.k==="ag");
+  if(INV.f==="res"||INV.f==="test"){const L=INV.f==="res"?resL.filter(o=>!q||nrm((o.i.customer_name||"")+" "+(o.i.email||"")+" "+o.i.invoice_number+" "+(o.d&&o.d.Deal_Name||"")).includes(q)).sort((a,b)=>String(b.i.date).localeCompare(String(a.i.date))):testL.filter(i=>!q||nrm((i.customer_name||"")+" "+(i.email||"")+" "+i.invoice_number).includes(q));
+    $("invCount").textContent=L.length+(INV.f==="res"?" reservas · "+eur(r2(L.reduce((a,o)=>a+(+o.i.total||0),0))):" pagos de test · "+eur(r2(L.reduce((a,i)=>a+(+i.total||0),0))));
+    $("invList").innerHTML=L.length?(INV.f==="res"?L.map(resRow):L.map(testRow)).join(""):'<div class="eqempty"><h3 class="wide" style="margin:0">'+(INV.f==="res"?"No hay reservas sin registrar":"No hay pagos marcados como test")+"</h3></div>";$("invOrph").innerHTML="";return}
+  $("invList").innerHTML=(errIt.length||pendIt.length||oi.length||okIt.length||agIt.length)?
+    secH("Errores de facturación",errIt.length)+errIt.map(rowOf).join("")+secH("Pendientes de cuadrar",pendIt.filter(x=>x.k!=="ag").length+oi.length)+pendIt.filter(x=>x.k!=="ag").map(rowOf).join("")+(canL.length&&(INV.f==="all"||INV.f==="pend")?'<p class="ctnote">'+canL.length+(canL.length===1?" factura es de una inscripción cancelada":" facturas son de inscripciones canceladas")+': se revisan en Conciliación › Cancelaciones (devolver con rectificativa o quedarse el importe).</p>':"")+(oi.length?'<div class="devsec cerr" style="margin-top:10px">Facturas sin inscripción activa<span>'+oi.length+" · reservas sin inscripción, bajas o devoluciones: revisa si necesitan rectificativa</span></div>"+oi.map(orphRow).join(""):"")+
+    secH("Agencias",agIt.length)+(INV.f==="ag"&&agIt.length?'<p class="ctnote">Inscripciones de agencia: no llevan factura de la familia porque paga el agente en su liquidación. Se controlan en Conciliación › Agentes.</p>':"")+agIt.map(rowOf).join("")+
     secH("Correctas",okIt.length)+okIt.map(rowOf).join("")
     :'<div class="eqempty"><h3 class="wide" style="margin:0">'+(INV.f==="pend"?"Nada pendiente: todo cuadra":INV.f==="ok"?"Ninguna correcta todavía":INV.f==="err"?"No hay errores de facturación":"Nadie")+"</h3></div>";
   $("invOrph").innerHTML="";
@@ -6771,6 +6801,7 @@ renderRegistros();
   C.use("db").then(db=>{if(!db)return;
     db.collection("attc").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});ATT.docs=m;attRenderAll()},()=>{});
     if(viewOk("facturas")||viewOk("limpieza")){
+      try{db.collection("invtest").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});INVT.docs=m;try{renderFacturas()}catch(e){}},()=>{})}catch(e){}
       db.collection("inverr").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.docs=m;try{renderFacturas()}catch(e){}try{renderLimpieza()}catch(e){}},()=>{});
       db.collection("invrsp").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});IE.rsp=m;try{renderFacturas()}catch(e){}try{renderLimpieza()}catch(e){}if(ATT.panel&&/^d-/.test(ATT.panel.key))ieRefreshNote(ATT.panel.key.slice(2))},()=>{});
       db.collection("invst").onSnapshot(snap=>{let v=null;snap.docs.forEach(d=>{if(d.id==="main")v=d.data()});INVST.doc=v;try{renderLimpieza()}catch(e){}},()=>{})}
