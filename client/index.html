@@ -4693,34 +4693,54 @@ function saveBar(){let el=$("saveBar");if(!el){el=document.createElement("div");
 async function saved(label,fn,what){SAVE.pending++;try{const r=await fn();SAVE.failed=SAVE.failed.filter(x=>x.label!==label);return r}
   catch(e){if(!(e&&e.code==="permission_denied"))SAVE.failed=SAVE.failed.filter(x=>x.label!==label).concat([{label,fn,what:what||"cambios"}]);throw e}
   finally{SAVE.pending--;saveBar()}}
-window.addEventListener("beforeunload",e=>{if(SAVE.pending>0||SAVE.failed.length){e.preventDefault();e.returnValue="Hay cambios sin guardar"}});
+/* Cola de guardado de Horarios: los clics seguidos no esperan al servidor.
+   - Cada documento (día y modalidad, aprobaciones de la semana, instalaciones…) se guarda con un pequeño retraso (0,4 s) que junta los clics seguidos en un solo envío.
+   - Los envíos de un mismo documento van en orden, uno detrás de otro, siempre con lo último que hay en pantalla.
+   - Mientras un documento tiene cambios sin guardar, lo que llega del servidor no lo pisa (hDirty). */
+const HQ={};let HQ_MSG="";
+/* al llegar datos del servidor, los documentos con cambios pendientes se quedan como están en pantalla (también si se acaban de borrar) */
+function hKeepDirty(pre,local,incoming){Object.keys(HQ).forEach(l=>{if(!l.startsWith(pre))return;const k=l.slice(pre.length);if(local&&k in local)incoming[k]=local[k];else delete incoming[k]})}
+function hDirty(label){return !!HQ[label]}
+function hQueue(label,fn,what,msg){if(msg)HQ_MSG=msg;
+  let q=HQ[label];if(!q)q=HQ[label]={fn,what,timer:0,running:false,again:false,waiters:[]};q.fn=fn;q.what=what;
+  const pr=new Promise((res,rej)=>q.waiters.push([res,rej]));
+  clearTimeout(q.timer);if(q.running)q.again=true;else q.timer=setTimeout(()=>hqRun(label),400);
+  hqStatus();return pr}
+async function hqRun(label){const q=HQ[label];if(!q)return;q.running=true;q.again=false;const ws=q.waiters.splice(0);
+  try{await saved(label,q.fn,q.what);ws.forEach(([r])=>r())}
+  catch(e){ws.forEach(([,j])=>j(e));q.err=e}
+  q.running=false;
+  if(q.again||q.waiters.length){q.timer=setTimeout(()=>hqRun(label),50);return}
+  const err=q.err;delete HQ[label];hqStatus(err);if(!Object.keys(HQ).length)renderHorarios()}
+function hqStatus(err){const n=Object.keys(HQ).length;
+  if(err)setStatus(err&&err.code==="permission_denied"?"No tienes permiso para guardar horarios":"No se pudo guardar. Vuelve a intentarlo.");
+  else if(n)setStatus("Guardando…");else{setStatus(HQ_MSG||"Guardado");HQ_MSG=""}}
+window.addEventListener("beforeunload",e=>{if(SAVE.pending>0||SAVE.failed.length||Object.keys(HQ).length){e.preventDefault();e.returnValue="Hay cambios sin guardar"}});
 function setStatus(t){const ok=/^(Guardado|Cambiado|Aprobado|Rechazado|Aceptado|Horario creado|Semana creada|Deshecho|Borrado|Día borrado|Semana borrada|Movido|Pegado|Copiado)/.test(t);
   $("hSave").textContent=t+(ok?" ✓ "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}):"")}
 async function hSaveAp(week,dow,ap,groups){
   const key=hKey(week,dow,ap);const body={week,dow,ap,v:3,groups:groups.map(g=>({name:g.name,blocks:g.blocks.map(b=>{const o={s:b.s,e:b.e,a:b.a,c:b.c||ACT_CAT[b.a]||"log",t:b.t||needType(b)};if(b.sd){o.sd=b.sd;o.u=b.u==null?"":String(b.u)}if(b.nf)o.nf=true;if(b.from)o.from=b.from;if(b.to)o.to=b.to;return o})})),updatedAt:new Date().toISOString()};
   if(S.me)body.updatedBy=S.me;H.docs[key]=body;
   if(!S.db)throw {code:"nodb"};
-  await saved("hor:"+key,()=>S.db.collection("hor").doc(key).set(body),"horario");
+  return hQueue("hor:"+key,()=>{const b=H.docs[key];return b?S.db.collection("hor").doc(key).set(b):S.db.collection("hor").doc(key).delete()},"horario");
 }
 async function hSaveMany(jobs,msg){renderHorarios();if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  setStatus("Guardando…");try{await Promise.all(jobs.map(j=>hSaveAp(...j)));setStatus(msg||"Guardado")}catch(e){setStatus(e&&e.code==="permission_denied"?"No tienes permiso para guardar horarios":"No se pudo guardar. Vuelve a intentarlo.")}renderHorarios()}
+  HQ_MSG=msg||"Guardado";jobs.forEach(j=>hSaveAp(...j).catch(()=>{}))}
 async function hSaveCfg(week,cfg){cfg.v=4;if(H.sim){H.simCfg[hw(week)]=cfg;return hSaveSim(week)}cfg.updatedAt=new Date().toISOString();if(S.me)cfg.updatedBy=S.me;H.wk[hw(week)]=cfg;renderHorarios();
   if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  setStatus("Guardando…");try{await saved("hweek:"+hw(week),()=>S.db.collection("hweek").doc(hw(week)).set(cfg),"instalaciones de la semana");setStatus("Guardado")}catch(e){setStatus(e&&e.code==="permission_denied"?"No tienes permiso para cambiar instalaciones":"No se pudo guardar. Vuelve a intentarlo.")}}
+  const id=hw(week);return hQueue("hweek:"+id,()=>S.db.collection("hweek").doc(id).set(H.wk[id]),"instalaciones de la semana","Guardado").catch(()=>{})}
 async function hSaveAppr(week,k,v){if(H.sim){const d=Object.assign({},H.simAppr[hw(week)]||{});if(v)d[k]=v;else delete d[k];H.simAppr[hw(week)]=d;setStatus(v==="ok"?"Aprobado":v==="no"?"Rechazado":"Guardado");return hSaveSim(week)}const d=clone(H.appr[hw(week)]||{items:{}});d.items=d.items||{};if(v)d.items[k]=v;else delete d.items[k];d.updatedAt=new Date().toISOString();if(S.me)d.updatedBy=S.me;H.appr[hw(week)]=d;renderHorarios();
   if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  try{await saved("happr:"+hw(week),()=>S.db.collection("happr").doc(hw(week)).set(d),"aprobaciones");setStatus(v==="ok"?"Aprobado":v==="no"?"Rechazado":"Guardado")}catch(e){setStatus("No se pudo guardar. Vuelve a intentarlo.")}}
+  const id=hw(week);return hQueue("happr:"+id,()=>S.db.collection("happr").doc(id).set(H.appr[id]),"aprobaciones",v==="ok"?"Aprobado":v==="no"?"Rechazado":"Guardado").catch(()=>{})}
 async function hSaveSimDocs(week,keys){if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  setStatus("Guardando…");
-  try{await Promise.all(keys.map(k=>{const d=H.simDocs[k];return saved("hsimd:"+k,()=>d?S.db.collection("hsimd").doc(k).set({groups:d.groups,updatedAt:new Date().toISOString(),updatedBy:S.me||null}):S.db.collection("hsimd").doc(k).delete(),"simulador")}));setStatus("Guardado")}
-  catch(e){setStatus(e&&e.code==="permission_denied"?"No tienes permiso para guardar el simulador":"No se pudo guardar. Vuelve a intentarlo.")}}
-async function hSaveSim(week){renderHorarios();if(!S.db)return;try{await saved("hsim:"+hw(week),()=>S.db.collection("hsim").doc(hw(week)).set({teams:H.simTeams[hw(week)]||{},cfg:H.simCfg[hw(week)]||null,appr:H.simAppr[hw(week)]||{},bus:Object.fromEntries(Object.entries(H.simBus).filter(([k])=>k.startsWith(hw(week)+"-"))),updatedAt:new Date().toISOString()}),"simulador")}catch(e){}}
+  keys.forEach(k=>hQueue("hsimd:"+k,()=>{const d=H.simDocs[k];return d?S.db.collection("hsimd").doc(k).set({groups:d.groups,updatedAt:new Date().toISOString(),updatedBy:S.me||null}):S.db.collection("hsimd").doc(k).delete()},"simulador").catch(()=>{}))}
+async function hSaveSim(week){renderHorarios();if(!S.db)return;const id=hw(week);return hQueue("hsim:"+id,()=>S.db.collection("hsim").doc(id).set({teams:H.simTeams[hw(week)]||{},cfg:H.simCfg[hw(week)]||null,appr:H.simAppr[hw(week)]||{},bus:Object.fromEntries(Object.entries(H.simBus).filter(([k])=>k.startsWith(hw(week)+"-"))),updatedAt:new Date().toISOString()}),"simulador").catch(()=>{})}
 function hAuto(dows){if(H.sim){const ks=[];dows.forEach(d=>{const g=genDay(CW(),d);Object.entries(g).forEach(([ap,groups])=>{const k=hKey(CW(),d,ap);H.simDocs[k]={groups};ks.push(k)})});H.simGen=CW();renderHorarios();hSaveSimDocs(CW(),ks);return}
   const jobs=[];dows.forEach(d=>{const g=genDay(CW(),d);Object.entries(g).forEach(([ap,groups])=>{jobs.push([CW(),d,ap,groups]);H.docs[hKey(CW(),d,ap)]={groups}})});hSaveMany(jobs,dows.length>1?"Semana creada":"Horario creado")}
 async function hClear(dows){if(H.sim){const ks=[];dows.forEach(d=>APARTADOS.forEach(([p,m])=>{const k=hKey(CW(),d,p+"|"+m);if(H.simDocs[k]){delete H.simDocs[k];ks.push(k)}}));renderHorarios();hSaveSimDocs(CW(),ks);return}const keys=[];dows.forEach(d=>APARTADOS.forEach(([p,m])=>{const k=hKey(CW(),d,p+"|"+m);if(H.docs[k])keys.push(k)}));
   keys.forEach(k=>delete H.docs[k]);H.manual=false;H.brush="";hEditClose();renderHorarios();
   if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  setStatus("Borrando…");try{await Promise.all(keys.map(k=>S.db.collection("hor").doc(k).delete()));setStatus(dows.length>1?"Semana borrada":"Día borrado")}catch(e){setStatus("No se pudo borrar. Vuelve a intentarlo.")}}
+  HQ_MSG=dows.length>1?"Semana borrada":"Día borrado";keys.forEach(k=>hQueue("hor:"+k,()=>{const b=H.docs[k];return b?S.db.collection("hor").doc(k).set(b):S.db.collection("hor").doc(k).delete()},"horario").catch(()=>{}))}
 function apGroupsEdit(ap){const names=apGroups(CW(),ap);const sc=schedOf(CW(),H.dow,ap);return names.map(n=>({name:n,blocks:(sc[n]||[]).map(b=>Object.assign({},b))}))}
 function hFmtRange(s,e){return ts(s)+"–"+ts(e)}
 const MODSHORT=ap=>{const [p,m]=ap.split("|");return p+" "+(MOD_SHORT[m]||m)};
@@ -5119,7 +5139,7 @@ function busOv(w,d){const o=(H.sim?H.simBus:H.busOv)[busKey(w,d)]||{};return {bu
 async function saveBusOv(w,d,ov,msg){const k=busKey(w,d);ov.updatedAt=new Date().toISOString();
   if(H.sim){H.simBus[k]=ov;setStatus(msg||"Guardado");return hSaveSim(w)}
   H.busOv[k]=ov;renderHorarios();if(!S.db){setStatus("No se puede guardar en esta vista");return}
-  setStatus("Guardando…");try{await saved("hbus:"+k,()=>S.db.collection("hbus").doc(k).set(ov),"buses");setStatus(msg||"Guardado")}catch(e){setStatus("No se pudo guardar. Vuelve a intentarlo.")}}
+  return hQueue("hbus:"+k,()=>S.db.collection("hbus").doc(k).set(H.busOv[k]),"buses",msg||"Guardado").catch(()=>{})}
 /* lugares de ese día para elegir origen y destino */
 function dayPlaces(cfg,dow){const out=["FLEMING"];cfg.sedes.forEach(s=>{if(!s.res.length||s.res.some(r=>!(r.off||[]).includes(dow)))out.push(s.n)});return [...new Set(out)]}
 function rebuildBus(b){const L=b.legs.filter(x=>!x.empty).sort((p,q)=>p.dep-q.dep);const legs=[];let at=null;
@@ -6941,8 +6961,8 @@ renderRegistros();
     db.collection("reqs").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});EQ.reqs=m;renderEquipos()},()=>{});
     try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);const mx=snap.docs.find(x=>x.id==="max");EQ.maxT=(mx&&mx.data()&&mx.data().v)||{};try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
     db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios()},()=>{});
-    db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
-    db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
+    db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});hKeepDirty("hsimd:",H.simDocs,m);H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
+    db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v||hDirty("hsim:"+d.id))return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
     db.collection("lgcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="main");LG.doc=d?d.data():null;lgRenderAll()},()=>{});
     db.collection("lgart").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});if(!LG.busy)LG.arts=m;lgRenderAll()},()=>{});
     db.collection("lgped").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.ped=m;lgRenderAll()},()=>{});
@@ -6952,14 +6972,14 @@ renderRegistros();
       if(!LG.busy)LG[k]=m;lgRenderAll()},()=>{}));
     db.collection("lgprod").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.prod=m;lgRenderAll()},()=>{});
     db.collection("lgmov").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=Object.assign({id:d.id},v)});LG.movs=m;lgRenderAll()},()=>{});
-    db.collection("hbus").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});H.busOv=m;renderHorarios()},()=>{});
-    db.collection("happr").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});H.appr=m;renderHorarios()},()=>{});
-    db.collection("hweek").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});H.wk=m;renderHorarios()},()=>{});
+    db.collection("hbus").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});hKeepDirty("hbus:",H.busOv,m);H.busOv=m;renderHorarios()},()=>{});
+    db.collection("happr").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});hKeepDirty("happr:",H.appr,m);H.appr=m;renderHorarios()},()=>{});
+    db.collection("hweek").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});hKeepDirty("hweek:",H.wk,m);H.wk=m;renderHorarios()},()=>{});
     db.collection("inc").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});INC.docs=m;try{renderIncidencias()}catch(e){}try{renderSide()}catch(e){}},()=>{});
     db.collection("ingmv").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});ING.mv=m;try{renderIngresos()}catch(e){}},()=>{});
     db.collection("dev").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});DEV.docs=m;try{renderDev()}catch(e){}},()=>{});
     db.collection("ing").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});ING.docs=m;try{renderIngresos()}catch(e){}},()=>{});
-    db.collection("hor").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});H.docs=m;renderHorarios()},()=>{});
+    db.collection("hor").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});hKeepDirty("hor:",H.docs,m);H.docs=m;renderHorarios()},()=>{});
     db.collection("ops").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});S.ops=m;if(S.rows.length)render();
       if(S.open&&draft&&m[S.open]&&m[S.open].updatedAt!==draft.updatedAt&&$("dMeta")){$("dMeta").textContent="Otra persona ha actualizado este seguimiento. Cierra y vuelve a abrir la ficha para verlo."}
     },()=>{});
