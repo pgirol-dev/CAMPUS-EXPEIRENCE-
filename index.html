@@ -2619,13 +2619,18 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
           <button class="btn primary" type="button" id="eqAuto">Crear equipos automáticamente</button>
           <button class="btn" type="button" id="eqManual" aria-pressed="false">Modificar manualmente</button>
           <button class="btn" type="button" id="eqDl" hidden>Descargar equipos</button>
-          <span class="eqdlbox" id="eqDlBox" hidden><button class="btn" type="button" data-eqdl="pdf">PDF</button><button class="btn" type="button" data-eqdl="xlsx">Excel</button></span>
           <span class="count" id="eqSave"></span>
         </div>
         <div class="eqalerts" id="eqAlerts" hidden></div>
       </div>
       <span class="eqconfirm" id="eqConfirm" hidden>Se rehará el reparto de esta semana y modalidad. <button class="btn primary" type="button" id="eqConfirmYes">Rehacer</button> <button class="btn" type="button" id="eqConfirmNo">Cancelar</button></span>
     </div>
+    <div class="hmodal" id="eqDlBox" hidden><div class="hmbox" role="dialog" aria-modal="true" aria-labelledby="eqDlT">
+      <b id="eqDlT" class="wide">Descargar equipos</b><span class="sub" id="eqDlSub">Todos los equipos de la semana, con todas sus modalidades.</span>
+      <div class="dlopts"><button type="button" class="dlopt" data-eqdlf="pdf" aria-pressed="false"><b>PDF</b><small>Equipos con sus jugadores, listos para imprimir</small></button><button type="button" class="dlopt" data-eqdlf="xlsx" aria-pressed="false"><b>Excel</b><small>Una fila por jugador, con su equipo</small></button></div>
+      <span class="sub" id="eqDlMsg" role="status"></span>
+      <div class="hmact"><button class="btn" type="button" id="eqDlX">Cancelar</button><button class="btn primary" type="button" id="eqDlGo" disabled>Descargar</button></div>
+    </div></div>
     <div id="eqReqs" class="reqpanel"></div>
     <div id="eqBoard" class="eqboard"></div>
     <div class="selbar" id="eqSelBar" hidden>
@@ -8170,14 +8175,21 @@ function eqPdf(week){const D=eqExportData(week);const W=595,Hh=842,M=32;
   const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
 function eqDlRender(){const b=$("eqDl"),box=$("eqDlBox");if(!b)return;const on=!!EQ.week&&!!S.dl;b.hidden=!on;if(!on){box.hidden=true;return}
   const pend=eqWeekPending(EQ.week);b.disabled=pend>0;b.title=pend?"Faltan "+pend+" niños por asignar a un equipo":"";b.textContent=pend?"Descargar equipos (faltan "+pend+" por asignar)":"Descargar equipos";
-  box.hidden=!EQ.dlOpen||pend>0}
+  box.hidden=!EQ.dlOpen||pend>0;if(box.hidden)return;
+  $("eqDlT").textContent="Descargar equipos · "+wLabel(EQ.week);
+  box.querySelectorAll("[data-eqdlf]").forEach(x=>x.setAttribute("aria-pressed",String(EQ.dlFmt===x.dataset.eqdlf)));
+  $("eqDlGo").disabled=!EQ.dlFmt||!!EQ.dlBusy;$("eqDlGo").textContent=EQ.dlBusy?"Preparando…":"Descargar";$("eqDlMsg").textContent=EQ.dlMsg||""}
 async function eqDownload(f){const w=EQ.week;if(!w||!S.dl)return;if(eqWeekPending(w)){toast("Faltan niños por asignar: no se puede descargar todavía");return}
-  try{const data=f==="pdf"?eqPdf(w):eqXlsx(w);if(!data){toast("No hay equipos para descargar");return}
+  EQ.dlBusy=true;EQ.dlMsg="";eqDlRender();
+  try{const data=f==="pdf"?eqPdf(w):eqXlsx(w);if(!data){EQ.dlBusy=false;EQ.dlMsg="No hay equipos para descargar";eqDlRender();return}
     const wn=String(wLabel(w)).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
-    await S.dl.save({filename:"Equipos_"+wn+(f==="pdf"?".pdf":".xlsx"),data});EQ.dlOpen=false;eqDlRender();toast("Equipos descargados")}
-  catch(e){const c=e&&e.code;if(c!=="declined")toast(c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":"No se pudo descargar en esta vista.")}}
-$("eqDl").addEventListener("click",()=>{EQ.dlOpen=!EQ.dlOpen;eqDlRender()});
-$("eqDlBox").addEventListener("click",e=>{const b=e.target.closest("[data-eqdl]");if(b)eqDownload(b.dataset.eqdl)});
+    await S.dl.save({filename:"Equipos_"+wn+(f==="pdf"?".pdf":".xlsx"),data});EQ.dlBusy=false;EQ.dlOpen=false;eqDlRender();toast("Equipos descargados")}
+  catch(e){EQ.dlBusy=false;eqDlRender();const c=e&&e.code;if(c!=="declined")toast(c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":"No se pudo descargar en esta vista.")}}
+$("eqDl").addEventListener("click",()=>{EQ.dlOpen=true;EQ.dlMsg="";eqDlRender()});
+$("eqDlBox").addEventListener("click",e=>{let b;if(e.target===$("eqDlBox")||e.target.closest("#eqDlX")){if(!EQ.dlBusy){EQ.dlOpen=false;eqDlRender()}return}
+  if((b=e.target.closest("[data-eqdlf]"))){EQ.dlFmt=b.dataset.eqdlf;EQ.dlMsg="";eqDlRender();return}
+  if(e.target.closest("#eqDlGo")&&EQ.dlFmt)eqDownload(EQ.dlFmt)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&EQ.dlOpen&&!EQ.dlBusy){EQ.dlOpen=false;eqDlRender()}});
 
 async function rrLoad(force){RR.busy=true;RR.err="";renderRrhh();
   try{let v;
