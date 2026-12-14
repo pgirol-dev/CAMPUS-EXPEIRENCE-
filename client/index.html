@@ -455,6 +455,8 @@ body.dragging,body.dragging *{user-select:none!important;-webkit-user-select:non
 .selbar .btn{color:var(--navy-ink);border-color:color-mix(in srgb,var(--navy-ink) 35%,transparent)}
 .selbar .btn.primary{background:var(--pink);border-color:var(--pink);color:var(--on-hot)}
 .team.flash{animation:flash 1.6s ease-out}
+.pl.found{outline:3px solid var(--pink);outline-offset:1px;border-radius:6px}
+#eqFind{margin-top:10px} #eqFind .pres{max-width:860px}
 @keyframes flash{0%{box-shadow:inset 0 0 0 3px var(--pink)}100%{box-shadow:inset 0 0 0 0 transparent}}
 
 /* solicitudes especiales y género */
@@ -2620,6 +2622,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div class="eqctl" id="eqCtl">
       <div class="season" id="eqWeeks" aria-label="Semana" hidden></div>
       <div id="eqProgRow"><div class="mgrid" id="eqProg" role="group" aria-label="Modalidad"></div></div>
+      <div id="eqFind" class="pfind"><input type="search" id="eqPq" placeholder="Buscar jugador en esta semana" aria-label="Buscar jugador en esta semana" autocomplete="off"><div id="eqPres" class="pres" hidden></div></div>
     </div>
     <div id="eqTable" class="stack" hidden></div>
     <div class="eqbar">
@@ -3033,7 +3036,10 @@ function grupoMatch0(r){const full=grupoTxt(r);if(!full||GRP_NONE.test(full))ret
   /* lo que no se ha podido emparejar con nadie (solo nombres de pila, «con los de su equipo», niños no inscritos…): lo revisa el equipo */
   if(miss.length)out.push({kind:"rev",txt:full,miss});
   return out}
-function grupoHtml(r){const g=grupoMatch(r);if(!g.length)return "";return g.map(o=>o.kind==="rev"?'<span class="flag" title="No se ha encontrado a quién se refieren: revisar a mano">Revisar</span> <span class="muted">escribieron «'+esc(o.txt)+"»</span>":o.kind==="ok"?esc(o.name)+' <span class="muted">'+esc(o.code)+"</span>":'<span class="flag" title="Escribieron «'+esc(o.txt)+'»: confirmar a mano">Confirmar</span> ¿'+esc(o.name)+'? <span class="muted">escribieron «'+esc(o.txt)+"»</span>").join("<br>")}
+function grupoHtml(r){const t=grupoTxt(r);if(!t)return "";const g=grupoMatch(r).filter(o=>o.kind!=="rev");const rev=grupoMatch(r).some(o=>o.kind==="rev");
+  /* lo que escribió la familia, tal cual; debajo, con quién se ha emparejado (o «Confirmar» / «Revisar») */
+  return '<span class="muted">«'+esc(t)+'»</span>'+g.map(o=>"<br>"+(o.kind==="ok"?esc(o.name)+' <span class="muted">'+esc(o.code)+"</span>":'<span class="flag" title="Escribieron «'+esc(o.txt)+'»: confirmar a mano">Confirmar</span> ¿'+esc(o.name)+'?')).join("")+
+    (rev?'<br><span class="flag" title="No se ha encontrado a quién se refieren">Revisar</span> <span class="muted">a mano</span>':"")}
 function parseProduct(n){
   n=n||"";const m=/Campus Experience\s+(ONE|MAX|F)\s+(Media Jornada|Jornada Completa|Interno)/i.exec(n);
   if(!m)return null;return {prog:m[1].toUpperCase(),mod:m[2].replace(/\b\w/g,c=>c.toUpperCase()).replace("Media jornada","Media Jornada").replace("Jornada completa","Jornada Completa")};
@@ -3514,7 +3520,7 @@ function groupNames(n){if(eqCamp()){const key=eqKey(),pre=EQ.week.replace(":","-
   const prog=eqProgOf(),key=eqKey(),pre="w"+EQ.week+"-"+prog+"-";const used=new Set();
   Object.entries(EQ.docs).forEach(([k,d])=>{if(k!==key&&k.startsWith(pre)&&d&&d.groups)d.groups.forEach(g=>used.add(String(g.name||"")))});
   const free=(TEAM_DB[prog]||TEAM_DB.ONE).filter(x=>!used.has(x));const out=[];for(let i=0;i<n;i++)out.push(free[i]||("Grupo "+(i+1)));return out}
-const EQ={rqOpen:"",manual:false,lvl0:true,reqs:{},reqForm:false,week:0,ap:"ONE|Jornada Completa",mode:"board",sel:new Set(),focus:"",tq:"",docs:{},confirm:false,saving:false};
+const EQ={pq:"",focusP:"",rqOpen:"",manual:false,lvl0:true,reqs:{},reqForm:false,week:0,ap:"ONE|Jornada Completa",mode:"board",sel:new Set(),focus:"",tq:"",docs:{},confirm:false,saving:false};
 const yearOf=r=>{const d=r.d.A_o_de_nacimiento;return d?parseInt(d.slice(0,4),10):null};
 const short=n=>{const p=String(n||"").trim().split(/\s+/);return p.length>2?p[0]+" "+p[1]:n};
 function eqKey(){return wkey(EQ.week,EQ.ap)}
@@ -3641,7 +3647,7 @@ function renderEquipos(){try{sbSync()}catch(e){}
         h+='<button class="wkbox wc-'+k+(ok?" done":"")+'" type="button" data-eqweek="'+wk+'">'+(ok?OKC:"")+'<span class="wt">'+esc(c.n)+'</span><span class="wd">'+(campDates(c.id)||"&nbsp;")+'</span><span class="wn">'+(AR.length?rs.length:"—")+'</span><span class="wbar">'+(rs.length?'<i style="width:'+(one/rs.length*100)+'%;background:var(--one)"></i><i style="width:'+(max/rs.length*100)+'%;background:var(--max)"></i>':"")+'</span><span class="wteams">'+(tc?tc+" equipos creados":"Sin equipos")+"</span></button>"})});
     $("eqWeekGrid").innerHTML=h;return}
   if(eqCamp()){EQ.mode="board";const aps=campAps(EQ.week);if(aps.length&&!aps.includes(EQ.ap))EQ.ap=aps[0]}
-  $("eqCtl").hidden=false;$("eqMode").hidden=eqCamp();
+  $("eqCtl").hidden=false;$("eqMode").hidden=eqCamp();renderEqFind();
   $("eqMode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===EQ.mode?"true":"false"));
   const tbl=EQ.mode==="table";
   $("eqProgRow").hidden=tbl;$("eqAlerts").hidden=tbl;$("eqTable").hidden=!tbl;
@@ -3711,6 +3717,7 @@ function renderEquipos(){try{sbSync()}catch(e){}
   board.innerHTML=h;try{eqDlRender()}catch(e){}
   [...EQ.sel].forEach(id=>{if(!st.byId[id])EQ.sel.delete(id)});updateSelBar(st);
   if(EQ.focus){const el=board.querySelector('[data-team="'+EQ.focus+'"]');EQ.focus="";if(el){el.classList.add("flash");requestAnimationFrame(()=>el.scrollIntoView({block:"center",behavior:"smooth"}))}}
+  if(EQ.focusP){const el=board.querySelector('.pl[data-pid="'+CSS.escape(EQ.focusP)+'"]');EQ.focusP="";if(el){el.classList.add("found");if(!EQ.focusT)requestAnimationFrame(()=>el.scrollIntoView({block:"center",behavior:"smooth"}));setTimeout(()=>el.classList.remove("found"),2600)}}EQ.focusT="";
   updateHomeTeams();
 }
 function renderWeekStrip(all){
@@ -3847,8 +3854,8 @@ $("eqReqs").addEventListener("click",e=>{
 });
 $("eqProg").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(!b)return;EQ.ap=b.dataset.ap;EQ.sel.clear();EQ.confirm=false;renderEquipos()});
 $("eqWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-eqweek]");if(!b)return;EQ.week=+b.dataset.eqweek;EQ.sel.clear();EQ.confirm=false;renderEquipos()});
-$("eqWeekGrid").addEventListener("click",e=>{const b=e.target.closest("[data-eqweek]");if(!b)return;const v=b.dataset.eqweek;EQ.week=isCampKey(v)?v:+v;EQ.mode="board";EQ.sel.clear();EQ.confirm=false;renderEquipos();window.scrollTo(0,0)});
-$("eqCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-eqback]")){EQ.week=0;EQ.sel.clear();EQ.manual=false;renderEquipos();window.scrollTo(0,0)}});
+$("eqWeekGrid").addEventListener("click",e=>{const b=e.target.closest("[data-eqweek]");if(!b)return;const v=b.dataset.eqweek;EQ.week=isCampKey(v)?v:+v;EQ.pq="";EQ.mode="board";EQ.sel.clear();EQ.confirm=false;renderEquipos();window.scrollTo(0,0)});
+$("eqCrumbs").addEventListener("click",e=>{if(e.target.closest("[data-eqback]")){EQ.week=0;EQ.pq="";EQ.sel.clear();EQ.manual=false;renderEquipos();window.scrollTo(0,0)}});
 $("eqAuto").addEventListener("click",()=>{if(eqCurrentGroups().length){EQ.confirm=true;renderEquipos();return}eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf()),eqMaxT()))});
 $("eqConfirmYes").addEventListener("click",()=>{EQ.confirm=false;eqSave(autoGroups(eqPlayers(),capFor(EQ.week,eqProgOf()),eqMaxT()))});
 $("eqConfirmNo").addEventListener("click",()=>{EQ.confirm=false;renderEquipos()});
@@ -3864,6 +3871,21 @@ $("eqBoard").addEventListener("click",e=>{const d=e.target.closest("[data-gdel]"
 window.addEventListener("hashchange",()=>{if(location.hash==="#equipos")renderEquipos()});
 $("eqMode").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(!b)return;EQ.mode=b.dataset.mode;EQ.sel.clear();renderEquipos()});
 $("eqTable").addEventListener("input",e=>{if(e.target.id!=="eqTq")return;EQ.tq=e.target.value;const pos=e.target.selectionStart;renderEqTable();const i=$("eqTq");i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}});
+/* buscador de jugador dentro de la semana: modalidad y equipo; al pinchar, lleva a su equipo */
+function eqFindHits(){const q=attNameKey(EQ.pq||"").trim();if(q.length<2)return null;const qt=q.split(" ").filter(Boolean);const out=[];
+  const aps=eqCamp()?campAps(EQ.week):APARTADOS.map(([p,m])=>p+"|"+m);
+  aps.forEach(ap=>{const st=apState(EQ.week,ap);st.players.forEach(r=>{const k=attNameKey(r.name+" "+(r.code||""));if(!qt.every(w=>k.includes(w)))return;
+    let tk="",tl="Sin equipo";st.groups.forEach((g,gi)=>g.teams.forEach((t,ti)=>{if(t.includes(r.id)){tk=gi+"."+ti;tl=teamLabel(g,ti)}}));
+    out.push({r,ap,tk,tl})})});
+  return out.sort((a,b)=>a.r.name.localeCompare(b.r.name)).slice(0,30)}
+function renderEqFind(){const box=$("eqPres"),inp=$("eqPq");if(document.activeElement!==inp)inp.value=EQ.pq||"";const hits=eqFindHits();
+  if(!hits){box.hidden=true;box.innerHTML="";return}box.hidden=false;
+  box.innerHTML=hits.length?hits.map(x=>{const [p,m]=x.ap.split("|");const y=yearOf(x.r);
+    return '<div class="pr"><div class="pn2"><b>'+esc(x.r.name)+(y?' <span class="muted">('+y+")</span>":"")+"</b><span>"+esc(x.r.code||"")+'</span></div><div class="pw"><button type="button" class="pwb p-'+p+'" data-eqfind="'+esc(x.ap)+'|'+esc(x.tk)+'|'+esc(x.r.id)+'">'+esc(apLabel(p,m))+" <small>· "+esc(x.tl)+"</small></button></div></div>"}).join("")
+    :'<p class="none">Nadie con ese nombre en esta semana</p>'}
+$("eqPq").addEventListener("input",e=>{EQ.pq=e.target.value;renderEqFind()});
+$("eqPres").addEventListener("click",e=>{const b=e.target.closest("[data-eqfind]");if(!b)return;const [p,m,tk,id]=b.dataset.eqfind.split("|");
+  EQ.ap=p+"|"+m;EQ.mode="board";EQ.focus=tk;EQ.focusT=!!tk;EQ.focusP=id;EQ.pq="";EQ.sel.clear();EQ.confirm=false;renderEquipos()});
 function openTeamRow(tr){EQ.mode="board";EQ.ap=tr.dataset.ap;EQ.focus=tr.dataset.team;EQ.sel.clear();renderEquipos()}
 $("eqTable").addEventListener("click",e=>{const tr=e.target.closest("tr.trow");if(tr)openTeamRow(tr)});
 $("eqTable").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr.trow");if(tr)openTeamRow(tr)}});

@@ -166,6 +166,7 @@ Documento vivo con las decisiones tomadas con Pau (director de Campus Experience
   - Solicitudes añadidas a mano (niño + con quién + texto).
   - Indica si están **juntos** o **separados** y permite **Marcar hecha** o **Reabrir**.
   - Cada niño lleva su **año de nacimiento**. Al **pinchar** una solicitud se ve en qué equipo está cada niño, con cuántos jugadores tiene, chicos y chicas y los **años de nacimiento del equipo**; si están separados, dice en qué equipo cabrían juntos o por qué no (máximo de jugadores, años de nacimiento o una chica o un chico solo).
+- **Buscador de jugador** dentro de cada semana: por nombre o código, dice año de nacimiento, modalidad y equipo (o «Sin equipo»); al pinchar lleva a ese equipo y marca al jugador.
 - **Tabla de la semana:** todos los equipos de la semana agrupados por modalidad, con Team, Programa y modalidad, Jugadores, Nacidos, Chicos/chicas, Porteros y Estado. Al pulsar un equipo se abre en el tablero.
 - **Aparcado:**
   - Staff (coach y head con sus teléfonos): se añadirá en la fase de staff, también como columnas de la tabla.
@@ -860,3 +861,4 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
 - 11/12: **Kits por modalidad** sin casillas de extras: los extras salen todos de lo que lee el sistema en el CRM. La tabla enseña lo que incluye cada registro cada semana (kits y su pack con su contenido).
 - 14/12: **Devoluciones:** en cada devolución pendiente salen **Pagado** (lo que ha pagado la familia), **A devolver** (reembolsos del CRM menos lo ya rectificado) y **Nos quedamos** (pagado − devuelto). Se quita «Total» (era el precio actual de la inscripción y confundía) y la columna «Tipo» de los reembolsos (no aportaba); el estado del reembolso pasa a «¿Dinero devuelto?» (Sí, devuelto / Pendiente de devolver / Fallido).
 - 14/12: **Equipos · Solicitudes especiales:** se lee el Form 2 de su propio campo (hasta ahora solo se leía en Observaciones y no salía casi ninguna); hermanos sin duplicar; «Revisar a mano» para lo que no se puede emparejar; año de nacimiento en cada niño y detalle de equipos al pinchar.
+- 14/12: **Equipos · buscador de jugador** en cada semana (modalidad y equipo; al pinchar lleva al equipo). **Registros:** «Compartir grupo con» enseña lo que escribió la familia en el Form 2 y con quién se ha emparejado (o «Confirmar» / «Revisar»). El equipo de cada jugador ya salía en Registros (columna «Team» y, en la ficha, en cada semana).
