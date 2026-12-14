@@ -5920,10 +5920,13 @@ function renderCan(){
   const all=canRows();$("canSede").innerHTML=sedeBar("can",all.map(x=>x.r.camp||"mad"));
   const rows=all.filter(x=>sedeOk("can",x.r.camp||"mad"));if(!["all","pend","can"].includes(CANX.f))CANX.f="all";
   const cnt={all:rows.length,pend:0,can:0},cer={all:0,pend:0,can:0};rows.forEach(x=>{cnt[x.g]++;if(x.err){cer[x.g]++;cer.all++}});
-  const sPaid=r2(rows.reduce((a,x)=>a+x.paid,0)),sDev=r2(rows.reduce((a,x)=>a+x.dev,0)),sPend=r2(rows.reduce((a,x)=>a+(x.k==="pend"?x.pend:0),0));const keep=r2(sPaid-sDev);
+  const sPaid=r2(rows.reduce((a,x)=>a+x.paid,0)),sDev=r2(rows.reduce((a,x)=>a+x.dev,0)),sPend=r2(rows.reduce((a,x)=>a+(x.k==="pend"?x.pend:0),0));
+  /* «Nos quedamos»: solo lo confirmado (cancelaciones cerradas). Lo de las pendientes va aparte, debajo */
+  const keep=r2(rows.filter(x=>x.g==="can").reduce((a,x)=>a+x.paid-(x.dev||0),0));
+  const pRows=rows.filter(x=>x.g!=="can"),keepP=r2(pRows.reduce((a,x)=>a+x.paid-(x.dev||0)-(x.k==="pend"?x.pend:0),0));
   const BX=[["all","Todas","Inscripciones canceladas"],["pend","Pendientes","Con saldo o por devolver"],["can","Canceladas","Cerradas"]];
   $("canBoxes").innerHTML=BX.map(([k,t,sub])=>'<button type="button" class="pbx cb-'+k+'" data-cf="'+k+'" aria-pressed="'+(CANX.f===k)+'"><span class="pt2">'+t+'</span><span class="pc2">'+cnt[k]+'</span><span class="ps2">'+sub+"</span>"+(cer[k]?'<span class="perr">'+cer[k]+" con error</span>":"")+"</button>").join("")+
-    '<div class="mny" aria-label="Dinero de las cancelaciones"><div class="mv"><i>Total cancelado</i><b>'+eur(sPaid)+'</b><small>Lo pagado</small></div><span class="op" aria-hidden="true">−</span><div class="mv"><i>Reembolsado</i><b>'+eur(sDev)+'</b><small>Ya devuelto</small></div><span class="op" aria-hidden="true">=</span><div class="mv keep"><i>Nos quedamos</i><b>'+eur(keep)+"</b><small>"+(sPend>0?"Quedará en "+eur(r2(keep-sPend))+" al devolver lo pendiente ("+eur(sPend)+")":"Sin devoluciones pendientes")+"</small></div></div>";
+    '<div class="mny" aria-label="Dinero de las cancelaciones"><div class="mv"><i>Total cancelado</i><b>'+eur(sPaid)+'</b><small>Lo pagado</small></div><span class="op" aria-hidden="true">−</span><div class="mv"><i>Reembolsado</i><b>'+eur(sDev)+'</b><small>Ya devuelto</small></div><span class="op" aria-hidden="true">'+(pRows.length?"":"=")+'</span><div class="mv keep"><i>Nos quedamos</i><b>'+eur(keep)+"</b><small>"+(pRows.length?"Al cerrar las pendientes: "+(keepP>=0?"+":"")+eur(keepP)+(sPend>0?" · falta devolver "+eur(sPend):""):"Solo lo confirmado · sin pendientes")+"</small></div></div>";
   const nrm=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=nrm(CANX.q.trim());
   let it=rows.filter(x=>CANX.f==="all"||x.g===CANX.f);if(q)it=it.filter(x=>nrm(x.r.hay+" "+x.r.name+" "+x.invs.map(i=>i.invoice_number).join(" ")).includes(q));
   const ord={pend:0,can:1};it.sort((a,b)=>ord[a.g]-ord[b.g]||(b.err-a.err)||b.when.localeCompare(a.when)||a.r.name.localeCompare(b.r.name));
