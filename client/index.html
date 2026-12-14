@@ -1126,7 +1126,7 @@ html.no-inc-edit [data-incnewp],html.no-inc-edit .incact .ic-btns,html.no-inc-ed
 .devmsg{padding:10px 14px;border-radius:6px;background:var(--warn-soft);font-size:12.5px;font-weight:600;max-width:1100px}
 .devsec{margin:14px 0 2px;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:.9rem;display:flex;gap:10px;align-items:baseline}
 .devsec span{font-family:var(--f-body);font-style:normal;font-weight:600;font-stretch:100%;text-transform:none;font-size:12px;color:var(--ink-3)}
-.devh{display:grid;grid-template-columns:28px minmax(180px,1.4fr) 120px 96px 96px minmax(120px,1fr);gap:12px;align-items:center;padding:10px 14px 10px 16px;cursor:pointer}
+.devh{display:grid;grid-template-columns:28px minmax(180px,1.4fr) 120px 96px 96px 96px minmax(120px,1fr);gap:12px;align-items:center;padding:10px 14px 10px 16px;cursor:pointer}
 .devh:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .devh .chev{all:unset;cursor:pointer;display:grid;place-items:center;width:24px;height:24px;border-radius:6px;transition:transform .2s}
 .ingd.open .devh .chev{transform:rotate(90deg)}
@@ -1141,7 +1141,7 @@ html.no-inc-edit [data-incnewp],html.no-inc-edit .incact .ic-btns,html.no-inc-ed
 .dst.paid{background:var(--green);color:var(--on-green)} .dst.can{background:var(--navy);color:var(--navy-ink)} .dst.ko{background:var(--bad);color:var(--on-hot)}
 .ingd:not(.open) .rflist{display:none}
 .rflist{margin:0 16px 10px 56px;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12.5px}
-.rfr{display:grid;grid-template-columns:80px 90px 100px 100px 120px minmax(0,1fr);gap:10px;padding:7px 10px;align-items:center;border-top:1px solid var(--line)}
+.rfr{display:grid;grid-template-columns:80px 90px 100px 150px minmax(0,1fr);gap:10px;padding:7px 10px;align-items:center;border-top:1px solid var(--line)}
 .rfr.head{border-top:0;background:var(--surface-2);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
 .rfr .am{text-align:right;font-variant-numeric:tabular-nums}.rfr.fail{opacity:.55;text-decoration:line-through}
 .rfst{display:inline-block;padding:2px 8px;border-radius:96px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--ink) 10%,transparent)}
@@ -5658,7 +5658,8 @@ function devRows(){const X=accIndex();const eq=(a,b)=>Math.abs(a-b)<0.01;const o
     out.push({r,refund,rfl:RF.list,invs,al,cns,cnSum,k,why,soft,day,total:r2(d.Total),paid:r2(d.Paid)})});
   X.cnFree.forEach(c=>out.push({r:null,c,refund:0,invs:[],al:{rows:[],left:0},cns:[c],cnSum:r2(c.total),k:"err",why:["Rectificativa sin inscripción identificada ("+(c.customer_name||"sin cliente")+")"],soft:[],day:c.date||"",camp:c._org===BOOKS_ORG_AND?"and":"mad"}));
   return out}
-const RF_ST={Pending:"Pendiente",Refunded:"Reembolsado",Failed:"Fallido"};
+/* estado del reembolso en el CRM: si el dinero ya ha salido hacia la familia */
+const RF_ST={Pending:"Pendiente de devolver",Refunded:"Sí, devuelto",Failed:"Fallido"};
 const RF_TYPE=t=>({"Full refund":"Total","Partial refund":"Parcial","partial_refund":"Parcial","Independent refund":"Independiente"})[t]||String(t||"").replace(/^-None-$/,"")||"—";
 const devCamp=x=>x.r?(x.r.camp||"mad"):(x.camp||"mad");
 function devDays(rows){const by={};rows.filter(x=>x.k!=="pend").forEach(x=>{(by[x.day]=by[x.day]||[]).push(x)});
@@ -5698,10 +5699,10 @@ function renderDev(){
     h+=pend.map(x=>{const r=x.r,d=r.d,open=DEV.open.has(String(r.id));
       return '<div class="ingd st-'+(isErr(x)?"rev":"pend")+(open?" open":"")+'"><div class="devh" data-devtog="'+esc(r.id)+'"><button type="button" class="chev" aria-label="Ver de qué facturas devolver" aria-expanded="'+open+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>'+
         '<span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+"</span>"+agTag(r.d)+campTag(r)+(isErr(x)?'<span class="epill">Error</span>':"")+'</b><span class="code">'+esc(r.code)+"</span></span>"+stagePill(d.Stage)+
-        '<span class="lbl"><small>Total</small>'+eur(x.total)+'</span><span class="lbl big"><small>'+(x.cnSum>0?"Falta devolver":"A devolver")+"</small>"+eur(r2(x.refund-x.cnSum))+"</span>"+
+        '<span class="lbl"><small>Pagado</small>'+eur(x.paid)+'</span><span class="lbl big"><small>'+(x.cnSum>0?"Falta devolver":"A devolver")+"</small>"+eur(r2(x.refund-x.cnSum))+'</span><span class="lbl"><small>Nos quedamos</small>'+eur(Math.max(0,r2(x.paid-x.refund)))+"</span>"+
         '<span class="mot'+(x.rfl.length?"":" muted")+'">'+(x.rfl.length?"Motivo: "+esc([...new Set(x.rfl.filter(y=>!/^fail/i.test(String(y.Status||""))).map(y=>String(y.Reason||"").replace(/^-None-$/,"")).filter(Boolean))].join(" · ")||"sin motivo"):"Refund amount antiguo")+"</span></div>"+
         (x.cnSum>0?'<div class="dnote" style="padding:0 16px">Ya rectificado '+eur(x.cnSum)+" de "+eur(x.refund)+": hay un reembolso nuevo sin rectificativa.</div>":"")+
-        (x.rfl.length?'<div class="rflist"><div class="rfr head"><span>Reembolso</span><span>Fecha</span><span class="am">Importe</span><span>Tipo</span><span>Estado en el CRM</span><span>Motivo</span></div>'+x.rfl.slice().sort((a,b)=>String(b.Created_Time).localeCompare(String(a.Created_Time))).map(y=>'<div class="rfr'+(/^fail/i.test(String(y.Status||""))?" fail":"")+'"><span><b>'+esc(y.Name||"—")+'</b></span><span>'+esc(y.Created_Time?fmtDL(String(y.Created_Time).slice(0,10)):"")+'</span><span class="am">'+eur(+y.Amount_refunded||0)+"</span><span>"+esc(RF_TYPE(y.Type))+'</span><span><span class="rfst s-'+esc(String(y.Status||"").toLowerCase())+'">'+esc(RF_ST[y.Status]||y.Status||"—")+"</span></span><span>"+esc(String(y.Reason||"").replace(/^-None-$/,"")||"—")+(y.Details?'<small class="muted"> · '+esc(y.Details)+"</small>":"")+"</span></div>").join("")+"</div>":"")+
+        (x.rfl.length?'<div class="rflist"><div class="rfr head"><span>Reembolso</span><span>Fecha</span><span class="am">Importe</span><span>¿Dinero devuelto?</span><span>Motivo</span></div>'+x.rfl.slice().sort((a,b)=>String(b.Created_Time).localeCompare(String(a.Created_Time))).map(y=>'<div class="rfr'+(/^fail/i.test(String(y.Status||""))?" fail":"")+'"><span><b>'+esc(y.Name||"—")+'</b></span><span>'+esc(y.Created_Time?fmtDL(String(y.Created_Time).slice(0,10)):"")+'</span><span class="am">'+eur(+y.Amount_refunded||0)+'</span><span><span class="rfst s-'+esc(String(y.Status||"").toLowerCase())+'">'+esc(RF_ST[y.Status]||y.Status||"—")+"</span></span><span>"+esc(String(y.Reason||"").replace(/^-None-$/,"")||"—")+(y.Details?'<small class="muted"> · '+esc(y.Details)+"</small>":"")+"</span></div>").join("")+"</div>":"")+
         (x.why.length?'<div class="ingrev">'+esc(x.why.join(" · "))+"</div>":"")+
         '<div class="devalloc"><div class="dar head"><span>Factura</span><span class="dt">Fecha</span><span class="am">Importe</span><span class="give">Devolver</span></div>'+
         (x.al.rows.length?x.al.rows.map(a=>'<div class="dar'+(a.give?"":" zero")+'"><span>'+chip(a.i)+(a.i._em?' <i class="muted" title="Factura sin código de inscripción: encontrada por el email">por email</i>':"")+'</span><span class="dt">'+esc(a.i.date?fmtDL(a.i.date):"")+'</span><span class="am">'+eur(a.i.total)+'</span><span class="give">'+(a.give?eur(a.give):"—")+"</span></div>").join(""):'<div class="dnote ko">No se ha encontrado ninguna factura de esta inscripción en Zoho Books.</div>')+
