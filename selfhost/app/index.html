@@ -1086,8 +1086,11 @@ html.no-inc-edit [data-incnewp],html.no-inc-edit .incact .ic-btns,html.no-inc-ed
 /* cancelaciones: lista con una sola cabecera; importes en serif */
 #canList{display:flex;flex-direction:column;gap:4px;max-width:1240px}
 .crowh,.crow2{display:grid;grid-template-columns:minmax(200px,1.5fr) 168px repeat(4,minmax(84px,.55fr)) minmax(150px,1fr);gap:14px;align-items:center}
-.crowh{padding:6px 16px 4px 20px;font-size:11px;font-weight:700;color:var(--ink-3)}
+.crowh{padding:6px 16px 4px 20px;font-size:11px;font-weight:700;color:var(--ink-3);align-items:end}
 .crowh span:nth-child(n+3):nth-child(-n+6){text-align:right}
+.crowh span:last-child{text-align:right}
+.crowh.k5,.crow2.k5{grid-template-columns:minmax(200px,1.5fr) 168px repeat(5,minmax(84px,.55fr)) minmax(150px,1fr)}
+.crowh.k5 span:nth-child(7){text-align:right}
 .crow2{padding:12px 16px 12px 20px;border-radius:10px;background:var(--surface-2);cursor:pointer;position:relative}
 .crow2::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--line)}
 .crow2.is-pend::before{background:var(--pink)} .crow2.is-saldo::before{background:var(--gold)} .crow2.is-can::before{background:var(--green)} .crow2.is-err::before{background:var(--bad)}
@@ -1114,7 +1117,7 @@ html.no-inc-edit [data-incnewp],html.no-inc-edit .incact .ic-btns,html.no-inc-ed
 .crow2 .cwhy{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--bad);line-height:1.4}
 @media (max-width:900px){
   .crowh{display:none}
-  .crow2{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  .crow2,.crow2.k5{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
   .cwho,.cchips{grid-column:1/-1} .cchips{justify-content:flex-start}
   .cst{grid-column:1/-1}
   .cv{align-items:flex-start} .cv i{display:block}
@@ -5930,16 +5933,18 @@ function renderCan(){
   const cchip=c=>'<a class="ichip cn" href="'+cnUrl(c)+'" target="_blank" rel="noopener" title="Rectificativa · '+esc(c.date||"")+'">'+esc(c.creditnote_number)+" <b>"+eur(c.total)+"</b></a>";
   const devTxt=x=>CN.list?(x.dev?eur(x.dev):"—"):"—";
   const money=(v,cls)=>v==null||v===0?'<span class="cm none">—</span>':'<span class="cm'+(cls?" "+cls:"")+'">'+eur(v)+"</span>";
-  const row=x=>{const d=x.r.d;
-    return '<div class="crow2 is-'+(x.err?"err":x.k)+'" data-pid="'+esc(x.r.id)+'" tabindex="0">'+
+  const row=(x,keepCol)=>{const d=x.r.d;
+    return '<div class="crow2'+(keepCol?" k5":"")+' is-'+(x.err?"err":x.k)+'" data-pid="'+esc(x.r.id)+'" tabindex="0">'+
       '<span class="cwho"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+"</span>"+agTag(x.r.d)+campTag(x.r)+'</b><span class="cmeta"><span>'+esc(x.r.code)+"</span>"+(x.when?"<span>Cancelada el "+esc(fmtD(x.when))+"</span>":"")+(d.Forma_de_pago?'<span class="cfp">'+esc(d.Forma_de_pago)+"</span>":"")+"</span></span>"+
       '<span class="cst"><span class="cdot cs-'+x.k+'">'+CAN_LBL[x.k]+"</span>"+(x.err?'<span class="epill">'+(x.k==="can"?"Error · pendiente de solucionar":"Error")+"</span>":"")+(x.k==="can"&&x.noReemb>0.01?'<small>No reembolsado '+eur(x.noReemb)+"</small>":"")+"</span>"+
-      '<span class="cv"><i>Total</i>'+money(x.total)+'</span><span class="cv"><i>Pagado</i><span class="cm">'+eur(x.paid)+'</span></span><span class="cv"><i>Por devolver</i>'+money(x.k==="pend"?x.pend:null,"hot")+'</span><span class="cv"><i>Devuelto</i>'+(CN.list?money(x.dev):'<span class="cm none">—</span>')+"</span>"+
+      '<span class="cv"><i>Total inscripción</i>'+money(x.total)+'</span><span class="cv"><i>Pagado</i><span class="cm">'+eur(x.paid)+'</span></span><span class="cv"><i>Por devolver</i>'+money(x.k==="pend"?x.pend:null,"hot")+'</span><span class="cv"><i>Devuelto</i>'+(CN.list?money(x.dev):'<span class="cm none">—</span>')+"</span>"+
+      (keepCol?'<span class="cv"><i>Nos quedamos</i>'+(CN.list?money(r2(x.paid-(x.dev||0))):'<span class="cm none">—</span>')+"</span>":"")+
       '<span class="cchips">'+invDrop(x.invs.map(chip),x.cns.map(cchip))+"</span>"+
       (x.why.length?'<span class="cwhy">'+x.why.map(esc).join("<br>")+"</span>":"")+"</div>"};
-  const head='<div class="crowh" aria-hidden="true"><span>Jugador</span><span>Estado</span><span>Total</span><span>Pagado</span><span>Por devolver</span><span>Devuelto</span><span>Facturas</span></div>';
-  const sec=(g,t)=>{const xs=it.filter(x=>x.g===g);if(!xs.length)return "";const ne=xs.filter(x=>x.err).length;
-    return (CANX.f==="all"?'<div class="devsec">'+t+"<span>"+xs.length+(ne?" · "+ne+" con error":"")+"</span></div>":"")+head+xs.map(row).join("")};
+  /* «Nos quedamos» (pagado − devuelto) solo en las canceladas: en las pendientes aún falta devolver */
+  const head=k5=>'<div class="crowh'+(k5?" k5":"")+'" aria-hidden="true"><span>Jugador</span><span>Estado</span><span>Total inscripción</span><span>Pagado</span><span>Por devolver</span><span>Devuelto</span>'+(k5?"<span>Nos quedamos</span>":"")+"<span>Facturas</span></div>";
+  const sec=(g,t)=>{const xs=it.filter(x=>x.g===g);if(!xs.length)return "";const ne=xs.filter(x=>x.err).length;const k5=g==="can";
+    return (CANX.f==="all"?'<div class="devsec">'+t+"<span>"+xs.length+(ne?" · "+ne+" con error":"")+"</span></div>":"")+head(k5)+xs.map(x=>row(x,k5)).join("")};
   $("canList").innerHTML=sec("pend","Pendientes")+sec("can","Canceladas")+
     (CN.err?'<p class="ingnote">'+esc(CN.err)+" Lo devuelto se mostrará al leer las rectificativas.</p>":"");
 }
