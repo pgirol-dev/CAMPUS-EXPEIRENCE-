@@ -88,6 +88,7 @@ Documento vivo con las decisiones tomadas con Pau (director de Campus Experience
 - Menú con cajas: **Registros**, **Horarios**, **Equipos**. Se irán añadiendo apartados (rooming, dietas, incidencias, staff, logística…).
 
 ### 4.2 Registros (cerrado)
+- **Descargar lista:** en la lista de Registros, botón «Descargar lista» con la misma ventana que Equipos y Horarios (PDF o Excel). Se descarga exactamente lo que se ve: semana o sede, modalidad, búsqueda y filtros de columna, en el mismo orden. El **Excel** lleva todas las columnas de la lista (también Dieta, Alergias y Problemas médicos) y, en «Todas las semanas», la sede; el **PDF**, en horizontal, las principales (nombre, código, modalidad, semanas, año, team, género, posición, talla y bus). Arriba pone la selección, los filtros, el número de inscripciones y la fecha.
 - **Primera página:**
   - **Premium:** los jugadores con más de 2 semanas contratadas (3 o más) llevan una etiqueta rosa «Premium» junto al nombre, en la lista, en el buscador, en la ficha y en los niños de Equipos.
   - **Filtros por columna en la lista:** cada columna con datos tiene debajo del título un desplegable con sus valores y el número de inscritos de cada uno. Se pueden combinar varios filtros; el que está activo sale en rosa y *Quitar filtros* los limpia. En Nombre se filtra Premium / Sin Premium. Las columnas pendientes de formulario no tienen filtro hasta que se conecten.
@@ -863,3 +864,4 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
 - 14/12: **Equipos · Solicitudes especiales:** se lee el Form 2 de su propio campo (hasta ahora solo se leía en Observaciones y no salía casi ninguna); hermanos sin duplicar; «Revisar a mano» para lo que no se puede emparejar; año de nacimiento en cada niño y detalle de equipos al pinchar.
 - 14/12: **Equipos · buscador de jugador** en cada semana (modalidad y equipo; al pinchar lleva al equipo). **Registros:** «Compartir grupo con» enseña lo que escribió la familia en el Form 2 y con quién se ha emparejado (o «Confirmar» / «Revisar»). El equipo de cada jugador ya salía en Registros (columna «Team» y, en la ficha, en cada semana).
 - 14/12: **Equipos › Descargar equipos** abre la misma ventana que Horarios: se elige PDF o Excel y se pulsa «Descargar».
+- 14/12: **Registros › Descargar lista** (PDF o Excel) de lo que se ve con cualquier filtro; las descargas de Registros sí llevan los datos de salud (decisión de Pau).

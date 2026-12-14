@@ -2591,6 +2591,7 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
         <input type="search" id="q" placeholder="Buscar por nombre o código" aria-label="Buscar">
         <button class="btn" type="button" id="fClear" hidden>Quitar filtros</button>
         <span class="count" id="count"></span>
+        <button class="btn" type="button" id="regDl" hidden>Descargar lista</button>
       </div>
       <div class="regfilt" id="regFilt" role="group" aria-label="Filtros de las columnas"></div>
       <div class="tablebox">
@@ -2603,6 +2604,12 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
       <p class="legendline"><span class="pdot"></span> Campo pendiente: llegará con el formulario y se conectará entonces.</p>
       <div class="tagleg-slot"></div>
     </div>
+    <div class="hmodal" id="regDlBox" hidden><div class="hmbox" role="dialog" aria-modal="true" aria-labelledby="regDlT">
+      <b id="regDlT" class="wide">Descargar lista</b><span class="sub" id="regDlSub"></span>
+      <div class="dlopts"><button type="button" class="dlopt" data-regdlf="pdf" aria-pressed="false"><b>PDF</b><small>Columnas principales, en horizontal</small></button><button type="button" class="dlopt" data-regdlf="xlsx" aria-pressed="false"><b>Excel</b><small>Todas las columnas de la lista</small></button></div>
+      <span class="sub" id="regDlMsg" role="status"></span>
+      <div class="hmact"><button class="btn" type="button" id="regDlX">Cancelar</button><button class="btn primary" type="button" id="regDlGo" disabled>Descargar</button></div>
+    </div></div>
   </section>
 
   <section id="view-equipos" class="stack" hidden>
@@ -3217,6 +3224,7 @@ function renderList(){
   const base=listItems();
   Object.keys(R.f).forEach(k=>{if(!R.f[k])delete R.f[k]});
   const items=base.filter(x=>Object.entries(R.f).every(([k,v])=>fval(x,k)===v)).sort((a,b)=>{const A=sortv(a,R.sort.k),B=sortv(b,R.sort.k);return (A<B?-1:A>B?1:0)*R.sort.d||a.r.name.localeCompare(b.r.name)});
+  R.items=items;
   const RF=[];$("thead").innerHTML="<tr>"+COLS.map(c=>{const lab=esc(c.t)+(c.pend?'<span class="pdot" title="Pendiente de formulario"></span>':"");const arrow=R.sort.k===c.k?(R.sort.d>0?" ↑":" ↓"):"";
     let fsel="";
     if(!c.pend&&fval(base[0]||{d:{},r:{weeks:[]},w:{},inc:{}},c.k)!==null&&base.length){
@@ -3233,6 +3241,7 @@ function renderList(){
   const nf=Object.keys(R.f).length;$("fClear").hidden=!nf;$("fClear").textContent=nf>1?"Quitar "+nf+" filtros":"Quitar filtro";
   const total=(R.ap&&R.ap!=="ALL")?weekItems(R.week).filter(x=>x.w.prog+"|"+x.w.mod===R.ap).length:(R.week===WALL||isCampKey(R.week))?uniqR(weekItems(R.week)).length:weekItems(R.week).length;
   $("count").textContent=(S.allRows||S.rows).length?items.length+((R.q||nf)?" de "+total:"")+" inscripciones":"";
+  $("regDl").hidden=!S.dl||!items.length;
   const E=$("empty");
   if(!(S.allRows||S.rows).length){$("rows").innerHTML="";E.hidden=false;E.innerHTML="<h3>Cargando inscripciones</h3><p>Leyendo los registros de Zoho CRM.</p>";return}
   E.hidden=items.length>0;if(!items.length)E.innerHTML=(R.q||nf)?"<h3>Sin resultados</h3><p>Nadie coincide con esa búsqueda o esos filtros en este apartado.</p>":"<h3>Sin inscripciones</h3><p>No hay inscripciones en este apartado esta semana.</p>";
@@ -3267,6 +3276,65 @@ function renderList(){
     return '<tr data-id="'+esc(r.id)+'" tabindex="0"'+(R.hl===r.id?' class="hl"':"")+'>'+cells.join("")+"</tr>"}).join("");
   if(R.hl){const tr=$("rows").querySelector("tr.hl");if(tr)requestAnimationFrame(()=>tr.scrollIntoView({block:"center",behavior:"smooth"}))}
 }
+/* ----- descarga de la lista de Registros: lo que se ve (semana o sede, modalidad, búsqueda y filtros), en PDF o Excel ----- */
+function regDlScope(){const parts=[R.week===WALL?"Todas las semanas":wLabel(R.week)];if(R.ap&&R.ap!=="ALL"){const [p,m]=R.ap.split("|");parts.push(apLabel(p,m))}
+  const COLT={};COLS.forEach(c=>COLT[c.k]=c.t);const fl=Object.entries(R.f||{}).map(([k,v])=>(k==="name"?v:(COLT[k]||k)+": "+v));if(R.q&&R.q.trim())fl.push("búsqueda «"+R.q.trim()+"»");
+  return {title:parts.join(" · "),filt:fl.join(", "),n:(R.items||[]).length}}
+function regPlainF(r,k){const f=FIELDS.find(x=>x.k===k);if(!f||f.pend)return "Pendiente";const v=fieldVal(r,f);if(v==null||v==="")return "";if(v===true)return "Sí";if(v===false)return "No";if(Array.isArray(v))return v.map(txt).join(", ");return String(txt(v))}
+function regRowsOut(){const all=R.week===WALL;return (R.items||[]).map(x=>{const r=x.r,w=x.w,d=x.d;
+  const sede=(campById(r.camp)||{n:"Madrid"}).n;
+  const kb=x.kb+(x.ext?" ("+x.inc.b+" + "+x.ext+" extra)":"")+(!x.here&&r.kitExtra?" (+"+r.kitExtra+" en W"+x.fw+")":"");
+  const row=[r.name,r.code,apLabel(w.prog,w.mod),r.weeks.map(v=>"W"+v.n).join(", "),x.year||"",x.team||"",(w.bus||"")+(w.tr?(w.bus?" · ":"")+"Transfer aeropuerto":""),"",x.gen||"",d.Posicion_participante||"",d.Idioma_comunicaciones||"",
+    regPlainF(r,"diet"),regPlainF(r,"alg"),regPlainF(r,"med"),x.img||"",d.Talla_equipacion||"",kb,String(x.klb),fval(x,"gk"),fval(x,"bag"),fval(x,"jer")];
+  if(all)row.splice(2,0,sede);return row})}
+function regHeadOut(){const h=["Nombre","Código"].concat(COLS.slice(1).map(c=>c.t));if(R.week===WALL)h.splice(2,0,"Sede");return h}
+function regXlsx(){const sc=regDlScope();const head=regHeadOut();
+  const rows=[["Registros · "+sc.title+" · Campus Experience "+SEASON],[(sc.filt?"Filtros: "+sc.filt+" · ":"")+sc.n+" inscripciones · descargado el "+fmtDL(todayISO())],[],head].concat(regRowsOut());
+  return simpleXlsx("Registros",rows,head.map(t=>t==="Nombre"?30:t==="Código"?12:t.length>16?20:14),4)}
+function regPdf(){const sc=regDlScope();const W=842,Hh=595,M=28;
+  const WIN={"–":150,"—":151,"…":133,"’":146,"‘":145,"“":147,"”":148,"•":149,"«":171,"»":187};
+  const enc=t=>{let o="";for(const ch of String(t)){let c=ch.codePointAt(0);if(WIN[ch])c=WIN[ch];else if(c>255)c=63;const z=String.fromCharCode(c);o+=z==="("||z===")"||z==="\\"?"\\"+z:z}return o};
+  const rgb=h=>[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  const tw=(t,sz,b)=>String(t).length*sz*(b?.56:.51);const fit=(t,sz,b,max)=>{t=String(t);if(tw(t,sz,b)<=max)return t;while(t.length>1&&tw(t+"…",sz,b)>max)t=t.slice(0,-1);return t+"…"};
+  const all=R.week===WALL;
+  const C=[["Nombre",0,1.9],["Código",1,.8]].concat(all?[["Sede",2,.9]]:[]).map(c=>c);
+  const off=all?1:0;
+  [["Modalidad",2,1.4],["Semanas",3,1],["Año",4,.5],["Team",5,1.1],["Género",8,.8],["Posición",9,.9],["Talla",15,.7],["Bus",6,1.2]].forEach(([t,i,w])=>C.push([t,i+off,w]));
+  const tot=C.reduce((a,c)=>a+c[2],0),avail=W-2*M;const X=[];let acc=M;C.forEach(c=>{X.push(acc);acc+=avail*c[2]/tot});const CWs=C.map(c=>avail*c[2]/tot);
+  const rows=regRowsOut();const pages=[];let st="",y=0;const Y=v=>(Hh-v).toFixed(2);
+  const rect=(x,y0,w0,h0,fill)=>{st+=rgb(fill)+" rg "+x.toFixed(2)+" "+Y(y0+h0)+" "+w0.toFixed(2)+" "+h0.toFixed(2)+" re f\n"};
+  const text=(x,y0,t,sz,b,col)=>{st+="BT /"+(b?"F2":"F1")+" "+sz+" Tf "+rgb(col)+" rg "+x.toFixed(2)+" "+Y(y0)+" Td ("+enc(t)+") Tj ET\n"};
+  const RH=13,HH=16;
+  const newPage=cont=>{if(st)pages.push(st);st="";text(M,M+6,"CAMPUS EXPERIENCE · REGISTROS",7.5,true,"0F2145");text(M,M+24,fit(sc.title.toUpperCase()+(cont?" (sigue)":""),14,true,avail),14,true,"0F2145");
+    text(M,M+38,fit((sc.filt?"Filtros: "+sc.filt+" · ":"")+sc.n+" inscripciones · descargado el "+fmtDL(todayISO()),8,false,avail),8,false,"5E5E5E");
+    y=M+48;rect(M,y,avail,HH,"0F2145");C.forEach((c,i)=>text(X[i]+4,y+11,fit(c[0],7.5,true,CWs[i]-6),7.5,true,"FFFFFF"));y+=HH};
+  newPage(false);
+  rows.forEach((r,n)=>{if(y+RH>Hh-M-14)newPage(true);if(n%2)rect(M,y,avail,RH,"F1F1F1");C.forEach((c,i)=>text(X[i]+4,y+9.2,fit(r[c[1]]||"—",7.5,i===0,CWs[i]-6),7.5,i===0,"2F3E40"));y+=RH});
+  if(st)pages.push(st);
+  const streams=pages.map((p,i)=>p+"BT /F1 6.5 Tf "+rgb("808080")+" rg "+(W-M-40)+" "+(M-10)+" Td ("+enc("Pág. "+(i+1)+" / "+pages.length)+") Tj ET\n");
+  const objs=[];const add=x=>{objs.push(x);return objs.length};
+  const cat=add(""),pagesId=add("");const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=streams.map(p=>{const c=add("<< /Length "+p.length+" >>\nstream\n"+p+"endstream");return add("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 "+W+" "+Hh+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>")});
+  objs[cat-1]="<< /Type /Catalog /Pages "+pagesId+" 0 R >>";objs[pagesId-1]="<< /Type /Pages /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] /Count "+kids.length+" >>";
+  let out="%PDF-1.4\n%âãÏÓ\n";const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+  const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info << /Title ("+enc("Registros "+sc.title)+") /Producer (Campus Experience) >> >>\nstartxref\n"+xr+"\n%%EOF";
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+const RDL={open:false,fmt:"",busy:false,msg:""};
+function regDlRender(){const m=$("regDlBox");m.hidden=!RDL.open;if(!RDL.open)return;const sc=regDlScope();
+  $("regDlSub").textContent=sc.title+(sc.filt?" · "+sc.filt:"")+" · "+sc.n+" inscripciones";
+  m.querySelectorAll("[data-regdlf]").forEach(b=>b.setAttribute("aria-pressed",String(RDL.fmt===b.dataset.regdlf)));
+  $("regDlGo").disabled=!RDL.fmt||RDL.busy;$("regDlGo").textContent=RDL.busy?"Preparando…":"Descargar";$("regDlMsg").textContent=RDL.msg||""}
+async function regDownload(){if(!S.dl||!RDL.fmt)return;if(!(R.items||[]).length){RDL.msg="No hay inscripciones en la lista";regDlRender();return}
+  RDL.busy=true;RDL.msg="";regDlRender();
+  try{const sc=regDlScope();const data=RDL.fmt==="pdf"?regPdf():regXlsx();
+    const fn=("Registros_"+sc.title).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    await S.dl.save({filename:fn+(RDL.fmt==="pdf"?".pdf":".xlsx"),data});RDL.busy=false;RDL.open=false;regDlRender();toast("Lista descargada")}
+  catch(e){RDL.busy=false;regDlRender();const c=e&&e.code;if(c!=="declined")toast(c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":"No se pudo descargar en esta vista.")}}
+$("regDl").addEventListener("click",()=>{RDL.open=true;RDL.msg="";regDlRender()});
+$("regDlBox").addEventListener("click",e=>{let b;if(e.target===$("regDlBox")||e.target.closest("#regDlX")){if(!RDL.busy){RDL.open=false;regDlRender()}return}
+  if((b=e.target.closest("[data-regdlf]"))){RDL.fmt=b.dataset.regdlf;RDL.msg="";regDlRender();return}
+  if(e.target.closest("#regDlGo"))regDownload()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&RDL.open&&!RDL.busy){RDL.open=false;regDlRender()}});
 function renderFind(){
   const q=($("pq").value||"").trim().toLowerCase(),box=$("pres");
   if(q.length<2){box.hidden=true;box.innerHTML="";return}
