@@ -469,6 +469,16 @@ body.dragging,body.dragging *{user-select:none!important;-webkit-user-select:non
 .rqi .btn{padding:6px 12px;font-size:10.5px}
 .rqi .btn.donebtn{background:var(--navy);border-color:var(--navy);color:#fff}
 .rqi .btn.donebtn:hover{background:var(--pink);border-color:var(--pink);color:var(--on-hot)}
+.rqi .rk[data-rqopen]{cursor:pointer;border-radius:4px}
+.rqi .rk[data-rqopen]:hover b,.rqi.open .rk b{text-decoration:underline;text-underline-offset:3px}
+.rqi .rk[data-rqopen]:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.rqx{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 4px 4px;padding:10px;background:var(--bg);border-radius:0 0 6px 6px;box-shadow:inset 4px 0 0 var(--navy)}
+.rqt{flex:1 1 220px;background:var(--surface-2);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:12px}
+.rqtn{display:flex;flex-direction:column} .rqtn b{font-size:13px;font-weight:800}
+.rqty{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rqtk{display:flex;flex-wrap:wrap;gap:4px} .rqtk span{background:var(--navy);color:var(--navy-ink);border-radius:96px;padding:2px 8px;font-weight:700;font-size:11.5px} .rqtk i{font-style:normal;opacity:.75}
+.rqok{flex:1 1 100%;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
+.rqok .ok{color:var(--ok)} .rqok .no{color:var(--bad)}
 .rqadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rqadd select,.rqadd input{border:1px solid var(--line);background:var(--field);border-radius:96px;padding:7px 10px;font-size:12px;max-width:100%}
 .rqadd input{flex:1 1 180px}
@@ -2874,7 +2884,7 @@ const FIELDS=[
  {k:"xbus",l:"Servicio de bus",sec:"serv",fmt:"html",f:r=>busHtml(r)},
  {k:"nights",l:"Noches extra",sec:"serv",f:r=>r.nights?r.nights+(r.nights===1?" noche":" noches")+(r.nightDates&&r.nightDates.length?" ("+r.nightDates.map(fmtD).join(", ")+")":""):""},
  {k:"transfer",l:"Transfer aeropuerto",sec:"serv",f:r=>{const t=(r.weeks||[]).filter(w=>w.tr).map(w=>"W"+w.n);return t.length?"Sí · "+t.join(", "):"No"}},
- {k:"ircon",l:"Compartir grupo con",sec:"serv",fmt:"html",f:r=>grupoHtml(r)},
+ {k:"ircon",l:"Compartir grupo con",sec:"serv",fmt:"html",zz:["El_la_participante_desea_compartir_grupo_con_alg_n"],f:r=>grupoHtml(r)},
  {k:"rooming",l:"Petición de rooming",sec:"serv",z:"Rooming_request",req:true,hide:true},
  {k:"withp",l:"Quiere ir con (otro jugador)",sec:"serv",z:"Please_let_us_know_the_name_of_the_other_player",req:true,hide:true},
  {k:"travel",l:"Viaja solo o acompañado",sec:"serv",z:"El_la_participante_viajar_solo_a_o_acompa_ado_a",req:true,hide:true},
@@ -2983,13 +2993,18 @@ const BUS_BAD=r=>{const c=busCheck(r);return c.ok?"":'<span class="flag" title="
 function busHtml(r){const ws=(r.weeks||[]).filter(w=>w.bus||w.tr);const c=busCheck(r);if(!ws.length&&c.ok)return "";
   return (c.ok?"":BUS_BAD(r)+' <span class="muted">'+esc(c.msg)+"</span><br>")+ws.map(w=>"<b>W"+(w.n||"")+"</b> "+(w.bus?esc(w.bus):'<span class="muted">Sin bus</span>')+(w.tr?' · <span class="trn">Transfer aeropuerto</span>':"")).join("<br>")+
     ((r.buses||[]).length?'<br><span class="muted">Pagado: '+r.buses.map(b=>esc(b.n)+(b.q>1?" ×"+b.q:"")).join(" · ")+"</span>":"")}
-/* «Compartir grupo con: …» del Form 2 (al principio de Observaciones). Solo vale si el nombre coincide con un inscrito:
+/* Form 2: campo «¿El/la participante desea compartir grupo con algún amigo/a?» (antes, «Compartir grupo con: …» al principio de Observaciones, que se sigue leyendo de respaldo).
+   Solo vale si el nombre coincide con un inscrito:
    coincidencia clara = petición; parecido = se marca para confirmar a mano; «sí», «no», «TBC» y nombres sin inscrito se ignoran */
-const GRP_STOP=new Set("with his her their brother brothers sister sisters friend friends my our the and yes si sim no not compartir grupo con su sus mi hermano hermana hermanos hermanas primo prima amigo amiga amigos amigas que tambien se ha han inscrito inscrita en la las el los misma mismo modalidad semana semanas de del y e o or also too please tbc tbd ok vale".split(" "));
+const GRP_STOP=new Set("with his her their brother brothers sister sisters friend friends my our the and yes si sim no not compartir grupo con su sus mi hermano hermana hermanos hermanas primo prima amigo amiga amigos amigas mellizo mellizos mellizas gemelo gemelos gemelas twin twins we are is of in same group bedroom room share wants want quiere desea desean juntos junto coming from together possible posible if id identity card dni edad años equipo equipos juega que tambien se ha han inscrito inscrita en la las el los misma mismo modalidad semana semanas de del y e o or also too please tbc tbd ok vale".split(" "));
 function grpLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return d[a.length][b.length]}
 const GRP_CACHE=new WeakMap();
 function grupoMatch(r){if(GRP_CACHE.has(r))return GRP_CACHE.get(r);const res=grupoMatch0(r);GRP_CACHE.set(r,res);return res}
-function grupoMatch0(r){const m=/Compartir grupo con:\s*([^\n]*)/i.exec(String(r.d.Observaciones||""));if(!m)return [];
+const F2_GRP="El_la_participante_desea_compartir_grupo_con_alg_n";
+/* respuestas que no piden nada: sí, no, TBC, «no lo sé»… */
+const GRP_NONE=/^(s[ií]|sim|yes|y|no|non|nop|not|nope|tbc|tbd|n\/?a|-+|\.+|ninguno|nadie|ning[uú]n|(a[uú]n |todav[ií]a )?no (lo )?s[eé].*|just participating.*)[.!]?$/i;
+function grupoTxt(r){const v=String(r.d[F2_GRP]||"").trim();if(v)return v;const m=/Compartir grupo con:\s*([^\n]*)/i.exec(String(r.d.Observaciones||""));return m?m[1].trim():""}
+function grupoMatch0(r){const full=grupoTxt(r);if(!full||GRP_NONE.test(full))return [];const m=[null,full];const miss=[];
   const pool=(S.allRows||[]).filter(x=>String(x.id)!==String(r.id));const fam=r.d.Account_Name&&r.d.Account_Name.id;const out=[];
   m[1].split(/[,;\/&+]|\s+y\s+|\s+and\s+/i).forEach(part=>{const tk=attNameKey(part).split(" ").filter(w=>w.length>1&&!GRP_STOP.has(w));if(!tk.length)return;
     const c=[];pool.forEach(x=>{const xt=attNameKey(x.name).split(" ").filter(Boolean);if(!xt.length)return;
@@ -2999,11 +3014,13 @@ function grupoMatch0(r){const m=/Compartir grupo con:\s*([^\n]*)/i.exec(String(r
       else if(tk.length===1&&ex.length===1&&sameFam)k="ok";
       else if(ex.length+fz.length>=2||(ex.length===1&&sameFam)||(tk.length===1&&ex.length===1&&tk[0].length>=4&&xt.indexOf(tk[0])>0))k="pos";
       if(k)c.push({x,k,sc:(k==="ok"?10:0)+ex.length*2+fz.length})});
-    if(!c.length)return;c.sort((a,b)=>b.sc-a.sc);
+    if(!c.length){miss.push(part.trim());return}c.sort((a,b)=>b.sc-a.sc);
     const top=c.filter(y=>y.sc===c[0].sc);const ok=top[0].k==="ok"&&top.length===1;
     (ok?[top[0]]:c.slice(0,3)).forEach(y=>{if(!out.some(o=>o.id===y.x.id))out.push({id:y.x.id,name:y.x.name,code:y.x.code,kind:ok?"ok":"pos",txt:part.trim()})})});
+  /* lo que no se ha podido emparejar con nadie (solo nombres de pila, «con los de su equipo», niños no inscritos…): lo revisa el equipo */
+  if(miss.length)out.push({kind:"rev",txt:full,miss});
   return out}
-function grupoHtml(r){const g=grupoMatch(r);if(!g.length)return "";return g.map(o=>o.kind==="ok"?esc(o.name)+' <span class="muted">'+esc(o.code)+"</span>":'<span class="flag" title="Escribieron «'+esc(o.txt)+'»: confirmar a mano">Confirmar</span> ¿'+esc(o.name)+'? <span class="muted">escribieron «'+esc(o.txt)+"»</span>").join("<br>")}
+function grupoHtml(r){const g=grupoMatch(r);if(!g.length)return "";return g.map(o=>o.kind==="rev"?'<span class="flag" title="No se ha encontrado a quién se refieren: revisar a mano">Revisar</span> <span class="muted">escribieron «'+esc(o.txt)+"»</span>":o.kind==="ok"?esc(o.name)+' <span class="muted">'+esc(o.code)+"</span>":'<span class="flag" title="Escribieron «'+esc(o.txt)+'»: confirmar a mano">Confirmar</span> ¿'+esc(o.name)+'? <span class="muted">escribieron «'+esc(o.txt)+"»</span>").join("<br>")}
 function parseProduct(n){
   n=n||"";const m=/Campus Experience\s+(ONE|MAX|F)\s+(Media Jornada|Jornada Completa|Interno)/i.exec(n);
   if(!m)return null;return {prog:m[1].toUpperCase(),mod:m[2].replace(/\b\w/g,c=>c.toUpperCase()).replace("Media jornada","Media Jornada").replace("Jornada completa","Jornada Completa")};
@@ -3484,7 +3501,7 @@ function groupNames(n){if(eqCamp()){const key=eqKey(),pre=EQ.week.replace(":","-
   const prog=eqProgOf(),key=eqKey(),pre="w"+EQ.week+"-"+prog+"-";const used=new Set();
   Object.entries(EQ.docs).forEach(([k,d])=>{if(k!==key&&k.startsWith(pre)&&d&&d.groups)d.groups.forEach(g=>used.add(String(g.name||"")))});
   const free=(TEAM_DB[prog]||TEAM_DB.ONE).filter(x=>!used.has(x));const out=[];for(let i=0;i<n;i++)out.push(free[i]||("Grupo "+(i+1)));return out}
-const EQ={manual:false,lvl0:true,reqs:{},reqForm:false,week:0,ap:"ONE|Jornada Completa",mode:"board",sel:new Set(),focus:"",tq:"",docs:{},confirm:false,saving:false};
+const EQ={rqOpen:"",manual:false,lvl0:true,reqs:{},reqForm:false,week:0,ap:"ONE|Jornada Completa",mode:"board",sel:new Set(),focus:"",tq:"",docs:{},confirm:false,saving:false};
 const yearOf=r=>{const d=r.d.A_o_de_nacimiento;return d?parseInt(d.slice(0,4),10):null};
 const short=n=>{const p=String(n||"").trim().split(/\s+/);return p.length>2?p[0]+" "+p[1]:n};
 function eqKey(){return wkey(EQ.week,EQ.ap)}
@@ -3561,6 +3578,7 @@ function autoGroups(players,cap,maxT){
   const reqs=[];const fam={};
   players.forEach(r=>{const f=r.d.Account_Name&&r.d.Account_Name.id;if(f)(fam[f]=fam[f]||[]).push(r.id)});
   Object.values(fam).forEach(k=>{if(k.length>1)reqs.push(k)});
+  players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="ok"&&byId[o.id])reqs.push([r.id,o.id])}));
   ((EQ.reqs[eqKey()]||{}).items||[]).forEach(it=>{const k=(it.kids||[]).filter(id=>byId[id]);if(k.length>1)reqs.push(k)});
   const where=id=>ids.findIndex(t=>t.includes(id));
   reqs.forEach(k=>{
@@ -3744,9 +3762,14 @@ function reqDoc(k){return EQ.reqs[k||eqKey()]||{done:{},items:[]}}
 function reqItems(st,k){
   const out=[];const byFam={};
   st.players.forEach(r=>{const f=r.d.Account_Name&&r.d.Account_Name.id;if(f)(byFam[f]=byFam[f]||[]).push(r)});
-  Object.entries(byFam).forEach(([f,rs])=>{if(rs.length>1)out.push({id:"sib-"+f,kids:rs.map(r=>r.id),text:"Hermanos · "+txt(rs[0].d.Account_Name),src:"Automática"})});
-  /* compartir grupo (Form 2): solo con nombre que coincide con un inscrito; los parecidos se marcan para confirmar */
-  const seenPair=new Set();st.players.forEach(r=>grupoMatch(r).forEach(o=>{const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
+  /* parejas que el Form 2 ya pide juntar (nombre claro y los dos en esta semana y modalidad) */
+  const f2Pair=new Set();st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="ok"&&st.byId[o.id])f2Pair.add([String(r.id),String(o.id)].sort().join("|"))}));
+  /* hermanos de la misma cuenta de Familia: se juntan solos, salvo que el Form 2 ya los pida juntos (así no sale dos veces) */
+  Object.entries(byFam).forEach(([f,rs])=>{if(rs.length<2)return;const ids=rs.map(r=>String(r.id));
+    const covered=ids.every(a=>ids.some(b=>a!==b&&f2Pair.has([a,b].sort().join("|"))));
+    if(!covered)out.push({id:"sib-"+f,kids:rs.map(r=>r.id),text:"Hermanos · "+txt(rs[0].d.Account_Name),src:"Automática"})});
+  /* compartir grupo (Form 2): solo con nombre que coincide con un inscrito; los parecidos se marcan para confirmar; lo demás, a revisar a mano */
+  const seenPair=new Set();st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="rev"){out.push({id:"gr-"+r.id,kids:[r.id],chk:true,rev:true,text:"Revisar a mano: escribieron «"+o.txt+"»",src:"Form 2"});return}const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
     const here=!!st.byId[o.id];out.push({id:"g-"+r.id+"-"+o.id,kids:here?[r.id,o.id]:[r.id],chk:o.kind!=="ok",
       text:o.kind==="ok"?"Compartir grupo"+(here?"":" con "+o.name+" (no está en esta semana o modalidad)"):"Posible coincidencia: escribieron «"+o.txt+"» → ¿"+o.name+"?"+(here?"":" (otra semana o modalidad)")+". Confirmar a mano",src:"Form 2"})}));
   st.players.forEach(r=>{const t=REQ_FIELDS.map(f=>{const v=txt(r.d[f.z]);return v?f.l+": "+v:""}).filter(Boolean).join(" · ");if(t)out.push({id:"z-"+r.id,kids:[r.id],text:t,src:"Zoho"})});
@@ -3761,9 +3784,30 @@ async function reqSave(mut){
   if(!S.db){$("eqSave").textContent="No se puede guardar en esta vista";return}
   try{await saved("reqs:"+key,()=>S.db.collection("reqs").doc(key).set(cur),"solicitudes de equipos");$("eqSave").textContent="Guardado"}catch(e){$("eqSave").textContent="No se pudo guardar la solicitud. Vuelve a intentarlo."}
 }
+/* detalle de una solicitud: equipo de cada niño, años de nacimiento del equipo y si cabrían juntos (tamaño, edad y chica/chico solo) */
+function rqDetail(st,it){
+  const cap=capFor(EQ.week,eqProgOf());const yr=id=>{const r=st.byId[id];return r&&yearOf(r)||null};
+  const tkey=id=>teamIdx(st,id)||"u";const keys=[...new Set(it.kids.map(tkey))];
+  const tIds=k=>{if(k==="u")return st.unassigned.slice();const [gi,ti]=k.split(".").map(Number);return (st.groups[gi]&&st.groups[gi].teams[ti]||[]).slice()};
+  const tName=k=>{if(k==="u")return "Sin equipo";const [gi,ti]=k.split(".").map(Number);return teamLabel(st.groups[gi],ti)};
+  const yrs=ids=>{const c={};ids.forEach(id=>{const y=yr(id);if(y)c[y]=(c[y]||0)+1});return Object.keys(c).sort().map(y=>y+" ("+c[y]+")").join(" · ")||"—"};
+  const sex=ids=>{const f=ids.filter(id=>isF(st.byId[id])).length;return (ids.length-f)+" chicos · "+f+" chicas"};
+  let h='<div class="rqx">';
+  keys.forEach(k=>{const ids=tIds(k);const mine=it.kids.filter(id=>tkey(id)===k);
+    h+='<div class="rqt"><div class="rqtn"><b>'+esc(tName(k))+"</b>"+(k!=="u"?'<span class="muted">'+ids.length+" de "+cap+" · "+sex(ids)+"</span>":"")+"</div>"+
+      '<div class="rqty">Nacidos: '+esc(yrs(ids))+"</div>"+
+      '<div class="rqtk">'+mine.map(id=>"<span>"+esc(short(st.byId[id].name))+(yr(id)?' <i>'+yr(id)+"</i>":"")+"</span>").join("")+"</div></div>"});
+  if(it.kids.length>1&&keys.length>1){
+    const opts=keys.filter(k=>k!=="u").map(k=>{const cand=[...new Set(tIds(k).concat(it.kids))];const why=[];
+      if(cand.length>cap)why.push("quedarían "+cand.length+" y el máximo es "+cap);
+      const b=badSet(cand,st.byId);if(b.size)why.push("mezcla años de nacimiento ("+yrs(cand)+")");
+      const f=cand.filter(id=>isF(st.byId[id])).length,m=cand.length-f;if((f===1&&m>0)||(m===1&&f>0))why.push(f===1?"queda una chica sola":"queda un chico solo");
+      return why.length?'<li class="no">En '+esc(tName(k))+": no, "+esc(why.join(" y "))+"</li>":'<li class="ok">En '+esc(tName(k))+": sí, caben ("+cand.length+" de "+cap+")</li>"});
+    if(opts.length)h+='<ul class="rqok">'+opts.join("")+"</ul>"}
+  return h+"</div>"}
 function renderReqs(st){
   const box=$("eqReqs");const items=reqItems(st);const pend=items.filter(i=>!i.done).length;
-  const nm=id=>{const r=st.byId[id];return r?short(r.name):"—"};
+  const nm=id=>{const r=st.byId[id];if(!r)return "—";const y=yearOf(r);return short(r.name)+(y?" ("+y+")":"")};
   const tl=k=>{if(!k)return "Sin equipo";const [gi,ti]=k.split(".").map(Number);return teamLabel(st.groups[gi],ti)};
   let h='<div class="rqh"><h3>Solicitudes especiales</h3><span class="rqn">'+pend+'</span>'+(items.length?'<span class="sub">'+pend+" de "+items.length+" pendientes</span>":"")+'<button class="btn" type="button" data-rqnew>'+(EQ.reqForm?"Cerrar":"Añadir solicitud")+'</button></div><div class="eqalerts" id="eqAlertsIn" hidden></div>';
   if(EQ.reqForm){const opts=st.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+"</option>").join("");
@@ -3771,13 +3815,16 @@ function renderReqs(st){
   if(items.length){h+='<div class="rqlist">'+items.map(it=>{
     const teams=it.kids.map(id=>teamIdx(st,id));const together=it.kids.length>1&&teams.every(t=>t&&t===teams[0]);
     const where=it.kids.length>1?(together?'<span class="rs ok">Juntos en '+esc(tl(teams[0]))+"</span>":'<span class="rs no">Separados</span>'):'<span class="rs">'+esc(tl(teams[0]))+"</span>";
-    return '<div class="rqi'+(it.done?" done":"")+(it.chk?" chk":"")+'"><div class="rk"><b>'+(it.chk?'<span class="flag">Confirmar</span> ':"")+it.kids.map(nm).map(esc).join(" + ")+"</b><span>"+esc(it.text)+" · "+it.src+"</span></div>"+where+
-      '<span style="display:flex;gap:6px">'+(it.done?'<button class="btn" type="button" data-rqundo="'+esc(it.id)+'">Reabrir</button>':'<button class="btn donebtn" type="button" data-rqdone="'+esc(it.id)+'">Hecha</button>')+(it.src==="Manual"?'<button class="btn" type="button" data-rqdel="'+esc(it.id)+'">Quitar</button>':"")+"</span></div>"}).join("")+"</div>"}
+    const open=EQ.rqOpen===it.id;
+    return '<div class="rqi'+(it.done?" done":"")+(it.chk?" chk":"")+(open?" open":"")+'"><div class="rk" data-rqopen="'+esc(it.id)+'" role="button" tabindex="0" aria-expanded="'+open+'" title="Ver en qué equipos están"><b>'+(it.chk?'<span class="flag">'+(it.rev?"Revisar":"Confirmar")+"</span> ":"")+it.kids.map(nm).map(esc).join(" + ")+"</b><span>"+esc(it.text)+" · "+it.src+"</span></div>"+where+
+      '<span style="display:flex;gap:6px">'+(it.done?'<button class="btn" type="button" data-rqundo="'+esc(it.id)+'">Reabrir</button>':'<button class="btn donebtn" type="button" data-rqdone="'+esc(it.id)+'">Hecha</button>')+(it.src==="Manual"?'<button class="btn" type="button" data-rqdel="'+esc(it.id)+'">Quitar</button>':"")+"</span></div>"+(open?rqDetail(st,it):"")}).join("")+"</div>"}
   box.innerHTML=h;
   const st2={};items.forEach(it=>it.kids.forEach(id=>{const o=st2[id]=st2[id]||{n:0,d:0,t:[]};o.n++;if(it.done)o.d++;o.t.push(it.text+(it.done?" (hecha)":""))}));
   return st2;
 }
+$("eqReqs").addEventListener("keydown",e=>{const o=e.target.closest("[data-rqopen]");if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();o.click()}});
 $("eqReqs").addEventListener("click",e=>{
+  const op=e.target.closest("[data-rqopen]");if(op){EQ.rqOpen=EQ.rqOpen===op.dataset.rqopen?"":op.dataset.rqopen;renderEquipos();return}
   if(e.target.closest("[data-rqnew]")){EQ.reqForm=!EQ.reqForm;renderEquipos();return}
   if(e.target.closest("[data-rqsave]")){const a=$("rqA").value,b=$("rqB").value,t=$("rqT").value.trim();if(!a){$("rqA").focus();return}
     const kids=[a].concat(b&&b!==a?[b]:[]);EQ.reqForm=false;reqSave(d=>d.items.push({id:"m-"+Date.now().toString(36),kids,text:t||"Ir juntos"}));return}
