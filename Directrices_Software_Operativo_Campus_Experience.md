@@ -76,6 +76,7 @@ Documento vivo con las decisiones tomadas con Pau (director de Campus Experience
 - **Tipografías:**
   - Archivo itálica ancha (*wide*) para títulos y etiquetas.
   - Instrument Serif itálica para cifras grandes y textos destacados.
+  - En las filas de una lista (Devoluciones, Cancelaciones, Agentes, Ingresos) todos los importes van en la letra normal, en negrita y con los números alineados; la cursiva con remates queda para las cifras grandes de las cajas. Un importe que hay que destacar se resalta con tamaño y color, no cambiando de letra.
   - Helvetica / «RM Neue» para el texto corriente.
 - **Muy visual**, con el gris como color predominante.
 - **Inicio:** cajas con el título de cada apartado y su etiqueta de estado (*En uso* / *En preparación*), sin cifras ni descripciones. Se mantienen el titular «Campus Experience · Madrid 2027» y los detalles decorativos.
