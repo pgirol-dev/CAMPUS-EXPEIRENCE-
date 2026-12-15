@@ -120,6 +120,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .sede.soon{background:color-mix(in srgb,var(--color-panel) 70%,var(--color-bg))}
 .ce .citypills{display:flex;gap:6px;flex-wrap:wrap}
 .ce .citypills span{font-size:11.5px;font-weight:700;border:1px solid var(--color-border-line);border-radius:96px;padding:5px 11px}
+.ce .pill.sold{--pc:var(--pink);letter-spacing:.06em;text-transform:uppercase}.ce .sold-tag{display:inline-flex;align-items:center;margin:14px 0 0;padding:6px 14px;border-radius:96px;background:#ea456c;color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 20px rgba(234,69,108,.35)}.ce .sold-tag[hidden]{display:none}
 .ce .pill.gray{--pc:var(--c5)}.ce .pill.gold{--pc:var(--gold)}
 .ce .citygrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .ce .city h3{font-size:1.25rem;text-transform:uppercase}
@@ -1082,7 +1083,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
   <div class="hshade"></div>
   <div class="hmain wrap">
     <h1 class="wide htitle"><span id="ct1">Campus Experience</span><span class="yr serif" id="ct2">2027</span></h1>
-    <p class="csub serif" id="csub"></p>
+    <span class="sold-tag" id="sold-tag" hidden>Sold out</span><p class="csub serif" id="csub"></p>
     <div class="tiles">
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=n">—</b><div class="tl"><span class="wide">Jugadores</span><em class="serif">con pago · todas las sedes</em></div></article>
       <article class="tile"><b class="tn" id="k-sem3">—</b><div class="tl"><span class="wide">Registros</span><em class="serif">en total · uno por semana contratada</em></div></article>
@@ -1992,7 +1993,9 @@ const VIEW={
  ins:{h1:'Institucionales',s:'Yepes · Argés',eye:'Campus Experience · Institucionales',take:()=>''},
  aten:{h1:'Atención al público',s:'Call center',eye:'Campus Experience · Atención al público',take:()=>$('#take').dataset.aten||''},
  stor:{h1:'Storage',s:'Almacén',eye:'Campus Experience · Storage',take:()=>'Equipaciones necesarias de todas las sedes.'}};
-function setView(v,keepScroll){if(v==='aten'||v==='stor')v='home';root.dataset.view=v;const c=VIEW[v];const CT={home:'Campus Experience',madrid:VIEW.madrid.ct||'Madrid',nac:'Nacionales',ins:'Institucionales',aten:'Atención al público',stor:'Storage'};$('#ct1').textContent=CT[v];$('#ct2').style.display=v==='home'?'block':'none';$('#csub').textContent=v==='home'?'':c.take();$('#h1').firstChild.nodeValue=c.h1;$('#h1s').textContent=c.s;$('#eyebrow').textContent=c.eye;$('#take').textContent=c.take();
+/* sedes y municipios sin plazas: etiqueta «Sold out» en su tarjeta y en la cabecera de su panel */
+const SOLD=['yepes','arges'];
+function setView(v,keepScroll){if(v==='aten'||v==='stor')v='home';root.dataset.view=v;const c=VIEW[v];const CT={home:'Campus Experience',madrid:VIEW.madrid.ct||'Madrid',nac:'Nacionales',ins:'Institucionales',aten:'Atención al público',stor:'Storage'};$('#ct1').textContent=CT[v];$('#ct2').style.display=v==='home'?'block':'none';$('#csub').textContent=v==='home'?'':c.take();$('#h1').firstChild.nodeValue=c.h1;$('#h1s').textContent=c.s;$('#eyebrow').textContent=c.eye;$('#take').textContent=c.take();{const st=$('#sold-tag');if(st)st.hidden=!(v==='madrid'&&SOLD.includes(root.dataset.sede));}
   const pv=v==='madrid'&&root.dataset.sede&&!['madrid','stor'].includes(root.dataset.sede)?(INSK.includes(root.dataset.sede)?'ins':'nac'):v;root.querySelectorAll('.nav .tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===pv)));
   if(!keepScroll)window.scrollTo({top:0,behavior:'auto'});spy();}
 root.querySelectorAll('.nav .tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
@@ -2065,7 +2068,7 @@ function renderNac(G0){G0=G0||{grid:'#nac-grid',tot:'#nac-tot',keys:NAC,src:SEDE
     kp('var(--c5)','Pendiente de cobrar',eur(T.fact-T.cobr),pct(T.fact-T.cobr,T.fact)+' de la facturación'));
   const mx=Math.max(...S.map(s=>s.n),1);
   g.replaceChildren(...S.slice().sort((a,b)=>G0.open.includes(b.k)-G0.open.includes(a.k)).map(s=>{const b=document.createElement('button');b.type='button';b.className='nac-c';
-    const op=G0.open.includes(s.k);if(!op)b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+(op?'ok live-tag':'gray')+'">'+(op?'Abierta':'Próximamente')+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
+    const op=G0.open.includes(s.k),so=SOLD.includes(s.k);if(!op)b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+(so?'sold':op?'ok live-tag':'gray')+'">'+(so?'Sold out':op?'Abierta':'Próximamente')+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
     $('h3',b).textContent=SN[s.k];const bs=b.querySelectorAll('.nc-s b');bs[0].textContent=f(s.n);bs[1].textContent=eur(s.fact);$('.nc-b i',b).style.width=(s.n/mx*100)+'%';
     hover(b,SN[s.k]+': '+f(s.n)+' jugadores · '+eur(s.fact));b.onclick=()=>openSede(s.k);return b;}));
   const hc=root.querySelector('[data-go="'+G0.go+'"]');if(hc){const hb=$('.semnum b',hc);if(hb)hb.textContent=f(T.sem);}
