@@ -208,4 +208,4 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **«Nuevo pedido»** abre el formulario como una tarjeta en la parte de arriba de la lista. Al guardar, se convierte en la fila del pedido ya desplegada.
   - **Editar** un pedido se hace también dentro de su fila.
   - En **Pagos** funciona igual: el pedido se despliega debajo de su línea, dentro del proveedor.
-
+- **15/12 · Formulario de pedido:** «Nº de pedido del proveedor» y «Gastos de envío» indican «Opcional» dentro de la casilla. Todas las casillas de cada fila quedan alineadas y del mismo alto (también el precio junto a las tallas).
