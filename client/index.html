@@ -1899,7 +1899,15 @@ html.sb-min .sb-acts{display:none}
 .ad-leg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .ad-c{display:inline-block;min-width:46px;text-align:center;font-size:11px;font-weight:800;padding:4px 8px;border-radius:7px} .ad-c.l2{background:var(--pink);color:var(--on-hot)} .ad-c.l1{background:var(--navy);color:var(--navy-ink)} .ad-c.lp{background:color-mix(in srgb,var(--navy) 18%,transparent);color:var(--navy)} .ad-c.l0{color:var(--ink-3)}
 .ad-who-t{min-width:0!important} .ad-who-t th,.ad-who-t td{padding:7px 10px;text-align:center;white-space:nowrap} .ad-who-t thead th{font-size:11px;color:var(--ink-3)} .ad-who-t tbody th{text-align:left} .ad-who-t tbody th small{display:block;font-size:10.5px;color:var(--pink);font-weight:800}
-.ad-who-t tbody tr{cursor:pointer} .ad-who-t tbody tr:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)}
+.ad-who-t tbody tr:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)}
+.ad-wbar{position:sticky;top:8px;z-index:3} .ad-wbt{display:flex;gap:8px}
+.ad-who-t td{position:relative} button.ad-c{border:0;font:inherit;font-size:11px;font-weight:800;cursor:pointer} button.ad-c.l0{background:transparent} button.ad-c:hover,button.ad-c.on{box-shadow:0 0 0 2px var(--ink)} button.ad-c:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.ad-who-t td .ad-dot{margin-left:5px}
+.ad-wm{position:absolute;z-index:5;top:calc(100% - 4px);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:96px;background:var(--surface);box-shadow:var(--shadow-lg,0 8px 24px rgba(0,0,0,.18))}
+.ad-wm button{border:0;background:transparent;border-radius:96px;padding:6px 10px;font:700 11px var(--f-body);color:var(--ink);cursor:pointer;white-space:nowrap} .ad-wm button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.ad-wm button[aria-pressed="true"].l0{background:var(--ink);color:var(--bg)} .ad-wm button[aria-pressed="true"].l1{background:var(--navy);color:var(--navy-ink)} .ad-wm button[aria-pressed="true"].l2{background:var(--pink);color:var(--on-hot)}
+.ad-wn{all:unset;cursor:pointer;text-align:left} .ad-wn:hover b{text-decoration:underline} .ad-wn:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.ad-who-t tbody tr{cursor:default}
 .ad-df{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--bg)}
 .ad-df .sp{flex:1}
 .ad-err{padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:13px}
@@ -8808,7 +8816,7 @@ if(ACL){
 }
 
 /* ===== ADMINISTRACIÓN DE USUARIOS (solo administrador, servidor propio) ===== */
-const AD={dopen:new Set(),wdep:"",fdep:"",users:[],catalog:(ACL&&ACL.catalog)||[],zoho:null,zq:"",q:"",tab:"users",audit:null,ed:null,err:"",loading:false};
+const AD={wp:{},wcell:"",wbusy:false,dopen:new Set(),wdep:"",fdep:"",users:[],catalog:(ACL&&ACL.catalog)||[],zoho:null,zq:"",q:"",tab:"users",audit:null,ed:null,err:"",loading:false};
 const LV=["Sin acceso","Ver","Editar"];
 const iniOf=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
 const ago=iso=>{if(!iso)return "Nunca";const d=(Date.now()-new Date(iso))/60000;if(d<1)return "Ahora";if(d<60)return "Hace "+Math.round(d)+" min";if(d<1440)return "Hace "+Math.round(d/60)+" h";if(d<2880)return "Ayer";return new Date(iso).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"2-digit"})};
@@ -8870,12 +8878,19 @@ function adMatrix(E){const P=E.perms,O=E.orig||{};const chg=k=>(+P[k]||0)!==(+O[
     +(E.admin?'<p class="ad-hint">Un administrador ve y edita todo, y gestiona usuarios.</p>':'<p class="ad-hint">«Ver»: puede consultar pero no cambiar nada. «Editar»: puede modificar. Pulsa en un departamento para elegir subdepartamento por subdepartamento. '+SENS_IC+" = datos sensibles.</p>");
   return h}
 /* pestaña «Quién tiene acceso»: usuarios × departamentos (o × subdepartamentos de uno) */
+/* la tabla se edita: se pincha una casilla y se elige Sin acceso / Ver / Editar; los cambios quedan pendientes (AD.wp) hasta «Guardar cambios» */
+const adWP=u=>AD.wp[u.id]||u.perms||{};
 function adWho(){const T=ptTree();const d=T.find(x=>x.l===AD.wdep);const cols=d?d.c:T;const us=AD.users.filter(u=>u.active).sort((a,b)=>(b.admin-a.admin)||a.name.localeCompare(b.name,"es"));
+  const nP=Object.keys(AD.wp).length;
   let h='<div class="ad-wsel"><span class="sub">Ver por:</span><button type="button" class="ad-wb" data-adw="" aria-pressed="'+!d+'">Todos los departamentos</button>'+T.map(x=>'<button type="button" class="ad-wb" data-adw="'+esc(x.l)+'" aria-pressed="'+(d===x)+'">'+esc(x.l)+"</button>").join("")+"</div>";
-  h+='<div class="ad-leg"><span class="ad-c l2">Editar</span><span class="ad-c l1">Ver</span><span class="ad-c lp">Parcial</span><span class="ad-c l0">—</span><span class="sub">Pasa el ratón por una casilla para ver el detalle; pulsa en una persona para cambiar sus accesos.</span></div>';
-  h+='<div class="tablebox"><table class="ad-who-t"><thead><tr><th>Usuario</th>'+cols.map(c=>"<th>"+esc(c.l)+(ptSens(c)?SENS_IC:"")+"</th>").join("")+"</tr></thead><tbody>"+us.map(u=>"<tr data-aded=\""+u.id+'"><th><b>'+esc(u.name)+"</b>"+(u.admin?'<small>Administrador</small>':"")+"</th>"+cols.map(c=>{const st=ptState(u.perms,ptKeys(c),u.admin);
-      const det=u.admin?"Administrador: todo":c.c?c.c.map(x=>x.l+": "+ptTxt(ptState(u.perms,ptKeys(x))).toLowerCase()).join(" · "):ptTxt(st);
-      return '<td><span class="ad-c l'+(st.lv===-1?"p":st.lv)+'" title="'+esc(u.name+" · "+c.l+" — "+det)+'">'+(st.lv===2?"Editar":st.lv===1?"Ver":st.lv===-1?st.n+"/"+st.t:"—")+"</span></td>"}).join("")+"</tr>").join("")+"</tbody></table></div>";
+  h+='<div class="ad-leg"><span class="ad-c l2">Editar</span><span class="ad-c l1">Ver</span><span class="ad-c lp">Parcial</span><span class="ad-c l0">—</span><span class="sub">Pulsa una casilla para cambiar el acceso'+(d?"":" a todo el departamento")+'; pulsa el nombre para abrir la ficha completa.</span></div>';
+  if(nP)h+='<div class="ad-chg ad-wbar"><span><b>'+nP+"</b> "+(nP===1?"persona con cambios sin guardar":"personas con cambios sin guardar")+' (casillas marcadas con <i class="ad-dot"></i>)</span><span class="ad-wbt"><button type="button" class="btn" data-adwundo>Deshacer</button><button type="button" class="btn ad-new" data-adwsave'+(AD.wbusy?" disabled":"")+">"+(AD.wbusy?"Guardando…":"Guardar cambios")+"</button></span></div>";
+  h+='<div class="tablebox"><table class="ad-who-t"><thead><tr><th>Usuario</th>'+cols.map(c=>"<th>"+esc(c.l)+(ptSens(c)?SENS_IC:"")+"</th>").join("")+"</tr></thead><tbody>"+us.map(u=>"<tr><th><button type=\"button\" class=\"ad-wn\" data-aded=\""+u.id+'"><b>'+esc(u.name)+"</b></button>"+(u.admin?'<small>Administrador</small>':"")+"</th>"+cols.map((c,ci)=>{const P=adWP(u),ks=ptKeys(c);const st=ptState(P,ks,u.admin);
+      const det=u.admin?"Administrador: todo":c.c?c.c.map(x=>x.l+": "+ptTxt(ptState(P,ptKeys(x))).toLowerCase()).join(" · "):ptTxt(st);
+      const chg=!u.admin&&AD.wp[u.id]&&ks.some(k=>(+P[k]||0)!==(+(u.perms||{})[k]||0));const me=AD.wcell===u.id+"|"+ci;
+      const lbl=st.lv===2?"Editar":st.lv===1?"Ver":st.lv===-1?st.n+"/"+st.t:"—";
+      return '<td>'+(u.admin?'<span class="ad-c l2" title="'+esc(u.name+" · "+det)+'">'+lbl+"</span>":'<button type="button" class="ad-c l'+(st.lv===-1?"p":st.lv)+(me?" on":"")+'" data-adwc="'+u.id+"|"+ci+'" title="'+esc(u.name+" · "+c.l+" — "+det)+'" aria-haspopup="true" aria-expanded="'+me+'">'+lbl+"</button>"+(chg?'<i class="ad-dot"></i>':"")+
+        (me?'<span class="ad-wm" role="menu">'+[0,1,2].map(l=>'<button type="button" role="menuitem" class="l'+l+'" data-adwl="'+l+'" aria-pressed="'+(st.lv===l)+'">'+LV[l]+"</button>").join("")+"</span>":""))+"</td>"}).join("")+"</tr>").join("")+"</tbody></table></div>";
   return h}
 function adRender(){const box=$("view-admin");if(!box||box.hidden&&curView()!=="admin")return;
   const us=AD.users,act=us.filter(u=>u.active).length,adm=us.filter(u=>u.admin&&u.active).length,off=us.length-act;
@@ -8909,8 +8924,20 @@ function adRender(){const box=$("view-admin");if(!box||box.hidden&&curView()!=="
 }
 $("view-admin").addEventListener("change",e=>{if(e.target.id==="adF"){AD.fdep=e.target.value;adRender()}});
 $("view-admin").addEventListener("input",e=>{if(e.target.id==="adQ"){AD.q=e.target.value;const pos=e.target.selectionStart;adRender();const i=$("adQ");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}});
+document.addEventListener("click",e=>{if(AD.wcell&&!e.target.closest(".ad-who-t")){AD.wcell="";adRender()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&AD.wcell){AD.wcell="";adRender()}});
+window.addEventListener("beforeunload",e=>{if(Object.keys(AD.wp||{}).length){e.preventDefault();e.returnValue=""}});
 $("view-admin").addEventListener("click",async e=>{let b;
-  if((b=e.target.closest("[data-adw]"))){AD.wdep=b.dataset.adw;adRender();return}
+  if((b=e.target.closest("[data-adw]"))){AD.wdep=b.dataset.adw;AD.wcell="";adRender();return}
+  if((b=e.target.closest("[data-adwc]"))){AD.wcell=AD.wcell===b.dataset.adwc?"":b.dataset.adwc;adRender();return}
+  if((b=e.target.closest("[data-adwl]"))){const [uid,ci]=AD.wcell.split("|");const u=AD.users.find(x=>String(x.id)===uid);const T=ptTree();const d=T.find(x=>x.l===AD.wdep);const c=(d?d.c:T)[+ci];
+    if(u&&c){const P=Object.assign({},adWP(u));const l=+b.dataset.adwl;ptKeys(c).forEach(k=>{if(l)P[k]=l;else delete P[k]});
+      const same=Object.keys(Object.assign({},P,u.perms||{})).every(k=>(+P[k]||0)===(+(u.perms||{})[k]||0));if(same)delete AD.wp[u.id];else AD.wp[u.id]=P}
+    AD.wcell="";adRender();return}
+  if(e.target.closest("[data-adwundo]")){AD.wp={};AD.wcell="";adRender();return}
+  if(e.target.closest("[data-adwsave]")){if(AD.wbusy)return;AD.wbusy=true;adRender();let ok=0,bad=[];
+    for(const [id,P] of Object.entries(AD.wp)){try{await window.CE_API("PATCH","/api/admin/users/"+id,{perms:P});ok++;delete AD.wp[id]}catch(x){const u=AD.users.find(y=>String(y.id)===id);bad.push((u?u.name:id)+": "+x.message)}}
+    AD.wbusy=false;if(bad.length){AD.err="No se pudieron guardar: "+bad.join(" · ")}toast(ok?"Accesos guardados ("+ok+(ok===1?" persona":" personas")+")":"No se guardó nada");await adLoad();return}
   if((b=e.target.closest("[data-adtab]"))){AD.tab=b.dataset.adtab;if(AD.tab==="audit"){AD.audit=null;adRender();try{AD.audit=(await window.CE_API("GET","/api/admin/audit?limit=200")).items}catch(x){AD.audit=[];AD.err=x.message}}
     if(AD.tab==="backup"){AD.backup=null;adRender();try{AD.backup=await window.CE_API("GET","/api/admin/backup")}catch(x){AD.backup={};AD.err=x.message}}adRender();return}
   if((b=e.target.closest("[data-bkrun]"))){b.disabled=true;b.textContent="Haciendo la copia…";try{AD.backup=await window.CE_API("POST","/api/admin/backup/run");toast(AD.backup.err?"La copia ha fallado":"Copia hecha")}catch(x){toast(x.message)}adRender();return}
