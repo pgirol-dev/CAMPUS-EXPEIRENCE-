@@ -3035,8 +3035,11 @@ const F2_GRP="El_la_participante_desea_compartir_grupo_con_alg_n";
 /* respuestas que no piden nada: sí, no, TBC, «no lo sé»… */
 const GRP_NONE=/^(s[ií]|sim|yes|y|no|non|nop|not|nope|tbc|tbd|n\/?a|-+|\.+|ninguno|nadie|ning[uú]n|(a[uú]n |todav[ií]a )?no (lo )?s[eé].*|just participating.*)[.!]?$/i;
 function grupoTxt(r){const v=String(r.d[F2_GRP]||"").trim();if(v)return v;const m=/Compartir grupo con:\s*([^\n]*)/i.exec(String(r.d.Observaciones||""));return m?m[1].trim():""}
+/* «hueco» de un niño: semana (o sede, en nacionales e institucionales) y modalidad. Solo se sugiere juntar a quien comparte alguno */
+function grpSlots(x){return new Set((x.weeks||[]).map(w=>(x.camp?"c:"+x.camp:"w"+w.n)+"|"+w.prog+"|"+w.mod))}
 function grupoMatch0(r){const full=grupoTxt(r);if(!full||GRP_NONE.test(full))return [];const m=[null,full];const miss=[];
   const pool=(S.allRows||[]).filter(x=>String(x.id)!==String(r.id));const fam=r.d.Account_Name&&r.d.Account_Name.id;const out=[];
+  const mine=grpSlots(r);const shares=x=>[...grpSlots(x)].some(k=>mine.has(k));
   m[1].split(/[,;\/&+]|\s+y\s+|\s+and\s+/i).forEach(part=>{const tk=attNameKey(part).split(" ").filter(w=>w.length>1&&!GRP_STOP.has(w));if(!tk.length)return;
     const c=[];pool.forEach(x=>{const xt=attNameKey(x.name).split(" ").filter(Boolean);if(!xt.length)return;
       const ex=tk.filter(w=>xt.includes(w)),fz=tk.filter(w=>!xt.includes(w)&&w.length>=4&&xt.some(y=>y.length>=4&&grpLev(w,y)<=(w.length>6?2:1)));
@@ -3044,14 +3047,16 @@ function grupoMatch0(r){const full=grupoTxt(r);if(!full||GRP_NONE.test(full))ret
       if(ex.length>=2&&ex.length>=Math.min(tk.length,xt.length))k="ok";
       else if(tk.length===1&&ex.length===1&&sameFam)k="ok";
       else if(ex.length+fz.length>=2||(ex.length===1&&sameFam)||(tk.length===1&&ex.length===1&&tk[0].length>=4&&xt.indexOf(tk[0])>0))k="pos";
+      /* las sugerencias (nombre incompleto o parecido) solo entre niños de la misma semana y modalidad; el nombre completo exacto se avisa siempre */
+      if(k==="pos"&&!shares(x))k=null;
       if(k)c.push({x,k,sc:(k==="ok"?10:0)+ex.length*2+fz.length})});
     if(!c.length){miss.push(part.trim());return}c.sort((a,b)=>b.sc-a.sc);
     const top=c.filter(y=>y.sc===c[0].sc);const ok=top[0].k==="ok"&&top.length===1;
-    (ok?[top[0]]:c.slice(0,3)).forEach(y=>{if(!out.some(o=>o.id===y.x.id))out.push({id:y.x.id,name:y.x.name,code:y.x.code,kind:ok?"ok":"pos",txt:part.trim()})})});
+    (ok?[top[0]]:c.slice(0,12)).forEach(y=>{if(!out.some(o=>o.id===y.x.id))out.push({id:y.x.id,name:y.x.name,code:y.x.code,kind:ok?"ok":"pos",txt:part.trim()})})});
   /* lo que no se ha podido emparejar con nadie (solo nombres de pila, «con los de su equipo», niños no inscritos…): lo revisa el equipo */
   if(miss.length)out.push({kind:"rev",txt:full,miss});
   return out}
-function grupoHtml(r){const t=grupoTxt(r);if(!t)return "";const g=grupoMatch(r).filter(o=>o.kind!=="rev");const rev=grupoMatch(r).some(o=>o.kind==="rev");
+function grupoHtml(r){const t=grupoTxt(r);if(!t)return "";let np=0;const g=grupoMatch(r).filter(o=>o.kind==="ok"||(o.kind==="pos"&&++np<=3));const rev=grupoMatch(r).some(o=>o.kind==="rev");
   /* lo que escribió la familia, tal cual; debajo, con quién se ha emparejado (o «Confirmar» / «Revisar») */
   return '<span class="muted">«'+esc(t)+'»</span>'+g.map(o=>"<br>"+(o.kind==="ok"?esc(o.name)+' <span class="muted">'+esc(o.code)+"</span>":'<span class="flag" title="Escribieron «'+esc(o.txt)+'»: confirmar a mano">Confirmar</span> ¿'+esc(o.name)+'?')).join("")+
     (rev?'<br><span class="flag" title="No se ha encontrado a quién se refieren">Revisar</span> <span class="muted">a mano</span>':"")}
@@ -3865,8 +3870,8 @@ function reqItems(st,k){
     const covered=ids.every(a=>ids.some(b=>a!==b&&f2Pair.has([a,b].sort().join("|"))));
     if(!covered)out.push({id:"sib-"+f,kids:rs.map(r=>r.id),text:"Hermanos · "+txt(rs[0].d.Account_Name),src:"Automática"})});
   /* compartir grupo (Form 2): solo con nombre que coincide con un inscrito; los parecidos se marcan para confirmar; lo demás, a revisar a mano */
-  const seenPair=new Set();st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="rev"){out.push({id:"gr-"+r.id,kids:[r.id],chk:true,rev:true,text:"Revisar a mano: escribieron «"+o.txt+"»",src:"Form 2"});return}const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
-    const here=!!st.byId[o.id];out.push({id:"g-"+r.id+"-"+o.id,kids:here?[r.id,o.id]:[r.id],chk:o.kind!=="ok",
+  const seenPair=new Set(),posN={};st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="rev"){out.push({id:"gr-"+r.id,kids:[r.id],chk:true,rev:true,text:"Revisar a mano: escribieron «"+o.txt+"»",src:"Form 2"});return}const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
+    const here=!!st.byId[o.id];if(o.kind==="pos"){if(!here)return;const pk="p|"+r.id+"|"+o.txt;posN[pk]=(posN[pk]||0)+1;if(posN[pk]>3)return}out.push({id:"g-"+r.id+"-"+o.id,kids:here?[r.id,o.id]:[r.id],chk:o.kind!=="ok",
       text:o.kind==="ok"?"Compartir grupo"+(here?"":" con "+o.name+" (no está en esta semana o modalidad)"):"Posible coincidencia: escribieron «"+o.txt+"» → ¿"+o.name+"?"+(here?"":" (otra semana o modalidad)")+". Confirmar a mano",src:"Form 2"})}));
   st.players.forEach(r=>{const t=REQ_FIELDS.map(f=>{const v=txt(r.d[f.z]);return v?f.l+": "+v:""}).filter(Boolean).join(" · ");if(t)out.push({id:"z-"+r.id,kids:[r.id],text:t,src:"Zoho"})});
   (reqDoc(k).items||[]).forEach(it=>{const kids=(it.kids||[]).filter(id=>st.byId[id]);if(kids.length)out.push({id:it.id,kids,text:it.text||"Ir juntos",src:"Manual"})});
