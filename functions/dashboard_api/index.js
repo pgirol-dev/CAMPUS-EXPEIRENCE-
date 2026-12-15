@@ -14,6 +14,8 @@
      POST /api/dashboard/refresh      vuelve a leer Zoho ahora (botón «Actualizar»; cabecera X-CE)
      GET  /api/residencias            bloqueos y asignaciones de las residencias (UAM y UEM)
      PUT  /api/residencias            guardarlos (administradores y personas autorizadas; cabecera X-CE)
+     GET  /api/sedes-estado           estado de cada sede nacional e institucional (Abierta, Sold out, Cerrada, Próximamente)
+     PUT  /api/sedes-estado           cambiarlo (solo el administrador principal; cabecera X-CE)
 */
 "use strict";
 const crypto = require("crypto");
@@ -146,6 +148,9 @@ const readJson = req => new Promise((resolve, reject) => {
 });
 
 /* sesión del software operativo (campus_api la crea, la renueva y comprueba Zoho cada 30 min) */
+/* estado de las sedes: lo cambia solo el administrador principal (CE_SUPERADMINS; si no está configurada, los administradores) */
+const SE_V = ["abierta", "soldout", "cerrada", "proximamente"];
+function seClean(m) { const o = {}; if (m && typeof m === "object") Object.keys(m).slice(0, 100).forEach(k => { if (/^[a-z0-9_-]{1,40}$/.test(k) && SE_V.includes(m[k])) o[k] = m[k]; }); return o; }
 async function sessionOf(req, st) {
   const tok = cookies(req)[COOKIE]; if (!tok || tok.length < 40) return null;
   const s = await st.sessions.get(sha(tok)); if (!s) return null;
@@ -160,7 +165,7 @@ async function sessionOf(req, st) {
   const sup = CFG.supers.length ? CFG.supers.includes(String(u.email || "").toLowerCase()) : bool(u.is_admin);
   const campus = sup || !isl || (Array.isArray(isl.depts) && isl.depts.includes("campus"));
   const zohoOk = now - (+s.zoho_checked_at || 0) < 12 * 3600000;
-  return { u, mustChange: bool(u.must_change), campusOk: campus && zohoOk };
+  return { u, sup, mustChange: bool(u.must_change), campusOk: campus && zohoOk };
 }
 
 async function handle(req, res) {
@@ -213,6 +218,23 @@ async function handle(req, res) {
     cfg.updated_at = new Date().toISOString(); cfg.updated_by = S.u.name || S.u.email || "";
     await st.docs.put("resid", "cfg", cfg, S.u.id);
     try { await st.audit.add({ ts: cfg.updated_at, user_id: S.u.id, email: S.u.email, action: "residencias_editadas", detail: "bloqueos y asignaciones", ip: ipOf(req) }); } catch (e) {}
+    return send(res, 200, { ok: true, cfg });
+  }
+
+  /* --- estado de cada sede (nacionales e institucionales): lo ve todo el equipo y solo lo cambia el administrador principal --- */
+  if (p === "/api/sedes-estado" && (M === "GET" || M === "PUT")) {
+    const S = await sessionOf(req, st); if (!S) return fail(res, 401, "Sesión caducada. Vuelve a entrar."); if (!S.campusOk) return fail(res, 403, "Entra en Campus Experience para ver el dashboard.");
+    const raw = (await st.docs.list("sedes_estado")).cfg || {};
+    const cfg = { estados: seClean(raw.estados), updated_at: raw.updated_at || "", updated_by: raw.updated_by || "" };
+    if (M === "GET") return send(res, 200, { cfg, canEdit: !!S.sup });
+    if (req.headers["x-ce"] !== "1") return fail(res, 403, "Petición no permitida");
+    const o = req.headers.origin; if (o && CFG.origins.length && !CFG.origins.includes(o)) return fail(res, 403, "Origen no permitido");
+    if (!S.sup) return fail(res, 403, "Solo el administrador puede cambiar el estado de las sedes.");
+    const b = await readJson(req);
+    cfg.estados = seClean(b.estados);
+    cfg.updated_at = new Date().toISOString(); cfg.updated_by = S.u.name || S.u.email || "";
+    await st.docs.put("sedes_estado", "cfg", cfg, S.u.id);
+    try { await st.audit.add({ ts: cfg.updated_at, user_id: S.u.id, email: S.u.email, action: "estado_sedes", detail: Object.keys(cfg.estados).map(k => k + "=" + cfg.estados[k]).join(", ").slice(0, 400), ip: ipOf(req) }); } catch (e) {}
     return send(res, 200, { ok: true, cfg });
   }
 

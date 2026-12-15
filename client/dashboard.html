@@ -120,6 +120,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .sede.soon{background:color-mix(in srgb,var(--color-panel) 70%,var(--color-bg))}
 .ce .citypills{display:flex;gap:6px;flex-wrap:wrap}
 .ce .citypills span{font-size:11.5px;font-weight:700;border:1px solid var(--color-border-line);border-radius:96px;padding:5px 11px}
+.ce .se-ed{margin:0 0 14px}.ce .se-btn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border-radius:96px;border:1px solid var(--line,rgba(15,33,69,.18));background:transparent;color:inherit;cursor:pointer}.ce .se-btn[aria-expanded="true"]{background:var(--blue,#0f2145);color:#fff;border-color:transparent}.ce .se-btn:focus-visible,.ce .se-seg button:focus-visible{outline:2px solid #ea456c;outline-offset:2px}.ce .se-pan{margin-top:12px;padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--blue,#0f2145) 5%,transparent);border:1px solid color-mix(in srgb,var(--blue,#0f2145) 12%,transparent)}.ce .se-pan[hidden]{display:none}.ce .se-rows{display:grid;gap:10px}.ce .se-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.ce .se-row b{font-size:15px}.ce .se-seg{display:inline-flex;gap:4px;padding:3px;border-radius:96px;background:color-mix(in srgb,var(--blue,#0f2145) 8%,transparent)}.ce .se-seg button{font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border:0;border-radius:96px;background:transparent;color:inherit;cursor:pointer}.ce .se-seg button[aria-pressed="true"]{background:#fff;color:#0f2145;box-shadow:0 1px 4px rgba(15,33,69,.18)}.ce .se-seg button[data-v="soldout"][aria-pressed="true"]{background:#ea456c;color:#fff}.ce .se-msg{margin:12px 0 0;font-size:12px;opacity:.75}
 .ce .pill.sold{--pc:var(--pink);letter-spacing:.06em;text-transform:uppercase}.ce .sold-tag{display:inline-flex;align-items:center;margin:14px 0 0;padding:6px 14px;border-radius:96px;background:#ea456c;color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 20px rgba(234,69,108,.35)}.ce .sold-tag[hidden]{display:none}
 .ce .pill.gray{--pc:var(--c5)}.ce .pill.gold{--pc:var(--gold)}
 .ce .citygrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
@@ -1993,9 +1994,19 @@ const VIEW={
  ins:{h1:'Institucionales',s:'Yepes · Argés',eye:'Campus Experience · Institucionales',take:()=>''},
  aten:{h1:'Atención al público',s:'Call center',eye:'Campus Experience · Atención al público',take:()=>$('#take').dataset.aten||''},
  stor:{h1:'Storage',s:'Almacén',eye:'Campus Experience · Storage',take:()=>'Equipaciones necesarias de todas las sedes.'}};
-/* sedes y municipios sin plazas: etiqueta «Sold out» en su tarjeta y en la cabecera de su panel */
+/* estado de cada sede (nacionales e institucionales): Abierta, Sold out, Cerrada o Próximamente.
+   Lo cambia solo el administrador desde el propio dashboard («Cambiar estado de las sedes») y se guarda en el software operativo.
+   Mientras no se haya guardado nada, se usan estas listas: OPEN/OPENI abiertas y SOLD sin plazas. */
+const OPEN=['andorra','valencia','malaga','alicante','torrevieja','almeria'];
+const OPENI=['yepes','arges'];
 const SOLD=['yepes','arges'];
-function setView(v,keepScroll){if(v==='aten'||v==='stor')v='home';root.dataset.view=v;const c=VIEW[v];const CT={home:'Campus Experience',madrid:VIEW.madrid.ct||'Madrid',nac:'Nacionales',ins:'Institucionales',aten:'Atención al público',stor:'Storage'};$('#ct1').textContent=CT[v];$('#ct2').style.display=v==='home'?'block':'none';$('#csub').textContent=v==='home'?'':c.take();$('#h1').firstChild.nodeValue=c.h1;$('#h1s').textContent=c.s;$('#eyebrow').textContent=c.eye;$('#take').textContent=c.take();{const st=$('#sold-tag');if(st)st.hidden=!(v==='madrid'&&SOLD.includes(root.dataset.sede));}
+const SE={API:'/server/dashboard_api/api/sedes-estado',m:{},can:false,demo:!!window.CE_ESTADO_DEMO,cfg:{}};
+const SE_L={abierta:'Abierta',soldout:'Sold out',cerrada:'Cerrada',proximamente:'Próximamente'};
+const SE_P={abierta:'ok live-tag',soldout:'sold',cerrada:'gray',proximamente:'gray'};
+const SE_R={abierta:0,soldout:1,cerrada:2,proximamente:3};
+function seOf(k){const v=SE.m[k];if(SE_L[v])return v;if(SOLD.includes(k))return 'soldout';return OPEN.includes(k)||OPENI.includes(k)?'abierta':'proximamente';}
+function seTag(){const t=$('#sold-tag');if(!t)return;const v=seOf(root.dataset.sede||'');const on=root.dataset.view==='madrid'&&root.dataset.sede!=='madrid'&&(v==='soldout'||v==='cerrada');t.hidden=!on;t.textContent=v==='cerrada'?'Inscripciones cerradas':'Sold out';}
+function setView(v,keepScroll){if(v==='aten'||v==='stor')v='home';root.dataset.view=v;const c=VIEW[v];const CT={home:'Campus Experience',madrid:VIEW.madrid.ct||'Madrid',nac:'Nacionales',ins:'Institucionales',aten:'Atención al público',stor:'Storage'};$('#ct1').textContent=CT[v];$('#ct2').style.display=v==='home'?'block':'none';$('#csub').textContent=v==='home'?'':c.take();$('#h1').firstChild.nodeValue=c.h1;$('#h1s').textContent=c.s;$('#eyebrow').textContent=c.eye;$('#take').textContent=c.take();seTag();
   const pv=v==='madrid'&&root.dataset.sede&&!['madrid','stor'].includes(root.dataset.sede)?(INSK.includes(root.dataset.sede)?'ins':'nac'):v;root.querySelectorAll('.nav .tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===pv)));
   if(!keepScroll)window.scrollTo({top:0,behavior:'auto'});spy();}
 root.querySelectorAll('.nav .tab').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
@@ -2055,7 +2066,6 @@ function grpShow(g){const k=GSEL[g];const keys=g==='nac'?NAC:INSK;if(!keys.lengt
   const kb=$('#kits .bh p');if(kb)kb.textContent=(k==='all'?(g==='nac'?'Suma de todas las sedes nacionales':'Suma de todos los municipios institucionales'):SN[k])+': resumen, pedido semana a semana y desglose por talla. Con esto se hace el pedido.';}
 function go(v){if(v==='stor')v='home';if(v==='madrid')useSede('madrid');setView(v);if(v==='nac')requestAnimationFrame(()=>{try{if(!NM_Z)drawMuniAll();}catch(e){console.error(e);}});}
 {const bk=$('#back-nac');if(bk)bk.onclick=()=>go('nac');}
-const OPEN=['andorra','valencia','malaga','alicante','torrevieja','almeria'];
 function renderNac(G0){G0=G0||{grid:'#nac-grid',tot:'#nac-tot',keys:NAC,src:SEDES,open:OPEN,go:'nac',kind:'sedes nacionales'};const g=$(G0.grid),t=$(G0.tot);if(!g||!t)return;
   const st=k=>{const D=G0.src[k];const K=Object.fromEntries((D.kpis||[]).map(r=>[r.metric,+r.value]));return{k,n:K.n||0,hoy:K.hoy||0,fact:K.fact||0,cobr:K.cobr||0,sem:d3.sum((D.dims||[]).filter(r=>r.dim==='campwk'),r=>+r.count)};};
   const S=G0.keys.map(st),T={};['n','hoy','fact','cobr','sem'].forEach(x=>T[x]=d3.sum(S,s=>s[x]));
@@ -2067,15 +2077,33 @@ function renderNac(G0){G0=G0||{grid:'#nac-grid',tot:'#nac-tot',keys:NAC,src:SEDE
     kp('var(--green)','Cobrado',eur(T.cobr),pct(T.cobr,T.fact)+' de la facturación'),
     kp('var(--c5)','Pendiente de cobrar',eur(T.fact-T.cobr),pct(T.fact-T.cobr,T.fact)+' de la facturación'));
   const mx=Math.max(...S.map(s=>s.n),1);
-  g.replaceChildren(...S.slice().sort((a,b)=>G0.open.includes(b.k)-G0.open.includes(a.k)).map(s=>{const b=document.createElement('button');b.type='button';b.className='nac-c';
-    const op=G0.open.includes(s.k),so=SOLD.includes(s.k);if(!op)b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+(so?'sold':op?'ok live-tag':'gray')+'">'+(so?'Sold out':op?'Abierta':'Próximamente')+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
+  g.replaceChildren(...S.slice().sort((a,b)=>SE_R[seOf(a.k)]-SE_R[seOf(b.k)]).map(s=>{const b=document.createElement('button');b.type='button';b.className='nac-c';
+    const sv=seOf(s.k);if(sv==='cerrada'||sv==='proximamente')b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+SE_P[sv]+'">'+SE_L[sv]+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
     $('h3',b).textContent=SN[s.k];const bs=b.querySelectorAll('.nc-s b');bs[0].textContent=f(s.n);bs[1].textContent=eur(s.fact);$('.nc-b i',b).style.width=(s.n/mx*100)+'%';
     hover(b,SN[s.k]+': '+f(s.n)+' jugadores · '+eur(s.fact));b.onclick=()=>openSede(s.k);return b;}));
   const hc=root.querySelector('[data-go="'+G0.go+'"]');if(hc){const hb=$('.semnum b',hc);if(hb)hb.textContent=f(T.sem);}
   VIEW[G0.go].take=()=>f(T.n)+' jugadores y '+eur(T.fact)+' de facturación en '+G0.keys.length+' '+G0.kind+'.';
 }
-const OPENI=['yepes','arges'];
-try{renderNac();renderNac({grid:'#ins-grid',tot:'#ins-tot',keys:INSK,src:INSS,open:OPENI,go:'ins',kind:'municipios institucionales'});stPick();}catch(e){console.error(e);}
+function seGrids(){renderNac();renderNac({grid:'#ins-grid',tot:'#ins-tot',keys:INSK,src:INSS,open:OPENI,go:'ins',kind:'municipios institucionales'});seEditor('#nac-grid',NAC);seEditor('#ins-grid',INSK);seTag();}
+/* editor del estado (solo el administrador): botón encima de cada lista de sedes que abre un selector por sede */
+function seEditor(gs,keys){const g=$(gs);if(!g)return;let w=g.parentElement.querySelector('.se-ed');
+  if(!SE.can||!keys.length){if(w)w.remove();return;}
+  if(!w){w=mk('<button type="button" class="se-btn" aria-expanded="false">Cambiar estado de las sedes</button><div class="se-pan" hidden><div class="se-rows"></div><p class="se-msg" aria-live="polite"></p></div>','se-ed');g.parentElement.insertBefore(w,g);
+    const bt=$('.se-btn',w),pn=$('.se-pan',w);bt.onclick=()=>{const o=pn.hidden;pn.hidden=!o;bt.setAttribute('aria-expanded',String(o));};}
+  $('.se-rows',w).replaceChildren(...keys.slice().sort((a,b)=>SN[a].localeCompare(SN[b],'es')).map(k=>{const r=mk('<b></b><div class="se-seg" role="group"></div>','se-row');$('b',r).textContent=SN[k];const sg=$('.se-seg',r);sg.setAttribute('aria-label','Estado de '+SN[k]);
+    Object.keys(SE_L).forEach(v=>{const x=document.createElement('button');x.type='button';x.dataset.v=v;x.textContent=SE_L[v];x.setAttribute('aria-pressed',String(seOf(k)===v));x.onclick=()=>seSet(k,v);sg.appendChild(x);});return r;}));
+  seMsg();}
+function seMsg(t){const c=SE.cfg||{};const who=c.updated_at?'Último cambio el '+new Date(c.updated_at).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(c.updated_by?' por '+c.updated_by:''):'Solo tú puedes cambiarlo. El equipo ve el estado en cada tarjeta.';
+  root.querySelectorAll('.se-msg').forEach(m=>m.textContent=t||who);}
+async function seSet(k,v){if(seOf(k)===v)return;const prev=Object.assign({},SE.m);SE.m[k]=v;seGrids();
+  if(SE.demo){seMsg('Demo: el cambio no se guarda');return;}seMsg('Guardando…');
+  try{const r=await fetch(SE.API,{method:'PUT',credentials:'same-origin',headers:{'X-CE':'1','Content-Type':'application/json'},body:JSON.stringify({estados:SE.m})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('error '+r.status));SE.cfg=j.cfg||{};SE.m=Object.assign({},SE.cfg.estados||{});seGrids();seMsg('Guardado');setTimeout(()=>seMsg(),2500);}
+  catch(e){SE.m=prev;seGrids();seMsg('No se ha guardado: '+e.message);}}
+async function seInit(){if(SE.demo){SE.can=true;}else{try{const r=await fetch(SE.API,{credentials:'same-origin',cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);SE.cfg=j.cfg||{};SE.m=Object.assign({},SE.cfg.estados||{});SE.can=!!j.canEdit;}catch(e){}}
+  try{seGrids();}catch(e){console.error(e);}}
+try{seGrids();stPick();}catch(e){console.error(e);}
+seInit();
 
 // navegación y tema
 const links=[...root.querySelectorAll('.nav a')];
