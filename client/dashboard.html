@@ -1371,7 +1371,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
     <div class="card wkcard only-mad"><div class="head"><div><h3>Jugadores por semana de campus</h3><p class="n" id="wk-n">Jugadores con esa semana contratada</p></div><div class="wkstar" id="wk-star"></div></div><div class="cols xl" id="c-wk" data-source="dims"></div></div>
     <div class="grid ex2">
       <div class="card"><h3>Edad de los jugadores</h3><p class="n" id="age-n">Jugadores por edad</p><div class="agelist" id="c-age" data-source="dims"></div></div>
-      <div class="card"><h3>Nacionalidades</h3><p class="n" id="nat-n">Top 10 por número de jugadores</p><div class="natbox" id="b-nat" data-source="dims"></div></div>
+      <div class="card"><h3>País de residencia</h3><p class="n" id="nat-n">Top 10 por número de jugadores, según la dirección (no el pasaporte)</p><div class="natbox" id="b-nat" data-source="dims"></div></div>
     </div>
     <div class="card"><h3>Género y posición</h3><div class="gpbox" id="s-gp" data-source="dims"></div></div>
     <div class="card only-mad mapcard" id="mapa-es">
@@ -2273,7 +2273,7 @@ dash.onData(()=>{
   const wbest=wk.filter(a=>a.v===wmx).map(a=>wkS(a.l)).join(' · ');
   $('#wk-star').innerHTML='<b></b><span></span>';$('#wk-star b').textContent=wbest||'–';$('#wk-star span').textContent='más demandada · '+f(wmx)+' jugadores';
   $('#wk-n').textContent='Jugadores con esa semana contratada · '+f(wtot)+' registros en total';
-  natcards($('#b-nat'),dimRows(dm,'nat').filter(r=>r.l!=='N/D').slice(0,10));
+  natcards($('#b-nat'),dimRows(dm,'pais').filter(r=>r.l!=='ND').slice(0,10));
   const MODC={'ONE - Media Jornada':col(0),'ONE - Jornada Completa':col(1),'MAX - Interno':col(2),'MAX - Jornada Completa':col(3),'ONE - Interno':col(4),'Varias':col(5)};
   moneyPanels(dm,D);
   const capt=(id,nid,rows,ph,phTxt)=>{const tot=d3.sum(rows,r=>r.v)||1;const real=rows.filter(r=>r.l!==ph);const no=(rows.find(r=>r.l===ph)||{v:0}).v;

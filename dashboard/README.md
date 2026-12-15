@@ -144,6 +144,7 @@ Después de cualquier cambio: subir a GitHub (`main`). Se despliega solo en Cata
 ## Reglas de los datos (validadas)
 - **Conceptos (desde el 13 nov):** **jugador** = persona física inscrita con pago (antes «inscripción», «participante» o «registro de jugador»); **registro** = cada semana contratada (antes «semana contratada»). Un jugador con 3 semanas son 1 jugador y 3 registros. En las sedes nacionales cada inscripción es una semana: 1 jugador = 1 registro.
 - Solo inscripciones con pago: se excluyen Unpaid, Cancelled, Refund, Trash y Reservation Payment Completed. Layout ISL - Real Madrid y Ano_Campus = 2027.
+- **Ubicación = dirección de residencia (desde el 15 dic):** todos los mapas y la tarjeta «País de residencia» de Perfil (antes «Nacionalidades») salen de la dirección postal del contacto (país, código postal, provincia y ciudad), nunca del pasaporte (`Nationality`). Así se ve de dónde vienen los jugadores aunque tengan otro pasaporte.
 - Modalidad y semanas: de las líneas del subformulario «Campus y servicios extra», no de los campos Weeks/Tipo_Modalidad.
 - Sedes nacionales: cada inscripción es una semana; los productos llevan la ciudad al final («… Jornada Completa Andorra»).
 - Sedes: abiertas Andorra, Valencia, Málaga, Alicante (desde el 11 nov), Torrevieja y Almería (desde el 13 nov). Institucionales abiertos: Yepes y Argés (desde el 24 nov). Ya no queda ninguna «Próximamente» (la lista `OPEN` está en `template_natv.html`). Para abrir una sede, añadirla a `OPEN` y regenerar.
