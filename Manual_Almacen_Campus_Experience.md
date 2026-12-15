@@ -203,3 +203,9 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **Precio distinto por talla** (opcional): precio general y, si hace falta, uno por talla. En la ficha y en las descargas, precio e importe talla por talla; en Inventario, cada precio entra como su propia partida.
   - Botón **Configuración** en Entradas (panel a la derecha, como en Necesidades) con los **Proveedores**; quien edita Entradas puede añadirlos y cambiarlos.
   - **Desplegables** de todo el software integrados en el diseño (mismo fondo, borde y flecha), nunca el cuadro blanco del navegador.
+- **15/12 (tarde) · Entradas sin panel lateral:**
+  - Al pulsar un pedido, **la fila se despliega hacia abajo** dentro de la lista con toda su ficha (datos, productos, entregas, reclamaciones, pago, cierre, historial). Pulsando otra vez la fila se recoge. Solo hay un pedido abierto a la vez.
+  - **«Nuevo pedido»** abre el formulario como una tarjeta en la parte de arriba de la lista. Al guardar, se convierte en la fila del pedido ya desplegada.
+  - **Editar** un pedido se hace también dentro de su fila.
+  - En **Pagos** funciona igual: el pedido se despliega debajo de su línea, dentro del proveedor.
+

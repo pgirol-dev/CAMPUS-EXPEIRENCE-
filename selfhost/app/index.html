@@ -2236,8 +2236,8 @@ table.lginv tr.gh td{background:var(--surface-2)!important;font-family:var(--f-w
 .e2add{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700} .e2add select{max-width:420px}
 .e2err{color:var(--pink);font-weight:800;margin:0}
 .e2lbl{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}
-.e2pt{min-width:0!important;width:100%;border-collapse:collapse;font-size:13px} .e2pt th,.e2pt td{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums} .e2pt th:first-child,.e2pt td:first-child{text-align:left}
-.e2pt thead th{font-size:11px;color:var(--ink-3)} .e2pg{cursor:pointer;border-top:1px solid var(--line)} .e2pg:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)} .e2pg .chv{display:inline-flex;margin-right:6px;transition:transform .2s;color:var(--ink-3)} .e2pg.open .chv{transform:rotate(90deg)}
+.e2pt{min-width:0!important;width:100%;border-collapse:collapse;font-size:13px} .e2pt>*>tr>th,.e2pt>*>tr>td{padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums} .e2pt>*>tr>th:first-child,.e2pt>*>tr>td:first-child{text-align:left}
+.e2pt>thead th{font-size:11px;color:var(--ink-3)} .e2pg{cursor:pointer;border-top:1px solid var(--line)} .e2pg:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)} .e2pg .chv{display:inline-flex;margin-right:6px;transition:transform .2s;color:var(--ink-3)} .e2pg.open .chv{transform:rotate(90deg)}
 .e2pp{cursor:pointer;font-size:12.5px;color:var(--ink-2)} .e2pp td:first-child{padding-left:34px} .e2pp small{display:block;font-size:11px;color:var(--ink-3)} .e2pp:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)}
 .e2mny{margin-bottom:10px}
 @media (max-width:900px){.lgped.e2row{grid-template-columns:1fr auto}}
@@ -2584,6 +2584,24 @@ select:disabled{cursor:default;opacity:.6}
 select option,select optgroup{background:var(--surface);color:var(--ink)}
 .pl select,.btg2 select,.bed select{padding-right:18px!important;background-position:right 5px center!important;background-size:9px!important}
 .bed select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+.e2item{display:flex;flex-direction:column;border-radius:8px}
+.e2item.open{background:var(--surface-2);box-shadow:0 0 0 1px var(--line),var(--shadow)}
+.e2item.open>.lgped{border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--navy) 7%,var(--surface-2))}
+.e2item>.lgped .e2chv{display:none}
+.lgped.e2row{position:relative;padding-right:40px}
+.lgped.e2row::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.e2item.open>.lgped.e2row::after{transform:translateY(-30%) rotate(-135deg)}
+.e2exp.lgpanel{position:static;width:auto!important;max-width:none;height:auto;box-shadow:none;background:transparent;display:block;overflow:visible;border-top:1px solid var(--line)}
+.e2exp.lgpanel .lgpb{overflow:visible}
+.e2exp .e2fh{display:none} .e2exp .lgph{align-items:center;padding:12px 18px} .e2exp .lgph>.e2fh+*{margin-left:auto}
+.e2item,.e2pp{scroll-margin-top:76px} .e2pp{scroll-margin-top:110px}
+.e2dl input[type=date]{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:600 13px var(--f-body);color:var(--ink)}
+.e2item.new{border:1.5px dashed color-mix(in srgb,var(--pink) 55%,var(--line))}
+.e2item.new>.e2exp{border-top:0}
+@media (prefers-reduced-motion:no-preference){.e2exp{animation:e2open .22s cubic-bezier(.2,.7,.2,1)}@keyframes e2open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}
+.e2xr>td{padding:0 0 10px!important;text-align:left!important}
+.e2xr .e2exp{background:var(--surface-2);border-radius:8px;box-shadow:0 0 0 1px var(--line);margin:0 4px}
+.e2pp.open{background:color-mix(in srgb,var(--navy) 8%,transparent)}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -2857,8 +2875,6 @@ select option,select optgroup{background:var(--surface);color:var(--ink)}
     <aside class="lgdrawer" id="lgEntCfg" hidden aria-label="Configuración de Entradas"><div class="lgdh"><h3>Configuración de Entradas</h3><button type="button" class="lgdx" id="lgEntCfgX" aria-label="Cerrar">×</button></div><div id="lgEntCfgB" class="stack"></div></aside>
     <div class="filters" id="lgEntFilt"><div class="seg" id="lgEntF" role="group" aria-label="Estado"></div><input type="search" id="lgEntQ" placeholder="Buscar pedido, proveedor, nº de pedido o factura, producto" aria-label="Buscar"><select id="lgEntProv" aria-label="Proveedor"></select><span class="count" id="lgEntCount"></span></div>
     <div id="lgEntList" class="stack"></div>
-    <div class="incscrim" id="lgPedScrim" hidden></div>
-    <aside class="incpanel lgpanel lgpedpanel" id="lgPedPanel" role="dialog" aria-modal="true" aria-label="Pedido" hidden></aside>
     <div class="hmodal" id="e2Dl" hidden><div class="hmbox" role="dialog" aria-modal="true" aria-labelledby="e2DlT"><b id="e2DlT" class="wide">Descargar</b>
       <div class="dlopts"><button type="button" class="dlopt" data-e2fmt="pdf" aria-pressed="false"><b>PDF</b><small>Para enviar o imprimir</small></button><button type="button" class="dlopt" data-e2fmt="xlsx" aria-pressed="false"><b>Excel</b><small>Para trabajar con los datos</small></button></div>
       <div class="hmact"><button class="btn" type="button" id="e2DlX">Cancelar</button><button class="btn primary" type="button" id="e2DlGo" disabled>Descargar</button></div></div></div>
@@ -8116,18 +8132,21 @@ async function e2Put(id,p,txt,msg){const by=await e2Me();p=JSON.parse(JSON.strin
 function renderLgEnt(){if($("view-lgent").hidden)return;const P=Object.values(LG.ped);const ed=lgCan("entradas");LG.ent.tab=LG.ent.tab||"ped";
   $("lgEntNew").hidden=!ed;$("lgEntTabs").innerHTML=[["ped","Pedidos"],["pag","Pagos"]].map(([k,l])=>'<button type="button" data-e2tab="'+k+'" aria-pressed="'+(LG.ent.tab===k)+'">'+l+"</button>").join("");
   $("lgEntFilt").hidden=LG.ent.tab!=="ped";
-  if(LG.ent.tab==="pag"){$("lgEntList").innerHTML=e2PagosHtml();lgPedPanelRender();return}
+  if(LG.ent.tab==="pag"){if(LG.pf2&&LG.pf2.mode==="new")LG.pf2=null;$("lgEntList").innerHTML=e2PagosHtml();lgPedPanelRender(true);return}
   const provs=[...new Set((lgCfg().provs||[]).concat(P.map(p=>p.prov)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   $("lgEntProv").innerHTML='<option value="">Todos los proveedores</option>'+provs.map(p=>'<option'+(LG.ent.prov===p?" selected":"")+">"+esc(p)+"</option>").join("");
   const F=[["open","Abiertos"],["closed","Revisados"],["all","Todos"]];if(LG.ent.f==="recibido")LG.ent.f="closed";
   $("lgEntF").innerHTML=F.map(([k,l])=>'<button type="button" data-lgef="'+k+'" aria-pressed="'+(LG.ent.f===k)+'">'+l+"</button>").join("");
   const q=LG.ent.q.trim().toLowerCase();
-  const L=P.filter(p=>{const closed=e2V2(p)?!!p.revisado:p.st==="recibido";return (LG.ent.f==="all"||(LG.ent.f==="closed"?closed:!closed))&&(!LG.ent.prov||p.prov===LG.ent.prov)&&
+  const OK=e2OpenKey();
+  const L=P.filter(p=>{if(p.id===OK)return true;const closed=e2V2(p)?!!p.revisado:p.st==="recibido";return (LG.ent.f==="all"||(LG.ent.f==="closed"?closed:!closed))&&(!LG.ent.prov||p.prov===LG.ent.prov)&&
       (!q||[p.prov,p.nombre,p.ref,p.fact,p.by,p.nota].concat((p.lines||[]).map(l=>e2V2(p)?e2PName(l.pid):(LG.arts[l.a]||{}).n)).join(" ").toLowerCase().includes(q))})
     .sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||"")));
   const tot=r2(L.reduce((a,p)=>a+(e2V2(p)?e2Calc(p).neto:lgPedTot(p)),0));
   $("lgEntCount").textContent=L.length+(L.length===1?" pedido":" pedidos")+(tot?" · "+eur(tot):"");
-  $("lgEntList").innerHTML=L.length?'<div class="lgpeds">'+L.map(p=>{
+  const NEW=OK==="new"?'<div class="e2item open new">'+e2Slot("new")+"</div>":"";
+  const WR=(p,row)=>'<div class="e2item'+(p.id===OK?" open":"")+'">'+row.replace('data-lgped=','aria-expanded="'+(p.id===OK)+'" data-lgped=')+(p.id===OK?e2Slot(p.id):"")+"</div>";
+  $("lgEntList").innerHTML=L.length||NEW?'<div class="lgpeds">'+NEW+L.map(p=>WR(p,(()=>{
       if(!e2V2(p))return '<button type="button" class="lgped e2row st-old" data-lgped="'+esc(p.id)+'"><span class="lgpv"><b>'+esc(p.prov)+"</b><small>"+esc(lgDt(p.fecha))+'</small></span><span class="lgpl">Pedido con el formato antiguo<small>Ábrelo para borrarlo</small></span><span></span><span class="lgpc">'+(lgPedTot(p)?eur(lgPedTot(p)):"")+'</span><span class="lgps"><em class="lgst">Antiguo</em></span></button>';
       const c=e2Calc(p);const pc=c.ord?Math.round(c.del/c.ord*100):0;
       const fecha=c.st==="pedido"||c.st==="parcial"?(p.prev?"Previsto "+lgDt(p.prev):"Sin previsión"):"Recibido "+lgDt(c.lastRec&&c.lastRec.at);
@@ -8135,9 +8154,9 @@ function renderLgEnt(){if($("view-lgent").hidden)return;const P=Object.values(LG
         '<span class="lgpl">'+esc(lgDt(p.fecha))+(p.by?" · "+esc(p.by):"")+"<small>"+esc(fecha)+"</small></span>"+
         '<span class="e2bar"><span class="lgpbar" aria-hidden="true"><i style="width:'+pc+'%"></i></span><small>'+lgN(c.del)+" de "+lgN(c.ord)+" uds</small></span>"+
         '<span class="lgpc">'+eur(c.neto)+"</span>"+
-        '<span class="lgps"><em class="lgst e2st-'+c.st+'">'+E2_ST[c.st]+"</em>"+(c.porRev?'<em class="e2fl">Por revisar</em>':"")+(c.recA?'<em class="e2fl bad">En reclamación</em>':"")+(p.pag?'<em class="lgpag ok">Pagado</em>':'<em class="lgpag">Sin pagar</em>')+"</span></button>"}).join("")+"</div>"
+        '<span class="lgps"><em class="lgst e2st-'+c.st+'">'+E2_ST[c.st]+"</em>"+(c.porRev?'<em class="e2fl">Por revisar</em>':"")+(c.recA?'<em class="e2fl bad">En reclamación</em>':"")+(p.pag?'<em class="lgpag ok">Pagado</em>':'<em class="lgpag">Sin pagar</em>')+"</span></button>"})())).join("")+"</div>"
     :'<div class="eqempty"><h3 class="wide" style="margin:0">'+(P.length?"Ningún pedido con estos filtros":"Todavía no hay pedidos")+"</h3>"+(P.length?"":'<p>Pulsa «Nuevo pedido». Los productos tienen que estar creados en Inventario.</p>')+"</div>";
-  lgPedPanelRender()}
+  lgPedPanelRender(true)}
 /* ---- Pagos por proveedor ---- */
 function e2PagRows(){const temp=LG.ent.ptemp||"";const by={};Object.values(LG.ped).filter(e2V2).filter(p=>!temp||String(p.temp||"")===temp).forEach(p=>{const c=e2Calc(p);
   const g=by[p.prov]=by[p.prov]||{prov:p.prov,n:0,tot:0,pag:0,ab:0,P:[]};g.n++;g.tot+=c.neto;g.ab+=c.abono;if(p.pag)g.pag+=c.neto;g.P.push({p,c})});
@@ -8149,16 +8168,20 @@ function e2PagosHtml(){const G=e2PagRows();const ys=[...new Set(Object.values(LG
   if(!G.length)return h+'<div class="eqempty"><h3 class="wide" style="margin:0">Todavía no hay pedidos</h3></div>';
   h+='<div class="tablebox"><table class="e2pt"><thead><tr><th>Proveedor</th><th>Pedidos</th><th>Gastado</th><th>Abonado</th><th>Pagado</th><th>Pendiente de pagar</th></tr></thead><tbody>'+
     G.map(g=>{const op=LG.ent.popen===g.prov;return '<tr class="e2pg'+(op?" open":"")+'" data-e2pg="'+esc(g.prov)+'"><th><span class="chv">'+CHEV+"</span>"+esc(g.prov)+"</th><td>"+g.n+"</td><td>"+eur(g.tot)+"</td><td>"+(g.ab?eur(g.ab):"—")+"</td><td>"+eur(g.pag)+'</td><td class="'+(g.pend>0?"e2due":"")+'">'+eur(g.pend)+"</td></tr>"+
-      (op?g.P.map(({p,c})=>'<tr class="e2pp" data-lgped="'+esc(p.id)+'"><td>'+esc(p.nombre||"")+"<small>"+esc(lgDt(p.fecha))+(p.fact?" · factura "+esc(p.fact):"")+"</small></td><td>"+E2_ST[c.st]+"</td><td>"+eur(c.neto)+"</td><td>"+(c.abono?eur(c.abono):"—")+"</td><td>"+(p.pag?"Sí"+(p.pagAt?" · "+esc(lgDt(p.pagAt)):""):"No")+"</td><td>"+(p.pag?"—":eur(c.neto))+"</td></tr>").join(""):"")}).join("")+"</tbody></table></div>";
+      (op?g.P.map(({p,c})=>{const o=e2OpenKey()===p.id;return '<tr class="e2pp'+(o?" open":"")+'" aria-expanded="'+o+'" data-lgped="'+esc(p.id)+'"><td>'+esc(p.nombre||"")+"<small>"+esc(lgDt(p.fecha))+(p.fact?" · factura "+esc(p.fact):"")+"</small></td><td>"+E2_ST[c.st]+"</td><td>"+eur(c.neto)+"</td><td>"+(c.abono?eur(c.abono):"—")+"</td><td>"+(p.pag?"Sí"+(p.pagAt?" · "+esc(lgDt(p.pagAt)):""):"No")+"</td><td>"+(p.pag?"—":eur(c.neto))+"</td></tr>"+(o?'<tr class="e2xr"><td colspan="6">'+e2Slot(p.id)+"</td></tr>":"")}).join(""):"")}).join("")+"</tbody></table></div>";
   return h}
 /* ---- ficha del pedido ---- */
-function lgPedPanelRender(){const pn=$("lgPedPanel"),sc=$("lgPedScrim");const F=LG.pf2;const p=LG.ped[LG.pedPanel];
-  if(!F&&!p){pn.hidden=true;sc.hidden=true;e2DlRender();return}pn.hidden=false;sc.hidden=false;
+function e2OpenKey(){const F=LG.pf2;if(F)return F.mode==="new"?"new":F.id;return LG.ped[LG.pedPanel]?LG.pedPanel:""}
+function e2Slot(k){return '<div id="lgPedPanel" class="lgpanel lgpedpanel e2exp" data-k="'+esc(k)+'" role="region" aria-label="Pedido"></div>'}
+function lgPedPanelRender(fromList){const k=e2OpenKey();let pn=$("lgPedPanel");
+  if(!fromList&&(pn?pn.dataset.k!==k:!!k)){renderLgEnt();return}
+  if(!pn||!k){e2DlRender();return}
+  const F=LG.pf2;const p=LG.ped[LG.pedPanel];
   if(F){pn.innerHTML=e2FormHtml(F);e2DlRender();return}
   const ed=lgCan("entradas");
-  if(!e2V2(p)){pn.innerHTML='<div class="lgph"><div><b class="wide">'+esc(p.prov)+'</b><span class="sub">Pedido con el formato antiguo ('+esc(lgDt(p.fecha))+')</span></div><button class="btn" type="button" data-lgpx>Cerrar</button></div><div class="lgpb"><p>Este pedido se hizo con la versión anterior de Entradas (artículos sueltos, sin productos del Inventario). Ya no se puede trabajar con él: bórralo y créalo de nuevo si hace falta.</p>'+(ed?'<div class="hea"><button class="btn ad-danger" type="button" data-e2del>'+(LG.e2delAsk?"Pulsa otra vez para borrar":"Borrar pedido")+"</button></div>":"")+"</div>";e2DlRender();return}
+  if(!e2V2(p)){pn.innerHTML='<div class="lgph"><div class="e2fh"><b class="wide">'+esc(p.prov)+'</b><span class="sub">Pedido con el formato antiguo ('+esc(lgDt(p.fecha))+')</span></div><button class="btn" type="button" data-lgpx>Cerrar</button></div><div class="lgpb"><p>Este pedido se hizo con la versión anterior de Entradas (artículos sueltos, sin productos del Inventario). Ya no se puede trabajar con él: bórralo y créalo de nuevo si hace falta.</p>'+(ed?'<div class="hea"><button class="btn ad-danger" type="button" data-e2del>'+(LG.e2delAsk?"Pulsa otra vez para borrar":"Borrar pedido")+"</button></div>":"")+"</div>";e2DlRender();return}
   const c=e2Calc(p);const dis=ed?"":" disabled";
-  let h='<div class="lgph"><div><b class="wide">'+esc(p.nombre||"")+'</b><span class="sub">'+esc(p.prov||"")+(p.ref?" · nº de pedido "+esc(p.ref):"")+' · <span class="e2st-'+c.st+' e2chip">'+E2_ST[c.st]+"</span>"+(c.porRev?' <span class="e2fl">Por revisar</span>':"")+(c.recA?' <span class="e2fl bad">En reclamación</span>':"")+'</span></div><span class="e2acts">'+
+  let h='<div class="lgph"><div class="e2fh"><b class="wide">'+esc(p.nombre||"")+'</b><span class="sub">'+esc(p.prov||"")+(p.ref?" · nº de pedido "+esc(p.ref):"")+' · <span class="e2st-'+c.st+' e2chip">'+E2_ST[c.st]+"</span>"+(c.porRev?' <span class="e2fl">Por revisar</span>':"")+(c.recA?' <span class="e2fl bad">En reclamación</span>':"")+'</span></div><span class="e2acts">'+
     (ed&&!p.revisado?'<button class="btn" type="button" data-e2edit>Editar pedido</button>':"")+(S.dl?'<button class="btn" type="button" data-e2dl="ped">Descargar</button>':"")+'<button class="btn" type="button" data-lgpx>Cerrar</button></span></div><div class="lgpb">';
   const recBy=(p.ent||[]).map(e=>e.by).filter(Boolean);
   h+='<dl class="e2dl">'+[["Proveedor",esc(p.prov||"")],["Nombre del pedido",esc(p.nombre||"")],["Nº de pedido del proveedor",esc(p.ref||"—")],["Temporada",esc(p.temp||"—")],
@@ -8249,7 +8272,7 @@ async function e2Save(){const F=LG.pf2;if(!F||F.busy)return;const d=e2Clean(F.d)
   if(F.mode==="edit"){const o=LG.ped[F.id];const c0=e2Calc(o);for(const r of c0.rows){const l=o.lines[r.li];const nl=d.lines.find(x=>x.pid===l.pid);for(const [t,x] of Object.entries(r.t)){if(x.d>0&&(!nl||(nl.q[t]||0)<x.d)){F.err="No puedes pedir menos de lo que ya ha llegado: "+e2PName(l.pid)+(t?" talla "+t:"")+" ("+x.d+")";lgPedPanelRender();return}}}}
   F.busy=true;F.err="";lgPedPanelRender();const by=await e2Me();
   try{if(F.mode==="new"){const id="p"+Date.now().toString(36);const p=Object.assign({},d,{v:2,fecha:e2Today(),by,byId:S.me||"",ent:[],recl:[],pag:false,pagAt:"",fact:"",revisado:null,createdAt:new Date().toISOString()});
-      const ok=await e2Put(id,p,"Pedido creado: "+d.lines.length+(d.lines.length===1?" producto":" productos")+" · "+eur(e2Calc(p).total),"Pedido guardado");if(!ok){F.busy=false;lgPedPanelRender();return}LG.pf2=null;LG.pedPanel=id}
+      const ok=await e2Put(id,p,"Pedido creado: "+d.lines.length+(d.lines.length===1?" producto":" productos")+" · "+eur(e2Calc(p).total),"Pedido guardado");if(!ok){F.busy=false;lgPedPanelRender();return}LG.pf2=null;LG.pedPanel=id;setTimeout(e2ScrollOpen,0)}
     else{const o=LG.ped[F.id];const ch=[];[["prov","proveedor"],["nombre","nombre"],["ref","nº de pedido"],["temp","temporada"],["prev","previsión"],["ivaM","IVA"],["ivaP","% de IVA"],["envio","envío"]].forEach(([k,l])=>{if(String(o[k]??"")!==String(d[k]??""))ch.push(l)});
       /* las líneas se reordenan para que las entregas y reclamaciones sigan apuntando al mismo producto */
       const map={};o.lines.forEach((l,i)=>{map[i]=d.lines.findIndex(x=>x.pid===l.pid)});
@@ -8298,14 +8321,17 @@ function e2DlData(kind,fmt){if(kind==="ped"){const p=LG.ped[LG.pedPanel];const c
 function e2DlRender(){const m=$("e2Dl");const D=LG.e2dl;m.hidden=!D;if(!D)return;
   $("e2DlT").textContent=D.kind==="ped"?"Descargar el desglose del pedido":"Descargar los pagos a proveedores";
   m.querySelectorAll("[data-e2fmt]").forEach(b=>b.setAttribute("aria-pressed",String(D.fmt===b.dataset.e2fmt)));$("e2DlGo").disabled=!D.fmt||D.busy;$("e2DlGo").textContent=D.busy?"Preparando…":"Descargar"}
+function e2ScrollOpen(focus){requestAnimationFrame(()=>{const pn=$("lgPedPanel");if(!pn)return;const it=pn.closest(".e2item,.e2xr");const tg=(it&&it.previousElementSibling&&it.classList.contains("e2xr"))?it.previousElementSibling:(it||pn);
+  tg.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});if(focus){const i=pn.querySelector("select,input");if(i)i.focus({preventScroll:true})}})}
 /* ---- eventos ---- */
 document.addEventListener("click",async e=>{let b;const t=e.target;if(!t.closest("#view-lgent"))return;const ed=lgCan("entradas");
   if((b=t.closest("[data-e2tab]"))){LG.ent.tab=b.dataset.e2tab;renderLgEnt();return}
   if((b=t.closest("[data-lgef]"))){LG.ent.f=b.dataset.lgef;renderLgEnt();return}
   if((b=t.closest("[data-e2pg]"))){LG.ent.popen=LG.ent.popen===b.dataset.e2pg?"":b.dataset.e2pg;renderLgEnt();return}
-  if((b=t.closest("[data-lgped]"))){LG.pedPanel=b.dataset.lgped;LG.pf2=null;LG.e2rcv=null;LG.e2ko=null;LG.e2delAsk=false;lgPedPanelRender();return}
-  if(t.closest("[data-lgpx]")||t.id==="lgPedScrim"){if(LG.pf2){if(!LG.pf2.sure&&LG.pf2.dirty){LG.pf2.sure=true;toast("Tienes cambios sin guardar. Pulsa otra vez para salir sin guardar.");return}LG.pf2=null}LG.pedPanel="";LG.e2rcv=null;LG.e2ko=null;lgPedPanelRender();return}
-  if(t.closest("#lgEntNew")){if(!ed){CE_SOLO_LECTURA();return}LG.pedPanel="";LG.pf2={mode:"new",d:e2Blank()};lgPedPanelRender();return}
+  if((b=t.closest("[data-lgped]"))){const id=b.dataset.lgped;if(LG.pf2&&LG.pf2.dirty&&!LG.pf2.sure){LG.pf2.sure=true;toast("Tienes cambios sin guardar. Pulsa otra vez para salir sin guardar.");return}
+    const was=e2OpenKey()===id&&!LG.pf2;LG.pedPanel=was?"":id;LG.pf2=null;LG.e2rcv=null;LG.e2ko=null;LG.e2delAsk=false;renderLgEnt();if(!was)e2ScrollOpen();return}
+  if(t.closest("[data-lgpx]")){if(LG.pf2){if(!LG.pf2.sure&&LG.pf2.dirty){LG.pf2.sure=true;toast("Tienes cambios sin guardar. Pulsa otra vez para salir sin guardar.");return}LG.pf2=null}LG.pedPanel="";LG.e2rcv=null;LG.e2ko=null;lgPedPanelRender();return}
+  if(t.closest("#lgEntNew")){if(!ed){CE_SOLO_LECTURA();return}if(LG.pf2&&LG.pf2.dirty){e2ScrollOpen();return}LG.pedPanel="";LG.ent.tab="ped";LG.pf2={mode:"new",d:e2Blank()};renderLgEnt();e2ScrollOpen(true);return}
   if(t.closest("[data-e2fx]")){const F=LG.pf2;if(F&&F.dirty&&!F.sure){F.sure=true;toast("Tienes cambios sin guardar. Pulsa otra vez «Cancelar» para descartarlos.");return}const id=F&&F.id;LG.pf2=null;LG.pedPanel=id||"";lgPedPanelRender();return}
   if(t.closest("[data-e2edit]")){const p=LG.ped[LG.pedPanel];LG.pf2={mode:"edit",id:p.id,ent:p.ent,recl:p.recl,d:{prov:p.prov,nombre:p.nombre,ref:p.ref||"",temp:p.temp||String(SEASON),prev:p.prev||"",ivaM:p.ivaM||"none",ivaP:p.ivaP==null?21:p.ivaP,envio:p.envio||"",lines:JSON.parse(JSON.stringify(p.lines||[])).map(l=>Object.assign(l,{seri:e2AskSeri(l.pid)?e2LSeri(p,l):false}))}};lgPedPanelRender();return}
   if(LG.pf2){const F=LG.pf2;
