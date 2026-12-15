@@ -1994,7 +1994,7 @@ const VIEW={
  ins:{h1:'Institucionales',s:'Yepes · Argés',eye:'Campus Experience · Institucionales',take:()=>''},
  aten:{h1:'Atención al público',s:'Call center',eye:'Campus Experience · Atención al público',take:()=>$('#take').dataset.aten||''},
  stor:{h1:'Storage',s:'Almacén',eye:'Campus Experience · Storage',take:()=>'Equipaciones necesarias de todas las sedes.'}};
-/* estado de cada sede (nacionales e institucionales): Abierta, Sold out, Cerrada o Próximamente.
+/* estado de cada sede (nacionales e institucionales): Abierta, Sold out, Cerrada o Próximamente. Es SOLO una etiqueta: los datos de la sede se siguen leyendo de Zoho y su panel sigue igual.
    Lo cambia solo el administrador desde el propio dashboard («Cambiar estado de las sedes») y se guarda en el software operativo.
    Mientras no se haya guardado nada, se usan estas listas: OPEN/OPENI abiertas y SOLD sin plazas. */
 const OPEN=['andorra','valencia','malaga','alicante','torrevieja','almeria'];
@@ -2003,7 +2003,7 @@ const SOLD=['yepes','arges'];
 const SE={API:'/server/dashboard_api/api/sedes-estado',m:{},can:false,demo:!!window.CE_ESTADO_DEMO,cfg:{}};
 const SE_L={abierta:'Abierta',soldout:'Sold out',cerrada:'Cerrada',proximamente:'Próximamente'};
 const SE_P={abierta:'ok live-tag',soldout:'sold',cerrada:'gray',proximamente:'gray'};
-const SE_R={abierta:0,soldout:1,cerrada:2,proximamente:3};
+const SE_R={abierta:0,soldout:0,cerrada:0,proximamente:1}; /* el estado es solo una etiqueta: no cambia el orden (salvo Próximamente, al final) */
 function seOf(k){const v=SE.m[k];if(SE_L[v])return v;if(SOLD.includes(k))return 'soldout';return OPEN.includes(k)||OPENI.includes(k)?'abierta':'proximamente';}
 function seTag(){const t=$('#sold-tag');if(!t)return;const v=seOf(root.dataset.sede||'');const on=root.dataset.view==='madrid'&&root.dataset.sede!=='madrid'&&(v==='soldout'||v==='cerrada');t.hidden=!on;t.textContent=v==='cerrada'?'Inscripciones cerradas':'Sold out';}
 function setView(v,keepScroll){if(v==='aten'||v==='stor')v='home';root.dataset.view=v;const c=VIEW[v];const CT={home:'Campus Experience',madrid:VIEW.madrid.ct||'Madrid',nac:'Nacionales',ins:'Institucionales',aten:'Atención al público',stor:'Storage'};$('#ct1').textContent=CT[v];$('#ct2').style.display=v==='home'?'block':'none';$('#csub').textContent=v==='home'?'':c.take();$('#h1').firstChild.nodeValue=c.h1;$('#h1s').textContent=c.s;$('#eyebrow').textContent=c.eye;$('#take').textContent=c.take();seTag();
@@ -2078,7 +2078,7 @@ function renderNac(G0){G0=G0||{grid:'#nac-grid',tot:'#nac-tot',keys:NAC,src:SEDE
     kp('var(--c5)','Pendiente de cobrar',eur(T.fact-T.cobr),pct(T.fact-T.cobr,T.fact)+' de la facturación'));
   const mx=Math.max(...S.map(s=>s.n),1);
   g.replaceChildren(...S.slice().sort((a,b)=>SE_R[seOf(a.k)]-SE_R[seOf(b.k)]).map(s=>{const b=document.createElement('button');b.type='button';b.className='nac-c';
-    const sv=seOf(s.k);if(sv==='cerrada'||sv==='proximamente')b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+SE_P[sv]+'">'+SE_L[sv]+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
+    const sv=seOf(s.k);if(sv==='proximamente')b.classList.add('closed');b.innerHTML='<div class="nc-h"><h3></h3><span class="pill '+SE_P[sv]+'">'+SE_L[sv]+'</span></div><div class="nc-s"><div><b></b><span>Jugadores</span></div><div><b></b><span>Facturación</span></div></div><div class="nc-b"><i></i></div><span class="nc-go">Ver panel →</span>';
     $('h3',b).textContent=SN[s.k];const bs=b.querySelectorAll('.nc-s b');bs[0].textContent=f(s.n);bs[1].textContent=eur(s.fact);$('.nc-b i',b).style.width=(s.n/mx*100)+'%';
     hover(b,SN[s.k]+': '+f(s.n)+' jugadores · '+eur(s.fact));b.onclick=()=>openSede(s.k);return b;}));
   const hc=root.querySelector('[data-go="'+G0.go+'"]');if(hc){const hb=$('.semnum b',hc);if(hb)hb.textContent=f(T.sem);}
