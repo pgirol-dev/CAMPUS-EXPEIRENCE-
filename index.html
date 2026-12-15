@@ -2477,6 +2477,21 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
 .lgdrawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,94vw);background:var(--bg,#e4e4e4);box-shadow:-12px 0 32px rgba(15,33,69,.18);z-index:60;overflow-y:auto;padding:18px 20px 40px}
 .lgdh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-18px;background:inherit;padding:6px 0 10px;z-index:1} .lgdh h3{margin:0;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;color:var(--navy);font-size:1rem}
 .lgdrawer .lgnum{width:48px} .lgdrawer .lgcfgt td,.lgdrawer .lgcfgt th{padding:6px 6px} .lgdrawer .lgsel{max-width:110px} .lgdrawer .lgpkinc{min-width:150px}
+/* Operativa › Listas */
+.lsacts{display:flex;gap:8px;flex-wrap:wrap}
+.lsgrp{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.lsteam{flex:1 1 100%;font-size:12px;font-weight:800;color:var(--navy);margin-top:6px;display:flex;gap:8px;align-items:baseline} .lsteam span{color:var(--ink-3);font-weight:700}
+.lsl{box-sizing:border-box;background:#fff;border-radius:3mm;padding:2.5mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#2f3e40;font-family:Arial,Helvetica,sans-serif;line-height:1.22;box-shadow:0 0 0 1px rgba(15,33,69,.10)}
+.lsl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsw{color:var(--pink);font-weight:800}
+.lssz{display:flex;gap:14px;flex-wrap:wrap} .lssz input{width:76px}
+.lsft{width:100%;min-width:0!important;border-collapse:collapse;margin-top:10px;font-size:13px} .lsft th{text-align:left;font-size:11px;color:var(--ink-3);padding:4px 6px} .lsft td{padding:5px 6px;border-top:1px solid color-mix(in srgb,var(--ink-3) 18%,transparent)} .lsft tr.off td:nth-child(2){color:var(--ink-3)}
+.lsmv{border:0;background:var(--surface-2);border-radius:6px;width:26px;height:26px;margin-right:4px;cursor:pointer;font-weight:800;color:var(--navy)} .lsmv:disabled{opacity:.35;cursor:default}
+.lsex{padding:10px;background:color-mix(in srgb,var(--ink-3) 10%,transparent);border-radius:8px;display:flex;justify-content:center}
+.lsdlbox{max-width:560px;width:min(560px,94vw)}
+.lsopts{display:flex;flex-direction:column;gap:6px} .lsopt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--surface-2);cursor:pointer;font-weight:700;font-size:13px} .lsopt.on{box-shadow:inset 0 0 0 2px var(--navy)} .lsopt select{margin-left:auto;max-width:60%}
+.lskids{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--surface-2);border-radius:8px;font-size:13px} .lskids small{color:var(--ink-3)}
+.lsstart{font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap} .lsstart input{width:64px} .lsstart small{color:var(--ink-3);font-weight:600}
 .lgdx{all:unset;cursor:pointer;font-size:26px;line-height:1;color:var(--ink-3);padding:0 6px} .lgdsec{margin-top:18px} .lgdsec h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)} .lgdrawer .tablebox{overflow-x:auto}
 .lgsel{font:600 13px var(--f-body);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 7px;color-scheme:light} .lgpkinc b{display:block;font-size:12.5px} .lgpkinc small{color:var(--ink-3);font-size:11.5px}
 </style>
@@ -2789,6 +2804,18 @@ th{text-transform:none;letter-spacing:0;font-size:12px}
     <div class="filters"><input type="search" id="invQ" placeholder="Buscar jugador, código o número de factura" aria-label="Buscar"><span class="count" id="invCount"></span></div>
     <div class="paylist" id="invList"></div>
     <div id="invOrph"></div>
+  </section>
+  <section id="view-listas" class="stack" hidden>
+    <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Listas</h2><nav class="crumbs" id="lsCrumbs" aria-label="Ruta"></nav></div><span class="lsacts"><button class="btn" type="button" id="lsCfgBtn" aria-pressed="false" hidden>Configuración</button><button class="btn primary" type="button" id="lsPrint" hidden>Imprimir acreditaciones</button></span></div>
+    <nav class="bkgrid" id="lsHub" aria-label="Listas"></nav>
+    <div id="lsGrid" class="wkgrid" aria-label="Semanas y sedes" hidden></div>
+    <div id="lsBody" class="stack" hidden>
+      <div class="mgrid" id="lsProg" role="group" aria-label="Modalidad"></div>
+      <p class="sub" id="lsSum"></p>
+      <div id="lsPrev" class="stack"></div>
+    </div>
+    <aside class="lgdrawer" id="lsCfg" hidden aria-label="Configuración de acreditaciones"><div class="lgdh"><h3>Configuración de acreditaciones</h3><button type="button" class="lgdx" id="lsCfgX" aria-label="Cerrar">×</button></div><div id="lsCfgBody" class="stack"></div></aside>
+    <div class="hmodal" id="lsDl" hidden><div class="hmbox lsdlbox" role="dialog" aria-modal="true" aria-labelledby="lsDlT"></div></div>
   </section>
   <section id="view-buses" class="stack" hidden>
     <div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Buses</h2><nav class="crumbs" id="busCrumbs" aria-label="Ruta"></nav></div></div>
@@ -3508,7 +3535,7 @@ function exportCsv(){
 }
 
 /* events */
-const VIEWS=["inicio","temporada","registros","operativa","horarios","equipos","buses","administracion","pagos","facturas","ingresos","incidencias","atencion","bbdd","limpieza","attstats","logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg","marketing","rrhh","proveedores","contabilidad","ctmad","ctnac","ctins"];
+const VIEWS=["inicio","temporada","registros","operativa","horarios","equipos","buses","listas","administracion","pagos","facturas","ingresos","incidencias","atencion","bbdd","limpieza","attstats","logistica","lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg","marketing","rrhh","proveedores","contabilidad","ctmad","ctnac","ctins"];
 /* pantallas visitadas, para que «Atrás» vuelva a la anterior (no al inicio) */
 var CE_NAV=[],CE_NAV_BACK=false;
 function show(v){
@@ -3523,6 +3550,7 @@ function show(v){
   if(v==="facturas")try{renderFacturas();if(!INV.list&&!INV.busy)loadBooks(false)}catch(e){}
   if(v==="incidencias")try{renderIncidencias()}catch(e){}
   if(v==="buses")try{renderBuses2()}catch(e){}
+  if(v==="listas")try{renderListas()}catch(e){}
   if(v==="ingresos")try{renderIngresos();if(!INV.list&&!INV.busy)loadBooks(false)}catch(e){}
   if(v==="bbdd")try{renderBbdd()}catch(e){}
   if(v==="limpieza")try{renderLimpieza()}catch(e){}
@@ -6174,6 +6202,185 @@ var BUS={w:0,q:"",f:""};
 /* servicios del desplegable «Servicio de autobús» del CRM; si aparece uno nuevo en una inscripción, se añade solo */
 const BUS_SVCS=["Zona Santiago Bernabéu","Ciudad Real Madrid","Residencia"],BUS_TR="Transfer aeropuerto";
 const madRows=()=>(S.allRows||[]).filter(r=>!r.camp||r.camp==="mad");
+/* ===================== Operativa › Listas ===================== */
+/* Listas para el staff y el equipo operativo. De momento: Etiquetas › Acreditaciones.
+   Acreditaciones: etiquetas de texto (se pegan en una acreditación ya diseñada), en hojas A4 de pegatinas ya cortadas, sin márgenes.
+   - Madrid: por semana y, dentro, por modalidad; nacionales e institucionales: por sede (una modalidad por sede).
+   - Una acreditación por niño y semana, con el equipo y el bus de esa semana. Si falta un dato, sale sin él.
+   - Orden: modalidad › equipo › nombre.
+   - Configuración (permiso «Listas · Etiquetas» para editar): tamaño de la etiqueta y, para cada tipo (Madrid, Nacional, Institucional),
+     qué campos salen, en qué orden y cuáles llevan título delante («Talla: M»). Se guarda en lstcfg/acred.
+   - Descarga en PDF y Word, después de elegir qué imprimir (todo, una modalidad, un equipo o niños concretos) y en qué etiqueta empezar. */
+const LS_F={name:"Nombre y apellidos",team:"Equipo",size:"Talla",bus:"Bus",prog:"Tipo y modalidad"};
+const LS_TL={name:"Nombre",team:"Equipo",size:"Talla",bus:"Bus",prog:"Programa"};
+const LS_TYPES=[["mad","Madrid"],["nac","Nacional"],["inst","Institucional"]];
+function lsDefType(t){return {fields:["name","team","size","bus","prog"].map(k=>({k,on:t==="mad"||k!=="bus",tit:k!=="name"}))}}
+const LS_DEF={w:70,h:37,types:{mad:lsDefType("mad"),nac:lsDefType("nac"),inst:lsDefType("inst")}};
+const LST={lvl:"",scope:null,ap:"ALL",cfgOpen:false,cfgTab:"mad",doc:null,dl:{open:false,what:"all",ap:"",team:"",kids:new Set(),q:"",start:1,fmt:"",busy:false,msg:""}};
+function lsCfg(){const d=LST.doc||{};const c={w:+d.w||LS_DEF.w,h:+d.h||LS_DEF.h,types:{}};
+  LS_TYPES.forEach(([t])=>{const src=(d.types&&d.types[t]&&Array.isArray(d.types[t].fields))?d.types[t].fields:LS_DEF.types[t].fields;
+    const seen=new Set();const f=src.filter(x=>x&&LS_F[x.k]&&!seen.has(x.k)&&seen.add(x.k)).map(x=>({k:x.k,on:!!x.on,tit:!!x.tit}));
+    Object.keys(LS_F).forEach(k=>{if(!seen.has(k))f.push({k,on:false,tit:k!=="name"})});c.types[t]={fields:f}});
+  c.w=Math.min(210,Math.max(20,c.w));c.h=Math.min(297,Math.max(10,c.h));return c}
+function lsGrid(c){const cols=Math.max(1,Math.floor(210/c.w+1e-6)),rows=Math.max(1,Math.floor(297/c.h+1e-6));return {cols,rows,n:cols*rows,x0:(210-cols*c.w)/2,y0:(297-rows*c.h)/2}}
+const lsEdit=()=>CAN("listas.etiquetas",2);
+function lsKind(scope){if(!isCampKey(scope))return "mad";const c=CAMPS.find(x=>x.id===scope.slice(2));return c&&c.kind==="inst"?"inst":"nac"}
+function lsScopeName(scope){return isCampKey(scope)?wLabel(scope):"Week "+scope}
+/* niños del ámbito: Madrid, una entrada por niño y modalidad de esa semana; sedes, la modalidad de la sede */
+function lsItems(scope){let it=[];
+  if(isCampKey(scope)){const id=scope.slice(2);(S.allRows||[]).filter(r=>r.camp===id).forEach(r=>{const seen=new Set();(r.weeks||[]).forEach(w=>{const ap=w.prog+"|"+w.mod;if(!seen.has(ap)){seen.add(ap);it.push({r,w,ap})}})})}
+  else{const seen=new Set();(S.rows||[]).forEach(r=>(r.weeks||[]).forEach(w=>{if(w.n!==scope)return;const ap=w.prog+"|"+w.mod;const k=r.id+"|"+ap;if(seen.has(k))return;seen.add(k);it.push({r,w,ap})}))}
+  it.forEach(x=>{const d=EQ.docs&&EQ.docs[wkey(scope,x.ap)];x.gi=999;x.ti=999;
+    if(d&&d.groups)d.groups.forEach((g,gi)=>(g.teams||[]).forEach((t,ti)=>{if(t&&t.includes(x.r.id)){x.gi=gi;x.ti=ti}}));
+    x.team=teamOf(x.r,x.w)||"";x.tk=x.ap+"#"+x.gi+"."+x.ti});
+  const apo=ap=>{const i=APARTADOS.findIndex(([p,m])=>p+"|"+m===ap);return i<0?99:i};
+  return it.sort((a,b)=>apo(a.ap)-apo(b.ap)||a.gi-b.gi||a.ti-b.ti||a.r.name.localeCompare(b.r.name,"es"))}
+function lsVal(x,k){if(k==="name")return x.r.name||"";if(k==="team")return x.team;if(k==="size")return txt(x.r.d.Talla_equipacion)||"";
+  if(k==="bus")return x.w.bus||"";if(k==="prog")return apLabel(x.w.prog,x.w.mod);return ""}
+/* líneas de una acreditación y tamaños de letra (pt) para que quepan en la etiqueta */
+function lsLines(x,cfg,kind){return cfg.types[kind].fields.filter(f=>f.on).map(f=>{const v=String(lsVal(x,f.k)||"").trim();if(!v)return null;return {k:f.k,t:(f.tit?LS_TL[f.k]+": ":"")+v,b:f.k==="name"}}).filter(Boolean)}
+const LS_MM=2.834646;
+function lsTw(t,sz,b){return String(t).length*sz*(b?.58:.53)}
+function lsLayout(lines,cfg){const pad=2.5,Wpt=(cfg.w-2*pad)*LS_MM,Hpt=(cfg.h-2*pad)*LS_MM;const n=lines.length||1;
+  let s=Math.min(11,Hpt/((n-1)*1.22+1.3*1.22));s=Math.max(5,s);
+  return lines.map(l=>{let sz=l.b?s*1.3:s;let t=l.t;while(lsTw(t,sz,l.b)>Wpt&&sz>(l.b?s:s*.82))sz-=.25;
+    if(lsTw(t,sz,l.b)>Wpt){while(t.length>1&&lsTw(t+"…",sz,l.b)>Wpt)t=t.slice(0,-1);t+="…"}return {t,sz:Math.round(sz*4)/4,b:l.b}})}
+/* ----- pantalla ----- */
+function lsCard(go,t,mods,ic){return '<button type="button" class="bk live" data-lsgo="'+go+'"><span class="bk-top"><span class="bk-ic" aria-hidden="true">'+ic+'</span><span class="bk-st">En uso</span></span><span class="bk-tx"><span class="bk-t">'+esc(t)+'</span></span><span class="bk-ft"><span class="bk-mods">'+mods.map(m=>"<i>"+esc(m)+"</i>").join("")+'</span><span class="bk-go" aria-hidden="true">'+SVG('<path d="M5 12h14M13 6l6 6-6 6"/>')+"</span></span></button>"}
+function renderListas(){if($("view-listas").hidden)return;const cfg=lsCfg();
+  const cr=[];if(LST.lvl)cr.push('<button type="button" data-lsgo="">Listas</button>');
+  if(LST.lvl==="acred")cr.push('<button type="button" data-lsgo="etq">Etiquetas</button>');
+  if(LST.lvl==="acred"&&LST.scope!=null)cr.push('<button type="button" data-lsgo="acred">Acreditaciones</button>');
+  const cur=LST.lvl===""?"Listas para el staff y el equipo operativo":LST.lvl==="etq"?"Etiquetas":LST.scope==null?"Acreditaciones":lsScopeName(LST.scope);
+  $("lsCrumbs").innerHTML=cr.join('<span class="sep">›</span>')+(cr.length?'<span class="sep">›</span>':"")+'<span class="cur">'+esc(cur)+"</span>";
+  const inAcred=LST.lvl==="acred";$("lsCfgBtn").hidden=!inAcred;$("lsCfgBtn").setAttribute("aria-pressed",String(LST.cfgOpen));
+  $("lsPrint").hidden=!(inAcred&&LST.scope!=null);
+  $("lsHub").hidden=LST.lvl==="acred";$("lsGrid").hidden=!(inAcred&&LST.scope==null);$("lsBody").hidden=!(inAcred&&LST.scope!=null);
+  if(LST.lvl==="")$("lsHub").innerHTML=lsCard("etq","Etiquetas",["Acreditaciones"],SVG('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'));
+  if(LST.lvl==="etq")$("lsHub").innerHTML=lsCard("acred","Acreditaciones",["Madrid","Nacionales","Institucionales"],SVG('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8.5 12h7M8.5 15.5h5"/>'));
+  if(inAcred&&LST.scope==null){const AR=S.allRows||[];let h='<span class="wsec">Madrid</span>';
+    for(let n=1;n<=9;n++){const c=AR.length?lsItems(n).length:null;h+='<button class="wkbox" type="button" data-lsscope="'+n+'"><span class="wt">Week '+n+'</span><span class="wd">'+(weekDates(n)||"&nbsp;")+'</span><span class="wn">'+(c==null?"—":c)+'</span><span class="wteams">acreditaciones</span></button>'}
+    [["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const cs=CAMPS.filter(c=>c.kind===k);if(!cs.length)return;h+='<span class="wsec">'+l+"</span>";
+      cs.forEach(c=>{const wk="c:"+c.id;const n=AR.length?lsItems(wk).length:null;h+='<button class="wkbox wc-'+k+'" type="button" data-lsscope="'+wk+'"><span class="wt">'+esc(c.n)+'</span><span class="wd">'+(campDates(c.id)||"&nbsp;")+'</span><span class="wn">'+(n==null?"—":n)+'</span><span class="wteams">acreditaciones</span></button>'})});
+    $("lsGrid").innerHTML=h}
+  if(inAcred&&LST.scope!=null){const all=lsItems(LST.scope);const mad=!isCampKey(LST.scope);
+    const aps=[...new Set(all.map(x=>x.ap))];if(LST.ap!=="ALL"&&!aps.includes(LST.ap))LST.ap="ALL";
+    $("lsProg").hidden=!mad;
+    if(mad)$("lsProg").innerHTML='<button type="button" class="mbx" data-lsap="ALL" aria-pressed="'+(LST.ap==="ALL")+'"><span class="mp">Todas</span><span class="mm">las modalidades</span><span class="mc">'+all.length+"</span></button>"+
+      APARTADOS.map(([p,m])=>{const ap=p+"|"+m;const c=all.filter(x=>x.ap===ap).length;return '<button type="button" class="mbx p-'+p+(c?"":" zero")+'" data-lsap="'+ap+'" aria-pressed="'+(LST.ap===ap)+'"><span class="mp">'+p+'</span><span class="mm">'+esc(MODLBL[m])+'</span><span class="mc">'+c+"</span></button>"}).join("");
+    const it=all.filter(x=>LST.ap==="ALL"||x.ap===LST.ap);const kind=lsKind(LST.scope);const g=lsGrid(cfg);
+    const noT=it.filter(x=>!x.team).length;
+    $("lsSum").innerHTML="<b>"+it.length+"</b> acreditaciones · etiqueta de "+cfg.w+" × "+cfg.h+" mm · "+g.cols+" × "+g.rows+" = "+g.n+" por hoja A4 · "+Math.ceil(it.length/g.n||0)+" hojas"+(noT?' · <span class="lsw">'+noT+" sin equipo</span>":"");
+    let h="",lastAp="",lastT="";
+    it.forEach(x=>{if(x.ap!==lastAp){if(lastAp)h+="</div>";const [p,m]=x.ap.split("|");h+='<div class="devsec">'+esc(apLabel(p,m))+"<span>"+it.filter(y=>y.ap===x.ap).length+"</span></div>";lastAp=x.ap;lastT="";h+='<div class="lsgrp">'}
+      if(x.tk!==lastT){h+='<div class="lsteam">'+esc(x.team||"Sin equipo")+"<span>"+it.filter(y=>y.tk===x.tk).length+"</span></div>";lastT=x.tk}
+      h+=lsLabelHtml(x,cfg,kind)});
+    if(lastAp)h+="</div>";
+    $("lsPrev").innerHTML=it.length?h:'<p class="none">No hay inscritos en esta selección</p>'}
+  lsCfgRender();lsDlRender()}
+function lsLabelHtml(x,cfg,kind){const L=lsLayout(lsLines(x,cfg,kind),cfg);
+  return '<div class="lsl" style="width:'+cfg.w+'mm;height:'+cfg.h+'mm">'+L.map(l=>'<span style="font-size:'+l.sz+'pt'+(l.b?";font-weight:800":"")+'">'+esc(l.t)+"</span>").join("")+"</div>"}
+/* ----- configuración ----- */
+function lsCfgRender(){const box=$("lsCfg");box.hidden=!(LST.cfgOpen&&LST.lvl==="acred");if(box.hidden)return;const cfg=lsCfg(),g=lsGrid(cfg),ed=lsEdit(),dis=ed?"":" disabled";
+  const t=LST.cfgTab;const F=cfg.types[t].fields;
+  let h=(ed?"":'<p class="sub">Solo lectura: para cambiar la configuración hace falta el permiso de edición de Listas.</p>')+
+    '<div class="lgdsec"><h4>Tamaño de la etiqueta</h4><div class="lssz"><label>Ancho <input type="number" min="20" max="210" step="0.5" id="lsW" value="'+cfg.w+'"'+dis+"> mm</label><label>Alto <input type=\"number\" min=\"10\" max=\"297\" step=\"0.5\" id=\"lsH\" value=\""+cfg.h+'"'+dis+'> mm</label></div><p class="sub">Hoja A4 sin márgenes: caben '+g.cols+" × "+g.rows+" = <b>"+g.n+"</b> etiquetas por hoja.</p></div>"+
+    '<div class="lgdsec"><h4>Campos de la acreditación</h4><div class="seg" role="group" aria-label="Tipo de acreditación">'+LS_TYPES.map(([k,l])=>'<button type="button" data-lstab="'+k+'" aria-pressed="'+(t===k)+'">'+l+"</button>").join("")+'</div>'+
+    '<table class="lsft"><thead><tr><th>Orden</th><th>Campo</th><th>Sale</th><th>Con título</th></tr></thead><tbody>'+
+    F.map((f,i)=>'<tr class="'+(f.on?"":"off")+'"><td><button type="button" class="lsmv" data-lsmv="'+i+'|-1" aria-label="Subir '+esc(LS_F[f.k])+'"'+(i===0||!ed?" disabled":"")+'>↑</button><button type="button" class="lsmv" data-lsmv="'+i+'|1" aria-label="Bajar '+esc(LS_F[f.k])+'"'+(i===F.length-1||!ed?" disabled":"")+">↓</button></td><td>"+esc(LS_F[f.k])+'</td><td><input type="checkbox" data-lson="'+i+'"'+(f.on?" checked":"")+dis+' aria-label="Sale '+esc(LS_F[f.k])+'"></td><td><input type="checkbox" data-lstit="'+i+'"'+(f.tit?" checked":"")+dis+' aria-label="Con título '+esc(LS_F[f.k])+'"> <span class="muted">'+esc(LS_TL[f.k])+":</span></td></tr>").join("")+"</tbody></table>"+
+    '<p class="sub">Ejemplo con el primer inscrito:</p><div class="lsex">'+(()=>{const sc=t==="mad"?(LST.scope!=null&&!isCampKey(LST.scope)?LST.scope:1):(LST.scope!=null&&isCampKey(LST.scope)&&lsKind(LST.scope)===t?LST.scope:(()=>{const c=CAMPS.find(c=>c.kind===t);return c?"c:"+c.id:null})());
+      const x=sc!=null?lsItems(sc)[0]:null;return x?lsLabelHtml(x,cfg,t):'<p class="none">Sin inscritos para el ejemplo</p>'})()+"</div></div>";
+  $("lsCfgBody").innerHTML=h}
+let LS_SAVE_T=0,LS_PENDING=false;
+function lsSaveCfg(mut){if(!lsEdit())return;const c=lsCfg();mut(c);LST.doc={w:c.w,h:c.h,types:c.types,updatedAt:new Date().toISOString(),updatedBy:S.me||null};renderListas();
+  LS_PENDING=true;clearTimeout(LS_SAVE_T);LS_SAVE_T=setTimeout(async()=>{if(!S.db){LS_PENDING=false;toast("No se puede guardar en esta vista");return}
+    try{await saved("lstcfg:acred",()=>S.db.collection("lstcfg").doc("acred").set(LST.doc),"configuración de acreditaciones");LS_PENDING=false;toast("Configuración guardada")}catch(e){LS_PENDING=false;toast(e&&e.code==="permission_denied"?"No tienes permiso para cambiar la configuración":"No se pudo guardar. Vuelve a intentarlo.")}},500)}
+/* ----- qué imprimir y descarga ----- */
+function lsDlItems(){const all=lsItems(LST.scope);const D=LST.dl;
+  if(D.what==="ap")return all.filter(x=>x.ap===D.ap);if(D.what==="team")return all.filter(x=>x.tk===D.team);if(D.what==="kids")return all.filter(x=>D.kids.has(x.r.id+"|"+x.ap));return all}
+function lsDlRender(){const m=$("lsDl");const D=LST.dl;m.hidden=!D.open;if(!D.open)return;const all=lsItems(LST.scope),cfg=lsCfg(),g=lsGrid(cfg);
+  const aps=[...new Set(all.map(x=>x.ap))];const teams=[];all.forEach(x=>{if(!teams.some(t=>t.k===x.tk))teams.push({k:x.tk,l:(aps.length>1?apLabel(...x.ap.split("|"))+" · ":"")+(x.team||"Sin equipo")})});
+  if(!D.ap)D.ap=aps[0]||"";if(!D.team)D.team=(teams[0]||{}).k||"";
+  const opt=(v,l,extra)=>'<label class="lsopt'+(D.what===v?" on":"")+'"><input type="radio" name="lsWhat" value="'+v+'"'+(D.what===v?" checked":"")+"> <span>"+l+"</span>"+(extra||"")+"</label>";
+  const q=attNameKey(D.q||"");const kl=all.filter(x=>!q||attNameKey(x.r.name+" "+(x.r.code||"")).includes(q)).slice(0,60);
+  let h='<b id="lsDlT" class="wide">Imprimir acreditaciones · '+esc(lsScopeName(LST.scope))+'</b><span class="sub">¿Qué quieres imprimir?</span><div class="lsopts">'+
+    opt("all",(isCampKey(LST.scope)?"Toda la sede":"Toda la semana")+" <small>("+all.length+")</small>")+
+    (aps.length>1?opt("ap","Una modalidad",D.what==="ap"?'<select id="lsDlAp">'+aps.map(a=>'<option value="'+esc(a)+'"'+(a===D.ap?" selected":"")+">"+esc(apLabel(...a.split("|")))+" ("+all.filter(x=>x.ap===a).length+")</option>").join("")+"</select>":""):"")+
+    opt("team","Un equipo",D.what==="team"?'<select id="lsDlTeam">'+teams.map(t=>'<option value="'+esc(t.k)+'"'+(t.k===D.team?" selected":"")+">"+esc(t.l)+" ("+all.filter(x=>x.tk===t.k).length+")</option>").join("")+"</select>":"")+
+    opt("kids","Niños concretos"+(D.kids.size?" <small>("+D.kids.size+" elegidos)</small>":""))+"</div>";
+  if(D.what==="kids")h+='<input type="search" id="lsDlQ" placeholder="Buscar por nombre o código" value="'+esc(D.q||"")+'" autocomplete="off"><div class="lskids">'+kl.map(x=>{const k=x.r.id+"|"+x.ap;return '<label><input type="checkbox" data-lskid="'+esc(k)+'"'+(D.kids.has(k)?" checked":"")+"> "+esc(x.r.name)+' <small>'+esc((aps.length>1?apLabel(...x.ap.split("|"))+" · ":"")+(x.team||"Sin equipo"))+"</small></label>"}).join("")+(kl.length?"":'<p class="none">Nadie con ese nombre</p>')+"</div>";
+  const n=lsDlItems().length;
+  h+='<label class="lsstart">Empezar en la etiqueta nº <input type="number" id="lsDlStart" min="1" max="'+g.n+'" value="'+D.start+'"> <small>de '+g.n+' (para aprovechar una hoja empezada)</small></label>'+
+    '<div class="dlopts"><button type="button" class="dlopt" data-lsfmt="pdf" aria-pressed="'+(D.fmt==="pdf")+'"><b>PDF</b><small>Listo para imprimir</small></button><button type="button" class="dlopt" data-lsfmt="docx" aria-pressed="'+(D.fmt==="docx")+'"><b>Word</b><small>Para retocar antes de imprimir</small></button></div>'+
+    '<span class="sub" role="status">'+(D.msg?esc(D.msg):n+" acreditaciones · "+Math.ceil((n+D.start-1)/g.n||0)+" hojas")+"</span>"+
+    '<div class="hmact"><button class="btn" type="button" id="lsDlX">Cancelar</button><button class="btn primary" type="button" id="lsDlGo"'+(!D.fmt||!n||D.busy?" disabled":"")+">"+(D.busy?"Preparando…":"Descargar")+"</button></div>";
+  const box=m.querySelector(".hmbox");const qf=document.activeElement&&document.activeElement.id==="lsDlQ";const pos=qf?document.activeElement.selectionStart:0;box.innerHTML=h;
+  if(qf){const i=$("lsDlQ");i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}
+function lsPdf(items,cfg,kind,start){const g=lsGrid(cfg);const W=595.28,H=841.89;const P=v=>(v*LS_MM).toFixed(2);
+  const WIN={"–":150,"—":151,"…":133,"’":146,"‘":145,"“":147,"”":148,"•":149,"«":171,"»":187};
+  const enc=t=>{let o="";for(const ch of String(t)){let c=ch.codePointAt(0);if(WIN[ch])c=WIN[ch];else if(c>255)c=63;const z=String.fromCharCode(c);o+=z==="("||z===")"||z==="\\"?"\\"+z:z}return o};
+  const slots=[];for(let i=0;i<start-1;i++)slots.push(null);items.forEach(x=>slots.push(x));
+  const pages=[];for(let i=0;i<slots.length;i+=g.n)pages.push(slots.slice(i,i+g.n));if(!pages.length)pages.push([]);
+  const streams=pages.map(pg=>{let st="0.184 0.243 0.251 rg\n";pg.forEach((x,i)=>{if(!x)return;const c=i%g.cols,r=Math.floor(i/g.cols);
+    const L=lsLayout(lsLines(x,cfg,kind),cfg);const tot=L.reduce((a,l)=>a+l.sz*1.22,0);
+    const left=(g.x0+c*cfg.w+2.5)*LS_MM;const top=(g.y0+r*cfg.h)*LS_MM+(cfg.h*LS_MM-tot)/2;let y=top;
+    L.forEach(l=>{y+=l.sz*1.22;st+="BT /"+(l.b?"F2":"F1")+" "+l.sz+" Tf "+left.toFixed(2)+" "+(H-y+l.sz*.25).toFixed(2)+" Td ("+enc(l.t)+") Tj ET\n"})});return st});
+  const objs=[];const add=x=>{objs.push(x);return objs.length};
+  const cat=add(""),pagesId=add("");const f1=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),f2=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids=streams.map(p=>{const c=add("<< /Length "+p.length+" >>\nstream\n"+p+"endstream");return add("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 "+f1+" 0 R /F2 "+f2+" 0 R >> >> /Contents "+c+" 0 R >>")});
+  objs[cat-1]="<< /Type /Catalog /Pages "+pagesId+" 0 R /ViewerPreferences << /PrintScaling /None >> >>";objs[pagesId-1]="<< /Type /Pages /Kids ["+kids.map(k=>k+" 0 R").join(" ")+"] /Count "+kids.length+" >>";
+  let out="%PDF-1.4\n%âãÏÓ\n";const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"});
+  const xr=out.length;out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+(objs.length+1)+" /Root "+cat+" 0 R /Info << /Title (Acreditaciones) /Producer (Campus Experience) >> >>\nstartxref\n"+xr+"\n%%EOF";
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return u}
+function lsDocx(items,cfg,kind,start){const g=lsGrid(cfg);const TW=v=>Math.round(v*56.6929);const X=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const slots=[];for(let i=0;i<start-1;i++)slots.push(null);items.forEach(x=>slots.push(x));while(slots.length%g.cols)slots.push(null);
+  const cell=x=>{let ps="";if(x){const L=lsLayout(lsLines(x,cfg,kind),cfg);ps=L.map(l=>'<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="'+Math.round(l.sz*1.22*20)+'" w:lineRule="exact"/><w:ind w:left="'+TW(2.5)+'" w:right="'+TW(2.5)+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(l.b?"<w:b/>":"")+'<w:sz w:val="'+Math.round(l.sz*2)+'"/></w:rPr><w:t xml:space="preserve">'+X(l.t)+"</w:t></w:r></w:p>").join("")}
+    if(!ps)ps='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
+    return '<w:tc><w:tcPr><w:tcW w:w="'+TW(cfg.w)+'" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+ps+"</w:tc>"};
+  let rows="";for(let i=0;i<slots.length;i+=g.cols)rows+='<w:tr><w:trPr><w:trHeight w:val="'+TW(cfg.h)+'" w:hRule="exact"/><w:cantSplit/></w:trPr>'+slots.slice(i,i+g.cols).map(cell).join("")+"</w:tr>";
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+
+    '<w:tbl><w:tblPr><w:tblW w:w="'+TW(cfg.w*g.cols)+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid>'+Array.from({length:g.cols},()=>'<w:gridCol w:w="'+TW(cfg.w)+'"/>').join("")+"</w:tblGrid>"+rows+"</w:tbl>"+
+    '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>'+
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="'+TW(g.y0)+'" w:right="0" w:bottom="0" w:left="'+TW(g.x0)+'" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  return zipStore([{name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:"word/document.xml",data:doc}])}
+async function lsDownload(){const D=LST.dl;if(!S.dl||!D.fmt)return;const items=lsDlItems();if(!items.length){D.msg="No hay acreditaciones en esta selección";lsDlRender();return}
+  D.busy=true;D.msg="";lsDlRender();
+  try{const cfg=lsCfg(),kind=lsKind(LST.scope);const g=lsGrid(cfg);const st=Math.min(g.n,Math.max(1,parseInt(D.start,10)||1));
+    const data=D.fmt==="pdf"?lsPdf(items,cfg,kind,st):lsDocx(items,cfg,kind,st);
+    const part=D.what==="ap"?apLabel(...D.ap.split("|")):D.what==="team"?((items[0]&&items[0].team)||"Sin equipo"):D.what==="kids"?items.length+" niños":"";
+    const fn=("Acreditaciones_"+lsScopeName(LST.scope)+(part?"_"+part:"")).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"");
+    await S.dl.save({filename:fn+(D.fmt==="pdf"?".pdf":".docx"),data});D.busy=false;D.open=false;lsDlRender();toast("Acreditaciones descargadas")}
+  catch(e){D.busy=false;lsDlRender();const c=e&&e.code;if(c!=="declined")toast(c==="rate_limited"?"Hay otra descarga pendiente. Inténtalo en unos segundos.":"No se pudo descargar en esta vista.")}}
+/* ----- eventos ----- */
+$("view-listas").addEventListener("click",e=>{let b;
+  if((b=e.target.closest("[data-lsgo]"))){const v=b.dataset.lsgo;LST.lvl=v;LST.scope=null;if(v!=="acred")LST.cfgOpen=false;renderListas();window.scrollTo(0,0);return}
+  if((b=e.target.closest("[data-lsscope]"))){const v=b.dataset.lsscope;LST.scope=isCampKey(v)?v:+v;LST.ap="ALL";renderListas();window.scrollTo(0,0);return}
+  if((b=e.target.closest("[data-lsap]"))){LST.ap=b.dataset.lsap;renderListas();return}
+  if(e.target.closest("#lsCfgBtn")){LST.cfgOpen=!LST.cfgOpen;renderListas();return}
+  if(e.target.closest("#lsCfgX")){LST.cfgOpen=false;renderListas();return}
+  if((b=e.target.closest("[data-lstab]"))){LST.cfgTab=b.dataset.lstab;lsCfgRender();return}
+  if((b=e.target.closest("[data-lsmv]"))){const [i,d]=b.dataset.lsmv.split("|").map(Number);lsSaveCfg(c=>{const F=c.types[LST.cfgTab].fields;const j=i+d;if(j<0||j>=F.length)return;[F[i],F[j]]=[F[j],F[i]]});return}
+  if(e.target.closest("#lsPrint")){const D=LST.dl;D.open=true;D.msg="";D.busy=false;if(LST.ap!=="ALL"){D.what="ap";D.ap=LST.ap}lsDlRender();return}
+  const m=$("lsDl");if(!m.hidden){
+    if(e.target===m||e.target.closest("#lsDlX")){if(!LST.dl.busy){LST.dl.open=false;lsDlRender()}return}
+    if((b=e.target.closest("[data-lsfmt]"))){LST.dl.fmt=b.dataset.lsfmt;lsDlRender();return}
+    if(e.target.closest("#lsDlGo")){lsDownload();return}}
+});
+$("view-listas").addEventListener("change",e=>{const t=e.target;let i;
+  if(t.name==="lsWhat"){LST.dl.what=t.value;LST.dl.msg="";lsDlRender();return}
+  if(t.id==="lsDlAp"){LST.dl.ap=t.value;lsDlRender();return}
+  if(t.id==="lsDlTeam"){LST.dl.team=t.value;lsDlRender();return}
+  if(t.dataset.lskid){const k=t.dataset.lskid;if(t.checked)LST.dl.kids.add(k);else LST.dl.kids.delete(k);lsDlRender();return}
+  if(t.id==="lsDlStart"){LST.dl.start=Math.max(1,parseInt(t.value,10)||1);lsDlRender();return}
+  if(t.id==="lsW"||t.id==="lsH"){const v=parseFloat(String(t.value).replace(",","."));if(!(v>0))return;lsSaveCfg(c=>{if(t.id==="lsW")c.w=v;else c.h=v});return}
+  if(t.dataset.lson!=null){i=+t.dataset.lson;lsSaveCfg(c=>{c.types[LST.cfgTab].fields[i].on=t.checked});return}
+  if(t.dataset.lstit!=null){i=+t.dataset.lstit;lsSaveCfg(c=>{c.types[LST.cfgTab].fields[i].tit=t.checked});return}
+});
+$("view-listas").addEventListener("input",e=>{if(e.target.id==="lsDlQ"){LST.dl.q=e.target.value;lsDlRender()}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(LST.dl.open&&!LST.dl.busy){LST.dl.open=false;lsDlRender()}else if(LST.cfgOpen&&!$("view-listas").hidden){LST.cfgOpen=false;renderListas()}});
+
 function busPeople(){return madRows().filter(r=>(r.weeks||[]).some(w=>w.bus||w.tr))}
 function busWeekItems(n){const out=[];madRows().forEach(r=>(r.weeks||[]).forEach(w=>{if(w.n===n&&(w.bus||w.tr))out.push({r,w})}));return out}
 const BUS_COL=["var(--pink)","#7f8fb3","#2fcf9f","#c3a572","#b98ad6"];
@@ -6977,7 +7184,8 @@ renderRegistros();
     if(!db)return;S.db=db;
     db.collection("reqs").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});EQ.reqs=m;renderEquipos()},()=>{});
     try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);const mx=snap.docs.find(x=>x.id==="max");EQ.maxT=(mx&&mx.data()&&mx.data().v)||{};try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
-    db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios()},()=>{});
+    db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios();try{renderListas()}catch(e){}},()=>{});
+    try{db.collection("lstcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="acred");if(!LS_PENDING)LST.doc=d?d.data():null;try{renderListas()}catch(e){}},()=>{})}catch(e){}
     db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});hKeepDirty("hsimd:",H.simDocs,m);H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
     db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v||hDirty("hsim:"+d.id))return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
     db.collection("lgcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="main");LG.doc=d?d.data():null;lgRenderAll()},()=>{});
@@ -7022,6 +7230,7 @@ renderRegistros();
 /* ===== BARRA LATERAL: navegación entre apartados ===== */
 const SVG=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+"</svg>";
 const SB_IC={
+  listas:SVG('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),
   proveedores:SVG('<path d="M3 8.5 12 4l9 4.5v.5H3z"/><path d="M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>'),
   contabilidad:SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>'),
   ctmad:SVG('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
@@ -7955,7 +8164,7 @@ document.addEventListener("change",async e=>{const t=e.target;let d;const D=LG.d
 $("lgPetQ").addEventListener("input",e=>{LG.pe.q=e.target.value;renderLgPet()});
 
 const CHEV=SVG('<path d="m9 6 6 6-6 6"/>');
-const SB_LBL={inicio:"Inicio",temporada:"Campus Experience 2027",registros:"Registros",operativa:"Operativa",horarios:"Horarios",equipos:"Equipos",buses:"Buses",administracion:"Administración",pagos:"Conciliación",facturas:"Facturación",ingresos:"Tesorería",proveedores:"Proveedores",contabilidad:"Contabilidad",ctmad:"Madrid",ctnac:"Nacionales",ctins:"Institucionales",incidencias:"Incidencias",atencion:"Atención al público",bbdd:"Base de datos",limpieza:"Limpieza",attstats:"Estadísticas",logistica:"Logística",lgnec:"Necesidades",lginv:"Inventario",lgent:"Entradas",lgprep:"Preparación",lgenv:"Envíos a sedes",lgpet:"Peticiones",lgcfg:"Configuración",marketing:"Marketing",rrhh:"Recursos Humanos",admin:"Usuarios y accesos"};
+const SB_LBL={listas:"Listas",inicio:"Inicio",temporada:"Campus Experience 2027",registros:"Registros",operativa:"Operativa",horarios:"Horarios",equipos:"Equipos",buses:"Buses",administracion:"Administración",pagos:"Conciliación",facturas:"Facturación",ingresos:"Tesorería",proveedores:"Proveedores",contabilidad:"Contabilidad",ctmad:"Madrid",ctnac:"Nacionales",ctins:"Institucionales",incidencias:"Incidencias",atencion:"Atención al público",bbdd:"Base de datos",limpieza:"Limpieza",attstats:"Estadísticas",logistica:"Logística",lgnec:"Necesidades",lginv:"Inventario",lgent:"Entradas",lgprep:"Preparación",lgenv:"Envíos a sedes",lgpet:"Peticiones",lgcfg:"Configuración",marketing:"Marketing",rrhh:"Recursos Humanos",admin:"Usuarios y accesos"};
 
 /* ===================== RECURSOS HUMANOS · TRABAJADORES =====================
    Base de datos del módulo «Trabajadores» de Zoho CRM (solo lectura), con sus «Documentos del trabajador» y «Llamamientos».
@@ -8372,16 +8581,16 @@ $("rrQ").addEventListener("input",e=>{RR.q=e.target.value;renderRrhh()});
 try{if(!$("view-rrhh").hidden){renderRrhh();if(!RR.data&&!RR.busy)rrLoad(false)}}catch(e){}
 /* bloques de la temporada y a qué bloque pertenece cada pantalla */
 const SEASON=2027;
-const GRP_OF={inicio:"inicio",temporada:"temporada",registros:"registros",operativa:"operativa",horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",administracion:"administracion",pagos:"administracion",facturas:"administracion",ingresos:"administracion",proveedores:"administracion",contabilidad:"contabilidad",ctmad:"contabilidad",ctnac:"contabilidad",ctins:"contabilidad",atencion:"atencion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",logistica:"logistica",lgnec:"logistica",lginv:"logistica",lgent:"logistica",lgprep:"logistica",lgenv:"logistica",lgpet:"logistica",lgcfg:"logistica",marketing:"marketing",rrhh:"rrhh",admin:"admin"};
+const GRP_OF={inicio:"inicio",temporada:"temporada",registros:"registros",operativa:"operativa",horarios:"operativa",equipos:"operativa",buses:"operativa",listas:"operativa",incidencias:"operativa",administracion:"administracion",pagos:"administracion",facturas:"administracion",ingresos:"administracion",proveedores:"administracion",contabilidad:"contabilidad",ctmad:"contabilidad",ctnac:"contabilidad",ctins:"contabilidad",atencion:"atencion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",logistica:"logistica",lgnec:"logistica",lginv:"logistica",lgent:"logistica",lgprep:"logistica",lgenv:"logistica",lgpet:"logistica",lgcfg:"logistica",marketing:"marketing",rrhh:"rrhh",admin:"admin"};
 /* orden del menú (Pau, 10/12): Dashboard (lo añade dashboard-menu.js tras la temporada), Registros, Operativa, Atención al público, Logística, Administración, Contabilidad, Recursos Humanos y Marketing */
-const BLOCKS=[["registros",[]],["operativa",["horarios","equipos","buses","incidencias"]],["atencion",["bbdd","limpieza","attstats"]],["logistica",["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"]],["administracion",["pagos","facturas","ingresos","proveedores"]],["contabilidad",["ctmad","ctnac","ctins"]],["rrhh",[]],["marketing",[]]];
+const BLOCKS=[["registros",[]],["operativa",["horarios","equipos","buses","listas","incidencias"]],["atencion",["bbdd","limpieza","attstats"]],["logistica",["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"]],["administracion",["pagos","facturas","ingresos","proveedores"]],["contabilidad",["ctmad","ctnac","ctins"]],["rrhh",[]],["marketing",[]]];
 const SOON=new Set(["marketing","proveedores","ctins"]);
 /* ===== ACCESOS: solo cuando el software corre en el servidor propio (window.CE_ACL) ===== */
 const ACL=window.CE_ACL||null;
 const CAN=(k,min)=>!ACL||!!ACL.admin||(((ACL.perms||{})[k]||0)>=(min||1));
 const ANY=(a,min)=>!ACL||!!ACL.admin||Object.keys(ACL.perms||{}).some(k=>k.startsWith(a+".")&&ACL.perms[k]>=(min||1));
 const VIEW_AP={registros:"registros",horarios:"horarios",equipos:"equipos",buses:"buses",pagos:"contabilidad",atencion:"atencion",marketing:"marketing",rrhh:"rrhh"};
-const viewOk=v=>v==="proveedores"?CAN("contabilidad.proveedores"):v==="contabilidad"?["ctmad","ctnac","ctins"].some(viewOk):v==="ctmad"?CAN("contgen.madrid"):v==="ctnac"?CAN("contgen.nacionales"):v==="ctins"?CAN("contgen.institucionales"):v==="logistica"?["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].some(viewOk):v==="lgprep"?CAN("logistica.preparacion"):v==="lgenv"?CAN("logistica.envios"):v==="lgpet"?(CAN("logistica.peticiones")||CAN("logistica.envios")):v==="lgnec"?CAN("logistica.necesidades"):v==="lginv"?CAN("logistica.inventario"):v==="lgent"?CAN("logistica.entradas"):v==="lgcfg"?CAN("logistica.configuracion"):["atencion","bbdd","limpieza","attstats"].includes(v)?(v==="atencion"?(viewOk("bbdd")||viewOk("limpieza")||viewOk("attstats")):CAN({bbdd:"atencion.bbdd",limpieza:"atencion.limpieza",attstats:"atencion.estadisticas"}[v])):v==="inicio"||v==="temporada"||(v==="admin"?!!(ACL&&ACL.admin):v==="operativa"?(viewOk("horarios")||viewOk("equipos")||viewOk("buses")||viewOk("incidencias")):v==="incidencias"?CAN("incidencias.general"):v==="administracion"?(viewOk("pagos")||viewOk("facturas")||viewOk("ingresos")):v==="facturas"?CAN("contabilidad.facturas"):v==="ingresos"?CAN("contabilidad.ingresos"):v==="pagos"?(CAN("contabilidad.pagos")||CAN("contabilidad.devoluciones")||CAN("contabilidad.cancelaciones")||CAN("contabilidad.agentes")):!VIEW_AP[v]||ANY(VIEW_AP[v]));
+const viewOk=v=>v==="proveedores"?CAN("contabilidad.proveedores"):v==="contabilidad"?["ctmad","ctnac","ctins"].some(viewOk):v==="ctmad"?CAN("contgen.madrid"):v==="ctnac"?CAN("contgen.nacionales"):v==="ctins"?CAN("contgen.institucionales"):v==="logistica"?["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].some(viewOk):v==="lgprep"?CAN("logistica.preparacion"):v==="lgenv"?CAN("logistica.envios"):v==="lgpet"?(CAN("logistica.peticiones")||CAN("logistica.envios")):v==="lgnec"?CAN("logistica.necesidades"):v==="lginv"?CAN("logistica.inventario"):v==="lgent"?CAN("logistica.entradas"):v==="lgcfg"?CAN("logistica.configuracion"):["atencion","bbdd","limpieza","attstats"].includes(v)?(v==="atencion"?(viewOk("bbdd")||viewOk("limpieza")||viewOk("attstats")):CAN({bbdd:"atencion.bbdd",limpieza:"atencion.limpieza",attstats:"atencion.estadisticas"}[v])):v==="inicio"||v==="temporada"||(v==="admin"?!!(ACL&&ACL.admin):v==="operativa"?(viewOk("horarios")||viewOk("equipos")||viewOk("buses")||viewOk("listas")||viewOk("incidencias")):v==="listas"?CAN("listas.etiquetas"):v==="incidencias"?CAN("incidencias.general"):v==="administracion"?(viewOk("pagos")||viewOk("facturas")||viewOk("ingresos")):v==="facturas"?CAN("contabilidad.facturas"):v==="ingresos"?CAN("contabilidad.ingresos"):v==="pagos"?(CAN("contabilidad.pagos")||CAN("contabilidad.devoluciones")||CAN("contabilidad.cancelaciones")||CAN("contabilidad.agentes")):!VIEW_AP[v]||ANY(VIEW_AP[v]));
 const regKey=w=>w===WALL||w==="99"?"registros.todos":isCampKey(w)?"registros.campus":(w&&w!=="0")?"registros.madrid":null;
 const eqKeyOf=w=>isCampKey(w)?"equipos.campus":"equipos.madrid";
 const ACC_K={pagos:"contabilidad.pagos",dev:"contabilidad.devoluciones",can:"contabilidad.cancelaciones",ag:"contabilidad.agentes"};
@@ -8409,8 +8618,8 @@ function sbCur(v){
 function aclClasses(v){if(!ACL)return false;const r=document.documentElement;
   (ACL.catalog||[]).forEach(a=>{a.subs.forEach(s=>r.classList.toggle("no-"+a.k+"-"+s[0],!CAN(a.k+"."+s[0])));r.classList.toggle("no-ap-"+a.k,!ANY(a.k))});
   const roR=!ANY("registros",2),roE=!CAN(eqKeyOf(EQ.week||0),2),roH=H.view==="sim"?!CAN("horarios.simulador",2):!CAN(isCampKey(H.week)?"horarios.campus":"horarios.semanas",2);
-  r.classList.toggle("ro-r",roR);r.classList.toggle("ro-e",roE);r.classList.toggle("ro-h",roH);
-  return v==="registros"?roR:v==="equipos"?roE:v==="horarios"?roH:false}
+  r.classList.toggle("ro-r",roR);r.classList.toggle("ro-e",roE);r.classList.toggle("ro-h",roH);const roL=!CAN("listas.etiquetas",2);r.classList.toggle("ro-l",roL);
+  return v==="registros"?roR:v==="equipos"?roE:v==="horarios"?roH:v==="listas"?roL:false}
 function sbSub(v){
   const AR=S.allRows||[];const has=AR.length>0;
   const ss=(ss,l,n)=>subOk(v,String(ss))?'<button type="button" class="ss" data-sv="'+v+'" data-ss="'+ss+'"><span>'+esc(l)+"</span>"+(n!=null?'<span class="n">'+n+"</span>":"")+"</button>":"";
@@ -8432,7 +8641,7 @@ function renderSide(){
   /* apartado con sus semanas plegables (Horarios, Equipos, Contabilidad): se abre con la flecha o al entrar en él */
   const modF=(m,ss)=>{if(!viewOk(m))return "";const sub=sbSub(m);if(!sub)return modH(m,ss);const k="m:"+m,open=SB_OPEN.has(k);
     return '<div class="sm'+(open?" open":"")+'" data-m="'+k+'">'+modH(m,ss).replace(/<span class="chsp"><\/span><\/button>$/,'<span class="chev" data-sx="'+k+'" role="button" aria-label="Desplegar '+SB_LBL[m]+'" aria-expanded="'+open+'">'+CHEV+"</span></button>")+'<div class="smsub"><div class="ssin">'+sub+"</div></div></div>"};
-  const subOfG=g=>g==="operativa"?modF("horarios","0")+modF("equipos","0")+(viewOk("buses")?modH("buses",""):"")+(viewOk("incidencias")?modH("incidencias",""):""):g==="administracion"?modF("pagos","")+(viewOk("facturas")?modH("facturas",""):"")+(viewOk("ingresos")?modH("ingresos",""):"")+(viewOk("proveedores")?modH("proveedores",""):""):g==="contabilidad"?["ctmad","ctnac","ctins"].map(m=>viewOk(m)?modH(m,""):"").join(""):g==="atencion"?(viewOk("bbdd")?modH("bbdd",""):"")+(viewOk("limpieza")?modH("limpieza",""):"")+(viewOk("attstats")?modH("attstats",""):""):g==="logistica"?["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].map(m=>viewOk(m)?modH(m,""):"").join(""):g==="registros"?sbSub("registros"):"";
+  const subOfG=g=>g==="operativa"?modF("horarios","0")+modF("equipos","0")+(viewOk("buses")?modH("buses",""):"")+(viewOk("listas")?modH("listas",""):"")+(viewOk("incidencias")?modH("incidencias",""):""):g==="administracion"?modF("pagos","")+(viewOk("facturas")?modH("facturas",""):"")+(viewOk("ingresos")?modH("ingresos",""):"")+(viewOk("proveedores")?modH("proveedores",""):""):g==="contabilidad"?["ctmad","ctnac","ctins"].map(m=>viewOk(m)?modH(m,""):"").join(""):g==="atencion"?(viewOk("bbdd")?modH("bbdd",""):"")+(viewOk("limpieza")?modH("limpieza",""):"")+(viewOk("attstats")?modH("attstats",""):""):g==="logistica"?["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].map(m=>viewOk(m)?modH(m,""):"").join(""):g==="registros"?sbSub("registros"):"";
   const invErr=viewOk("facturas")?invErrCount():null;
   let ingRev=0;try{if(viewOk("ingresos")&&INV.list){const R0=ingRows();ingRev=ING_BANKS.reduce((a,[b])=>a+ingDays(R0,b).filter(d=>d.st==="rev").length,0)}}catch(e){}
   const myInc=viewOk("incidencias")?incMyCount():0;
@@ -8473,8 +8682,9 @@ async function ceBack(){
   if(v==="buses"&&BUS.w){BUS.w=0;BUS.q="";$("busQ").value="";renderBuses2();window.scrollTo(0,0);return}
   if(v==="bbdd"&&ATT.list){ATT.list="";renderBbdd();window.scrollTo(0,0);return}
   if(v==="limpieza"&&ATT.lpW){ATT.lpW=0;renderLimpieza();window.scrollTo(0,0);return}
+  if(v==="listas"&&(LST.lvl||LST.scope!=null)){if(LST.scope!=null)LST.scope=null;else LST.lvl=LST.lvl==="acred"?"etq":"";LST.cfgOpen=false;renderListas();window.scrollTo(0,0);return}
   const up={temporada:"inicio",registros:"temporada",operativa:"temporada",administracion:"temporada",atencion:"temporada",marketing:"temporada",rrhh:"temporada",
-    horarios:"operativa",equipos:"operativa",buses:"operativa",incidencias:"operativa",pagos:"administracion",facturas:"administracion",ingresos:"administracion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",admin:"inicio"};
+    horarios:"operativa",equipos:"operativa",buses:"operativa",listas:"operativa",incidencias:"operativa",pagos:"administracion",facturas:"administracion",ingresos:"administracion",bbdd:"atencion",limpieza:"atencion",attstats:"atencion",admin:"inicio"};
   /* vuelve a la pantalla anterior; si se ha entrado directamente, al apartado del que cuelga */
   while(CE_NAV.length){const p=CE_NAV.pop();if(p&&p!==v&&viewOk(p)){CE_NAV_BACK=true;sbGo(p);return}}
   let t=up[v]||(GRP_OF[v]&&GRP_OF[v]!==v?GRP_OF[v]:"temporada");if(!viewOk(t))t=t==="inicio"?"inicio":"temporada";CE_NAV_BACK=true;sbGo(t)}
@@ -8507,7 +8717,7 @@ function hubRender(v){
     const pitch='<svg class="spitch" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="10" y="10" width="180" height="180" rx="2"/><path d="M100 10v180"/><circle cx="100" cy="100" r="34"/><circle cx="100" cy="100" r="2.2" fill="currentColor"/><path d="M10 62h30v76H10M190 62h-30v76h30"/><path d="M40 82a20 20 0 0 1 0 36M160 82a20 20 0 0 0 0 36"/></svg>';
     $("hubSeasons").innerHTML='<button type="button" class="season" data-sv="temporada" aria-label="Entrar en la temporada '+SEASON+'">'+pitch+'<span class="shd"><span class="sy">'+SEASON+'</span><span class="sgo">Entrar'+SVG('<path d="M5 12h14M13 6l6 6-6 6"/>')+'</span></span><span class="sn">Campus Experience</span><span class="sft"><span class="sst"><span><b>'+(AR.length||"—")+'</b>participantes</span><span><b>9</b>semanas en Madrid</span><span><b>'+nNac+'</b>nacionales</span>'+(nInst?'<span><b>'+nInst+'</b>institucionales</span>':"")+'</span></span></button>'}
   if(v==="temporada")$("hubBlocks").innerHTML=BLOCKS.filter(b=>viewOk(b[0])).map(([b,mods])=>hubCard(b,{mods:b==="registros"?(AR.length?[AR.length+" participantes"]:[]):mods.filter(viewOk).map(m=>SB_LBL[m])})).join("");
-  if(v==="operativa")$("hubOperativa").innerHTML=["horarios","equipos","buses","incidencias"].filter(viewOk).map(m=>m==="buses"?hubCard(m,{mods:(()=>{const n=busPeople().length;return [n?n+" con bus":"Madrid por semanas"]})()}):m==="incidencias"?hubCard(m,{mods:(()=>{const a=incList().filter(d=>d.st!=="closed");const u=a.filter(d=>d.urg).length;return [a.length?a.length+(a.length>1?" abiertas":" abierta"):"Sin abiertas"].concat(u?[u+(u>1?" URGENTES":" URGENTE")]:[])})()}):hubCard(m)).join("");
+  if(v==="operativa")$("hubOperativa").innerHTML=["horarios","equipos","buses","listas","incidencias"].filter(viewOk).map(m=>m==="listas"?hubCard(m,{mods:["Etiquetas","Acreditaciones"]}):m==="buses"?hubCard(m,{mods:(()=>{const n=busPeople().length;return [n?n+" con bus":"Madrid por semanas"]})()}):m==="incidencias"?hubCard(m,{mods:(()=>{const a=incList().filter(d=>d.st!=="closed");const u=a.filter(d=>d.urg).length;return [a.length?a.length+(a.length>1?" abiertas":" abierta"):"Sin abiertas"].concat(u?[u+(u>1?" URGENTES":" URGENTE")]:[])})()}):hubCard(m)).join("");
   if(v==="contabilidad")$("hubContabilidad").innerHTML=["ctmad","ctnac","ctins"].filter(viewOk).map(m=>hubCard(m,{mods:[{ctmad:"CE y CE MAX",ctnac:"Por sede",ctins:"Por sede y subvenciones"}[m]]})).join("");
   if(v==="administracion")$("hubAdministracion").innerHTML=["pagos","facturas","ingresos","proveedores"].filter(viewOk).map(m=>m==="proveedores"?hubCard(m,{mods:["Facturas de proveedores","Compras y tarjeta"]}):m==="ingresos"?hubCard(m,{mods:(()=>{const n=ingPendCount();return n==null?["Zoho Books"]:[n?n+" días por cuadrar":"Todo cuadrado"]})()}):m==="pagos"?hubCard(m,{mods:["Pagos","Devoluciones","Cancelaciones","Agentes"].filter((x,i)=>subOk("pagos",["pagos","dev","can","ag"][i]))}):hubCard(m,{mods:(()=>{const n=invErrCount();return n==null?["Zoho Books"]:[n?n+" errores":"Todo cuadra"]})()})).join("");
 }

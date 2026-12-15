@@ -40,6 +40,8 @@ const CATALOG = [
   { k: "equipos", b: "Operativa", l: "Equipos", subs: [["madrid", "Madrid (semanas)"], ["campus", "Nacionales e institucionales"]] },
   { k: "buses", b: "Operativa", l: "Buses", subs: [["madrid", "Madrid (semanas)"]] },
   { k: "incidencias", b: "Operativa", l: "Incidencias", subs: [["general", "Incidencias"]] },
+  /* Listas para el staff y el equipo operativo (Operativa › Listas); de momento, Etiquetas › Acreditaciones */
+  { k: "listas", b: "Operativa", l: "Listas", subs: [["etiquetas", "Etiquetas"]] },
   { k: "contabilidad", b: "Administración", l: "Conciliación, Facturación, Tesorería y Proveedores", subs: [["pagos", "Conciliación · Pagos"], ["devoluciones", "Conciliación · Devoluciones"], ["cancelaciones", "Conciliación · Cancelaciones"], ["agentes", "Conciliación · Agentes"], ["facturas", "Facturación"], ["ingresos", "Tesorería"], ["proveedores", "Proveedores"]] },
   /* Contabilidad general (todas las temporadas): cierre económico por sede */
   { k: "contgen", b: "Contabilidad", l: "Contabilidad", subs: [["madrid", "Madrid"], ["nacionales", "Nacionales"], ["institucionales", "Institucionales"]] },
@@ -69,9 +71,11 @@ const lvl = (u, key) => (u.is_admin ? 2 : (u.permsObj[key] || 0));
 const anyOf = (u, a, min = 1) => u.is_admin || PERM_KEYS.some(k => k.startsWith(a + ".") && (u.permsObj[k] || 0) >= min);
 const COLS = {
   ops:   { read: u => anyOf(u, "registros"), write: u => anyOf(u, "registros", 2) },
-  teams: { read: u => anyOf(u, "equipos") || anyOf(u, "horarios"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "equipos.campus" : "equipos.madrid") >= 2 },
+  teams: { read: u => anyOf(u, "equipos") || anyOf(u, "horarios") || anyOf(u, "listas"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "equipos.campus" : "equipos.madrid") >= 2 },
   /* ratios de Equipos (jugadores por equipo de cada modalidad) */
   eqcfg: { read: u => anyOf(u, "equipos") || anyOf(u, "horarios"), write: u => lvl(u, "equipos.madrid") >= 2 || lvl(u, "equipos.campus") >= 2 },
+  /* configuración de Listas › Etiquetas (campos, orden, títulos y tamaño de las acreditaciones) */
+  lstcfg: { read: u => anyOf(u, "listas"), write: u => lvl(u, "listas.etiquetas") >= 2 },
   reqs:  { read: u => anyOf(u, "equipos"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "equipos.campus" : "equipos.madrid") >= 2 },
   hor:   { read: u => anyOf(u, "horarios"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "horarios.campus" : "horarios.semanas") >= 2 },
   hweek: { read: u => anyOf(u, "horarios"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "horarios.campus" : "horarios.semanas") >= 2 },

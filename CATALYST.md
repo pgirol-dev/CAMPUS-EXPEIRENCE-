@@ -286,4 +286,5 @@ Zoho indica que `zcatalyst-sdk-node` está en proceso de sustitución por el nue
 - Colección `eqcfg`, doc `ratios` (`v.ONE`, `v.MAX`, `v.camp`, `v.inst`): ratios de Equipos. Lee quien vea Equipos u Horarios; escribe quien tenga edición en Equipos (Madrid o campus). Con historial y papelera.
 - `eqcfg/max` (`v.<clave de semana y modalidad>` = nº máximo de equipos) y `teams/<clave>.ok` (equipos con excepción aprobada, por la lista de sus jugadores).
 - Colección `invtest`: un documento por factura de Books marcada como pago de test (`i<invoice_id>`: num, total, cust, at, by, byName). Lee `contabilidad.facturas` ≥ 1, escribe ≥ 2. Con historial y papelera.
+- Permiso nuevo `listas.etiquetas` (Operativa › Listas). Colección `lstcfg`, doc `acred`: configuración de las acreditaciones (`w`, `h` en mm; `types.mad|nac|inst.fields` = [{k: name|team|size|bus|prog, on, tit}]). Lee quien tenga Listas ≥ 1; escribe `listas.etiquetas` ≥ 2. Con historial y papelera. Quien tiene Listas también lee `teams` (para poner el equipo en la acreditación).
 
