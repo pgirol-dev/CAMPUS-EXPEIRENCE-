@@ -1881,6 +1881,25 @@ html.sb-min .sb-acts{display:none}
 .ad-seg button[aria-pressed="true"].l1{background:var(--navy);color:var(--navy-ink)}
 .ad-seg button[aria-pressed="true"].l2{background:var(--pink);color:var(--on-hot)}
 .ad-mx.dis{opacity:.45;pointer-events:none}
+/* Usuarios y accesos: departamentos como la barra lateral */
+.ad-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px} .ad-tools .ad-pre{margin:0}
+.ad-copy{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700} .ad-copy select{max-width:220px}
+.ad-chg{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--pink) 12%,transparent);font-size:12.5px;margin-bottom:10px}
+.ad-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pink);margin-left:6px;vertical-align:middle}
+.ad-sum{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.55;list-style:none} .ad-sum li+li{margin-top:3px}
+.ad-tg{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;gap:8px;min-width:0} .ad-tg:focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:6px}
+.ad-tg .chv{display:inline-flex;transition:transform .2s;color:var(--ink-3)} .ad-ap.open .ad-tg .chv{transform:rotate(90deg)}
+.ad-tg b{flex:none;font-family:var(--f-wide);font-style:italic;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:12.5px}
+.ad-st{margin-left:auto;font-size:11px;font-weight:800;padding:3px 9px;border-radius:7px;white-space:nowrap} .ad-st.l0{color:var(--ink-3)} .ad-st.l1{background:color-mix(in srgb,var(--navy) 14%,transparent);color:var(--navy)} .ad-st.l2{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--ink)} .ad-st.lp{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink-2)}
+.ad-sub em{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-3);margin-left:6px} .ad-sub.deep{padding-left:44px} .ad-sub.deep span{font-size:12.5px}
+.ad-sens{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--pink)} .ad-sens svg{width:14px;height:14px}
+.ad-chip.l1{background:color-mix(in srgb,var(--navy) 12%,transparent);color:var(--ink)} .ad-chip.lp{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink-2)}
+.ad-fl{display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700} .ad-fl select{max-width:260px}
+.ad-wsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px} .ad-wb{border:0;border-radius:96px;padding:6px 12px;background:var(--surface-2);font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer} .ad-wb[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+.ad-leg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ad-c{display:inline-block;min-width:46px;text-align:center;font-size:11px;font-weight:800;padding:4px 8px;border-radius:7px} .ad-c.l2{background:var(--pink);color:var(--on-hot)} .ad-c.l1{background:var(--navy);color:var(--navy-ink)} .ad-c.lp{background:color-mix(in srgb,var(--navy) 18%,transparent);color:var(--navy)} .ad-c.l0{color:var(--ink-3)}
+.ad-who-t{min-width:0!important} .ad-who-t th,.ad-who-t td{padding:7px 10px;text-align:center;white-space:nowrap} .ad-who-t thead th{font-size:11px;color:var(--ink-3)} .ad-who-t tbody th{text-align:left} .ad-who-t tbody th small{display:block;font-size:10.5px;color:var(--pink);font-weight:800}
+.ad-who-t tbody tr{cursor:pointer} .ad-who-t tbody tr:hover{background:color-mix(in srgb,var(--navy) 6%,transparent)}
 .ad-df{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--bg)}
 .ad-df .sp{flex:1}
 .ad-err{padding:10px 12px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:13px}
@@ -8789,30 +8808,91 @@ if(ACL){
 }
 
 /* ===== ADMINISTRACIÓN DE USUARIOS (solo administrador, servidor propio) ===== */
-const AD={users:[],catalog:(ACL&&ACL.catalog)||[],zoho:null,zq:"",q:"",tab:"users",audit:null,ed:null,err:"",loading:false};
+const AD={dopen:new Set(),wdep:"",fdep:"",users:[],catalog:(ACL&&ACL.catalog)||[],zoho:null,zq:"",q:"",tab:"users",audit:null,ed:null,err:"",loading:false};
 const LV=["Sin acceso","Ver","Editar"];
 const iniOf=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
 const ago=iso=>{if(!iso)return "Nunca";const d=(Date.now()-new Date(iso))/60000;if(d<1)return "Ahora";if(d<60)return "Hace "+Math.round(d)+" min";if(d<1440)return "Hace "+Math.round(d/60)+" h";if(d<2880)return "Ayer";return new Date(iso).toLocaleDateString("es-ES",{day:"2-digit",month:"2-digit",year:"2-digit"})};
 async function adLoad(){AD.loading=true;try{const j=await window.CE_API("GET","/api/admin/users");AD.users=j.users||[];AD.catalog=j.catalog||AD.catalog;AD.err=""}catch(e){AD.err=e.message}AD.loading=false;adRender()}
 function adOpenView(){adRender();adLoad()}
+/* ===== Usuarios y accesos: permisos ordenados como la barra lateral =====
+   Solo cambia cómo se ven y se eligen: las claves de permiso (registros.madrid, horarios.semanas…) son las mismas de siempre.
+   Departamento › subdepartamento › (si lo tiene) parte. «sens»: apartado con datos sensibles (salud, contactos de menores, trabajadores). */
+const PT=[
+  {l:"Registros",c:[{l:"Madrid",k:"registros.madrid"},{l:"Nacionales e institucionales",k:"registros.campus"},{l:"Todos los registros",k:"registros.todos"}],sens:1},
+  {l:"Operativa",c:[{l:"Horarios",c:[{l:"Semanas",k:"horarios.semanas"},{l:"Nacionales",k:"horarios.campus"},{l:"Simulador",k:"horarios.simulador"}]},
+    {l:"Equipos",c:[{l:"Madrid",k:"equipos.madrid"},{l:"Nacionales e institucionales",k:"equipos.campus"}]},{l:"Buses",k:"buses.madrid"},
+    {l:"Listas",c:[{l:"Etiquetas",k:"listas.etiquetas"}],sens:1},{l:"Incidencias",k:"incidencias.general",sens:1}]},
+  {l:"Atención al público",c:[{l:"Base de datos",k:"atencion.bbdd",sens:1},{l:"Limpieza",k:"atencion.limpieza"},{l:"Estadísticas",k:"atencion.estadisticas"}]},
+  {l:"Logística",c:[{l:"Necesidades",k:"logistica.necesidades"},{l:"Inventario",k:"logistica.inventario"},{l:"Entradas",k:"logistica.entradas"},{l:"Preparación",k:"logistica.preparacion"},
+    {l:"Envíos a sedes",k:"logistica.envios"},{l:"Peticiones (responsables de sede)",k:"logistica.peticiones"},{l:"Configuración",k:"logistica.configuracion"}]},
+  {l:"Administración",c:[{l:"Conciliación",c:[{l:"Pagos",k:"contabilidad.pagos"},{l:"Devoluciones",k:"contabilidad.devoluciones"},{l:"Cancelaciones",k:"contabilidad.cancelaciones"},{l:"Agentes",k:"contabilidad.agentes"}]},
+    {l:"Facturación",k:"contabilidad.facturas"},{l:"Tesorería",k:"contabilidad.ingresos"},{l:"Proveedores",k:"contabilidad.proveedores"}]},
+  {l:"Contabilidad",c:[{l:"Madrid",k:"contgen.madrid"},{l:"Nacionales",k:"contgen.nacionales"},{l:"Institucionales",k:"contgen.institucionales"}]},
+  {l:"Recursos Humanos",c:[{l:"Base de datos de trabajadores",k:"rrhh.trabajadores",sens:1}]},
+  {l:"Marketing",c:[{l:"Marketing",k:"marketing.general"}]},
+  {l:"Dashboard",c:[{l:"Residencias (bloqueos y asignaciones)",k:"dashboard.residencias"}]}];
+/* árbol con lo que exista de verdad en el servidor; lo que no esté en PT sale en «Otros» */
+function ptTree(){const keys=new Set();(AD.catalog||[]).forEach(a=>a.subs.forEach(s=>keys.add(a.k+"."+s[0])));const used=new Set();
+  const prune=n=>{if(n.k){if(!keys.has(n.k))return null;used.add(n.k);return n}const c=n.c.map(prune).filter(Boolean);return c.length?Object.assign({},n,{c}):null};
+  const t=PT.map(prune).filter(Boolean);const rest=[...keys].filter(k=>!used.has(k));
+  if(rest.length){const lab={};(AD.catalog||[]).forEach(a=>a.subs.forEach(s=>lab[a.k+"."+s[0]]=a.l+" · "+s[1]));t.push({l:"Otros",c:rest.map(k=>({l:lab[k]||k,k}))})}
+  return t}
+const ptKeys=n=>n.k?[n.k]:n.c.flatMap(ptKeys);
+const ptSens=n=>!!n.sens||(n.c||[]).some(ptSens);
+function ptState(P,keys,admin){if(admin)return {lv:2,n:keys.length,t:keys.length,e:keys.length};const v=keys.map(k=>+(P||{})[k]||0);const n=v.filter(Boolean).length,e=v.filter(x=>x===2).length;
+  return {lv:v.every(x=>x===v[0])?v[0]:-1,n,t:keys.length,e}}
+function ptTxt(st){return st.lv===2?"Editar":st.lv===1?"Ver":st.lv===0?"Sin acceso":"Parcial · "+st.n+" de "+st.t}
+const SENS_IC='<span class="ad-sens" title="Datos sensibles: salud, contactos de menores o datos de trabajadores" aria-label="Datos sensibles">'+SVG('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/>')+"</span>";
+/* resumen en palabras de lo que puede hacer alguien */
+function ptSummary(P,admin){if(admin)return '<p class="ad-sum"><b>Administrador:</b> ve y edita todo, y gestiona usuarios.</p>';const ed=[],vi=[],no=[];
+  ptTree().forEach(d=>{const sd=ptState(P,ptKeys(d));if(sd.lv===2)return ed.push(d.l);if(sd.lv===1)return vi.push(d.l);if(sd.lv===0)return no.push(d.l);
+    d.c.forEach(c=>{const s=ptState(P,ptKeys(c));const nm=d.l+" › "+c.l;if(s.lv===2)ed.push(nm);else if(s.lv===1)vi.push(nm);else if(s.lv===-1){const ks=ptKeys(c).length;c.c.forEach(x=>{const v=+(P||{})[x.k]||0;if(v===2)ed.push(nm+" ("+x.l+")");else if(v===1)vi.push(nm+" ("+x.l+")")})}})});
+  const li=(t,a)=>a.length?'<li><b>'+t+":</b> "+a.map(esc).join(", ")+"</li>":"";
+  return (ed.length||vi.length)?'<ul class="ad-sum">'+li("Puede editar",ed)+li("Solo puede ver",vi)+li("No entra en",no)+"</ul>":'<p class="ad-sum">Ahora mismo <b>no tiene acceso a nada</b>.</p>'}
+/* chips de la lista de usuarios: uno por departamento con acceso */
 function permChips(u){if(u.admin)return '<span class="ad-chip adm">Todo · Administrador</span>';
-  const h=AD.catalog.map(a=>{const vals=a.subs.map(s=>(u.perms||{})[a.k+"."+s[0]]||0);const mx=Math.max(...vals);if(!mx)return "";const part=vals.some(x=>x!==vals[0]);
-    const det=part?a.subs.map((s,i)=>vals[i]?s[1].replace(/ \(semanas\)/,"")+" ("+LV[vals[i]].toLowerCase()+")":"").filter(Boolean).join(", "):LV[mx];
-    return '<span class="ad-chip l'+mx+'" title="'+esc(a.l+": "+det)+'">'+esc(a.l)+" · "+esc(det)+"</span>"}).join("");
+  const h=ptTree().map(d=>{const st=ptState(u.perms,ptKeys(d));if(!st.n)return "";const det=d.c.map(c=>{const s=ptState(u.perms,ptKeys(c));return s.n?c.l+": "+ptTxt(s).toLowerCase():""}).filter(Boolean).join(" · ");
+    return '<span class="ad-chip l'+(st.lv===-1?"p":st.lv)+'" title="'+esc(d.l+" — "+det)+'">'+esc(d.l)+" · "+esc(st.lv===-1?"parcial":ptTxt(st).toLowerCase())+"</span>"}).join("");
   return h||'<span class="ad-chip none">Sin accesos</span>'}
+const segK=(keys,val,dis)=>'<div class="ad-seg" role="radiogroup">'+[0,1,2].map(l=>'<button type="button" class="l'+l+'" data-adk="'+keys.join(",")+'" data-adl="'+l+'" aria-pressed="'+(val===l)+'"'+(dis?" disabled":"")+">"+LV[l]+"</button>").join("")+"</div>";
+function adMatrix(E){const P=E.perms,O=E.orig||{};const chg=k=>(+P[k]||0)!==(+O[k]||0);const T=ptTree();
+  const nChg=new Set([...Object.keys(P),...Object.keys(O)]).size?[...new Set([...Object.keys(P),...Object.keys(O)])].filter(chg).length:0;
+  const others=AD.users.filter(u=>!E.u||u.id!==E.u.id);
+  let h='<div class="ad-tools"><label class="ad-copy">Copiar accesos de <select id="adCopy"><option value="">Elegir usuario…</option>'+others.map(u=>'<option value="'+u.id+'">'+esc(u.name)+(u.admin?" (administrador)":"")+"</option>").join("")+"</select></label>"+
+    '<span class="ad-pre"><button type="button" class="btn" data-adpre="0">Nada</button><button type="button" class="btn" data-adpre="1">Ver todo</button><button type="button" class="btn" data-adpre="2">Editar todo</button></span></div>';
+  if(E.mode==="edit"&&nChg)h+='<div class="ad-chg"><span><b>'+nChg+"</b> "+(nChg===1?"cambio sin guardar":"cambios sin guardar")+' (marcados con <i class="ad-dot"></i>)</span><button type="button" class="btn" data-adundo>Deshacer cambios</button></div>';
+  h+=ptSummary(P,E.admin);
+  h+='<div class="ad-mx'+(E.admin?" dis":"")+'">'+T.map((d,di)=>{const ks=ptKeys(d),st=ptState(P,ks),open=AD.dopen.has(d.l),dc=ks.some(chg);
+    const row=(n,deep)=>{const k=ptKeys(n),s=ptState(P,k),c=k.some(chg);
+      return '<div class="ad-sub'+(deep?" deep":"")+'"><span>'+esc(n.l)+(n.sens?SENS_IC:"")+(c?'<i class="ad-dot" title="Cambiado"></i>':"")+(s.lv===-1?' <em>Parcial</em>':"")+"</span>"+segK(k,s.lv)+"</div>"+(n.c?n.c.map(x=>row(x,true)).join(""):"")};
+    return '<div class="ad-ap'+(open?" open":"")+'"><div class="ad-aph"><button type="button" class="ad-tg" data-adtg="'+esc(d.l)+'" aria-expanded="'+open+'"><span class="chv">'+CHEV+"</span><b>"+esc(d.l)+"</b>"+(ptSens(d)?SENS_IC:"")+(dc?'<i class="ad-dot" title="Cambiado"></i>':"")+'<span class="ad-st l'+(st.lv===-1?"p":st.lv)+'">'+esc(ptTxt(st))+"</span></button>"+segK(ks,st.lv)+"</div>"+
+      (open?'<div class="ad-apb">'+d.c.map(c=>row(c,false)).join("")+"</div>":"")+"</div>"}).join("")+"</div>"
+    +(E.admin?'<p class="ad-hint">Un administrador ve y edita todo, y gestiona usuarios.</p>':'<p class="ad-hint">«Ver»: puede consultar pero no cambiar nada. «Editar»: puede modificar. Pulsa en un departamento para elegir subdepartamento por subdepartamento. '+SENS_IC+" = datos sensibles.</p>");
+  return h}
+/* pestaña «Quién tiene acceso»: usuarios × departamentos (o × subdepartamentos de uno) */
+function adWho(){const T=ptTree();const d=T.find(x=>x.l===AD.wdep);const cols=d?d.c:T;const us=AD.users.filter(u=>u.active).sort((a,b)=>(b.admin-a.admin)||a.name.localeCompare(b.name,"es"));
+  let h='<div class="ad-wsel"><span class="sub">Ver por:</span><button type="button" class="ad-wb" data-adw="" aria-pressed="'+!d+'">Todos los departamentos</button>'+T.map(x=>'<button type="button" class="ad-wb" data-adw="'+esc(x.l)+'" aria-pressed="'+(d===x)+'">'+esc(x.l)+"</button>").join("")+"</div>";
+  h+='<div class="ad-leg"><span class="ad-c l2">Editar</span><span class="ad-c l1">Ver</span><span class="ad-c lp">Parcial</span><span class="ad-c l0">—</span><span class="sub">Pasa el ratón por una casilla para ver el detalle; pulsa en una persona para cambiar sus accesos.</span></div>';
+  h+='<div class="tablebox"><table class="ad-who-t"><thead><tr><th>Usuario</th>'+cols.map(c=>"<th>"+esc(c.l)+(ptSens(c)?SENS_IC:"")+"</th>").join("")+"</tr></thead><tbody>"+us.map(u=>"<tr data-aded=\""+u.id+'"><th><b>'+esc(u.name)+"</b>"+(u.admin?'<small>Administrador</small>':"")+"</th>"+cols.map(c=>{const st=ptState(u.perms,ptKeys(c),u.admin);
+      const det=u.admin?"Administrador: todo":c.c?c.c.map(x=>x.l+": "+ptTxt(ptState(u.perms,ptKeys(x))).toLowerCase()).join(" · "):ptTxt(st);
+      return '<td><span class="ad-c l'+(st.lv===-1?"p":st.lv)+'" title="'+esc(u.name+" · "+c.l+" — "+det)+'">'+(st.lv===2?"Editar":st.lv===1?"Ver":st.lv===-1?st.n+"/"+st.t:"—")+"</span></td>"}).join("")+"</tr>").join("")+"</tbody></table></div>";
+  return h}
 function adRender(){const box=$("view-admin");if(!box||box.hidden&&curView()!=="admin")return;
   const us=AD.users,act=us.filter(u=>u.active).length,adm=us.filter(u=>u.admin&&u.active).length,off=us.length-act;
   let h='<div class="eqhead"><div class="eqtitlebox"><h2 class="eqtitle">Usuarios y accesos</h2><span class="sub">Crea usuarios a partir de vuestro Zoho CRM y decide qué ve o edita cada uno.</span></div>'
-    +'<div class="ad-hact"><div class="seg" role="tablist"><button type="button" data-adtab="users" aria-pressed="'+(AD.tab==="users")+'">Usuarios</button><button type="button" data-adtab="audit" aria-pressed="'+(AD.tab==="audit")+'">Actividad</button><button type="button" data-adtab="backup" aria-pressed="'+(AD.tab==="backup")+'">Copia de seguridad</button></div><button type="button" class="btn ad-new" data-adnew>+ Nuevo usuario</button></div></div>';
+    +'<div class="ad-hact"><div class="seg" role="tablist"><button type="button" data-adtab="users" aria-pressed="'+(AD.tab==="users")+'">Usuarios</button><button type="button" data-adtab="who" aria-pressed="'+(AD.tab==="who")+'">Quién tiene acceso</button><button type="button" data-adtab="audit" aria-pressed="'+(AD.tab==="audit")+'">Actividad</button><button type="button" data-adtab="backup" aria-pressed="'+(AD.tab==="backup")+'">Copia de seguridad</button></div><button type="button" class="btn ad-new" data-adnew>+ Nuevo usuario</button></div></div>';
   h+='<div class="ad-dc"><i>1</i><span><b>Usuario activo de Zoho CRM.</b> Se comprueba al crearlo, al entrar y cada 30 min de uso.</span><span class="ar">→</span><i>2</i><span><b>Accesos en el software.</b> Por apartado y subapartado: sin acceso, ver o editar.</span></div>';
   if(AD.err)h+='<div class="ad-err">'+esc(AD.err)+"</div>";
   if(AD.tab==="users"){
     h+='<div class="ad-stats"><div class="ad-stat"><b>'+act+'</b><span>Usuarios activos</span></div><div class="ad-stat"><b>'+adm+'</b><span>Administradores</span></div><div class="ad-stat"><b>'+off+'</b><span>Desactivados</span></div></div>';
-    h+='<div class="filters"><input type="search" id="adQ" placeholder="Buscar por nombre o email" value="'+esc(AD.q)+'" aria-label="Buscar usuario"><span class="count">'+us.length+" usuarios</span></div>";
-    const q=AD.q.trim().toLowerCase();const L=us.filter(u=>!q||(u.name+" "+u.email).toLowerCase().includes(q));
+    const T=ptTree();const fN=AD.fdep?(()=>{const [a,b]=AD.fdep.split("|");const d=T.find(x=>x.l===a);return d&&b?d.c.find(x=>x.l===b):d})():null;
+    h+='<div class="filters"><input type="search" id="adQ" placeholder="Buscar por nombre o email" value="'+esc(AD.q)+'" aria-label="Buscar usuario"><label class="ad-fl">Con acceso a <select id="adF"><option value="">Cualquier apartado</option>'+T.map(d=>'<optgroup label="'+esc(d.l)+'"><option value="'+esc(d.l)+'"'+(AD.fdep===d.l?" selected":"")+">"+esc(d.l)+" (todo el departamento)</option>"+d.c.map(c=>'<option value="'+esc(d.l+"|"+c.l)+'"'+(AD.fdep===d.l+"|"+c.l?" selected":"")+">"+esc(c.l)+"</option>").join("")+"</optgroup>").join("")+"</select></label>";
+    const q=AD.q.trim().toLowerCase();const L=us.filter(u=>(!q||(u.name+" "+u.email).toLowerCase().includes(q))&&(!fN||u.admin||ptState(u.perms,ptKeys(fN)).n>0));
+    h+='<span class="count">'+L.length+(L.length!==us.length?" de "+us.length:"")+" usuarios</span></div>";
     h+=L.length?'<div class="ad-list">'+L.map(u=>{const tags=(u.admin?'<span class="ad-tag adm">Administrador</span>':"")+(!u.active?'<span class="ad-tag bad">Desactivado</span>':"")+(u.zohoStatus==="inactive"?'<span class="ad-tag bad">Inactivo en Zoho</span>':'<span class="ad-tag ok">Zoho ✓</span>')+(u.mustChange?'<span class="ad-tag">Debe cambiar contraseña</span>':"");
       return '<button type="button" class="ad-row'+(u.active?"":" off")+(u.admin?" isadm":"")+'" data-aded="'+u.id+'"><span class="ad-av">'+esc(iniOf(u.name))+'</span><span class="ad-who"><b>'+esc(u.name)+'</b><small>'+esc(u.email)+(u.zohoRole?" · "+esc(u.zohoRole):"")+'</small><span class="ad-tags">'+tags+'</span></span><span class="ad-perm">'+permChips(u)+'</span><span class="ad-last"><b>Último acceso</b>'+esc(ago(u.lastLogin))+'</span><span class="ar">›</span></button>'}).join("")+"</div>"
       :'<div class="ad-empty">'+(AD.loading?"Cargando usuarios…":q?"Ningún usuario coincide con la búsqueda.":"Todavía no hay usuarios. Pulsa «Nuevo usuario».")+"</div>";
+  }else if(AD.tab==="who"){h+=adWho();
   }else if(AD.tab==="backup"){const B=AD.backup;const f=d=>d?new Date(d).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
     h+='<div class="bk-box"><h3 class="wide" style="margin:0 0 6px">Copia de seguridad</h3><p class="sub">Cada día, a partir de las 3:00, se copian todos los datos guardados del software (horarios, simulador, equipos, incidencias, contabilidad…). Se conserva solo la última copia buena: la nueva sustituye a la anterior únicamente cuando se ha completado sin errores.</p>';
     if(!B)h+='<p>Cargando…</p>';else{
@@ -8827,8 +8907,10 @@ function adRender(){const box=$("view-admin");if(!box||box.hidden&&curView()!=="
   }
   box.innerHTML=h;
 }
+$("view-admin").addEventListener("change",e=>{if(e.target.id==="adF"){AD.fdep=e.target.value;adRender()}});
 $("view-admin").addEventListener("input",e=>{if(e.target.id==="adQ"){AD.q=e.target.value;const pos=e.target.selectionStart;adRender();const i=$("adQ");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}});
 $("view-admin").addEventListener("click",async e=>{let b;
+  if((b=e.target.closest("[data-adw]"))){AD.wdep=b.dataset.adw;adRender();return}
   if((b=e.target.closest("[data-adtab]"))){AD.tab=b.dataset.adtab;if(AD.tab==="audit"){AD.audit=null;adRender();try{AD.audit=(await window.CE_API("GET","/api/admin/audit?limit=200")).items}catch(x){AD.audit=[];AD.err=x.message}}
     if(AD.tab==="backup"){AD.backup=null;adRender();try{AD.backup=await window.CE_API("GET","/api/admin/backup")}catch(x){AD.backup={};AD.err=x.message}}adRender();return}
   if((b=e.target.closest("[data-bkrun]"))){b.disabled=true;b.textContent="Haciendo la copia…";try{AD.backup=await window.CE_API("POST","/api/admin/backup/run");toast(AD.backup.err?"La copia ha fallado":"Copia hecha")}catch(x){toast(x.message)}adRender();return}
@@ -8841,19 +8923,13 @@ $("view-admin").addEventListener("click",async e=>{let b;
 /* --- panel de edición --- */
 function genPw(){const A="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz",D="23456789";const r=n=>{const a=new Uint32Array(n);crypto.getRandomValues(a);return a};let s="";const x=r(14);for(let i=0;i<14;i++)s+=(i%4===3?D:A+D)[x[i]%(i%4===3?D.length:(A+D).length)];return s.slice(0,4)+"-"+s.slice(4,9)+"-"+s.slice(9)}
 function adEdit(u){
-  AD.ed=u?{mode:"edit",id:u.id,u,perms:Object.assign({},u.perms),admin:u.admin,active:u.active,pw:"",pwOpen:false,mustChange:true,err:"",del:false,busy:false}
+  AD.dopen=new Set();AD.ed=u?{mode:"edit",id:u.id,u,orig:Object.assign({},u.perms),perms:Object.assign({},u.perms),admin:u.admin,active:u.active,pw:"",pwOpen:false,mustChange:true,err:"",del:false,busy:false}
     :{mode:"new",z:null,perms:{},admin:false,active:true,pw:genPw(),pwOpen:true,mustChange:true,err:"",busy:false};
   if(!u&&!AD.zoho)adZoho(false);
   const d=$("adDr");d.hidden=false;requestAnimationFrame(()=>{d.classList.add("on");$("adScrim").classList.add("on")});adDr();}
 function adClose(){const d=$("adDr");d.classList.remove("on");$("adScrim").classList.remove("on");setTimeout(()=>{if(!d.classList.contains("on")){d.hidden=true;d.innerHTML=""}},330);AD.ed=null}
 async function adZoho(force){AD.zoho=AD.zoho&&!force?AD.zoho:null;adDr();try{AD.zoho=(await window.CE_API("GET","/api/admin/zoho-users"+(force?"?refresh=1":""))).users}catch(x){AD.zoho=[];if(AD.ed)AD.ed.err=x.message}adDr()}
 const segH=(ap,sub,val,dis)=>'<div class="ad-seg" role="radiogroup">'+[0,1,2].map(l=>'<button type="button" class="l'+l+'" data-adp="'+ap+'" data-ads="'+(sub||"")+'" data-adl="'+l+'" aria-pressed="'+(val===l)+'"'+(dis?" disabled":"")+">"+LV[l]+"</button>").join("")+"</div>";
-function adMatrix(E){const P=E.perms;
-  return '<div class="ad-pre"><button type="button" class="btn" data-adpre="0">Nada</button><button type="button" class="btn" data-adpre="1">Ver todo</button><button type="button" class="btn" data-adpre="2">Editar todo</button></div><div class="ad-mx'+(E.admin?" dis":"")+'">'
-    +AD.catalog.map((a,ai)=>{const vals=a.subs.map(s=>P[a.k+"."+s[0]]||0);const same=vals.every(x=>x===vals[0]);
-      const bh=a.b&&a.b!==a.l&&(ai===0||AD.catalog[ai-1].b!==a.b)?'<div class="ad-blk">'+esc(a.b)+"</div>":"";
-      return bh+'<div class="ad-ap"><div class="ad-aph"><b>'+esc(a.l)+"</b>"+(same?"":'<em>Parcial</em>')+segH(a.k,"",same?vals[0]:-1)+"</div>"+(a.subs.length>1?a.subs.map(s=>'<div class="ad-sub"><span>'+esc(s[1])+"</span>"+segH(a.k,s[0],P[a.k+"."+s[0]]||0)+"</div>").join(""):"")+"</div>"}).join("")+"</div>"
-    +(E.admin?'<p class="ad-hint">Un administrador ve y edita todo, y gestiona usuarios.</p>':'<p class="ad-hint">«Ver»: puede consultar pero no cambiar nada. «Editar»: puede modificar. Los cambios se aplican al momento.</p>')}
 function adDr(){const E=AD.ed,d=$("adDr");if(!E)return;let h="",body="";
   if(E.mode==="new"&&!E.z){
     h='<div class="ad-dh"><span class="ad-av">+</span><div><h3>Nuevo usuario</h3><p>Paso 1 de 2 · Elige una persona de vuestro Zoho CRM</p></div><button type="button" class="ad-x" data-adx aria-label="Cerrar">×</button></div>';
@@ -8875,7 +8951,8 @@ function adDr(){const E=AD.ed,d=$("adDr");if(!E)return;let h="",body="";
   d.innerHTML=h+'<div class="ad-db">'+body+"</div>"+foot;const nb=d.querySelector(".ad-db");if(nb)nb.scrollTop=top}
 $("adScrim").addEventListener("click",adClose);
 $("adDr").addEventListener("input",e=>{const E=AD.ed;if(!E)return;if(e.target.id==="adZq"){AD.zq=e.target.value;const pos=e.target.selectionStart;adDr();const i=$("adZq");if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}}if(e.target.id==="adPw")E.pw=e.target.value});
-$("adDr").addEventListener("change",e=>{const E=AD.ed;if(!E)return;if(e.target.id==="adMc")E.mustChange=e.target.checked;if(e.target.id==="adAdm"){E.admin=e.target.checked;adDr()}if(e.target.id==="adAct")E.active=e.target.checked});
+$("adDr").addEventListener("change",e=>{const E=AD.ed;if(!E)return;
+  if(e.target.id==="adCopy"&&e.target.value){const o=AD.users.find(u=>String(u.id)===e.target.value);if(o){const P={};if(o.admin)(AD.catalog||[]).forEach(a=>a.subs.forEach(x=>P[a.k+"."+x[0]]=2));else Object.assign(P,o.perms);E.perms=P;toast("Accesos copiados de "+o.name+(o.admin?" (todo, sin hacerle administrador)":"")+". Revisa y guarda.")}adDr();return}if(e.target.id==="adMc")E.mustChange=e.target.checked;if(e.target.id==="adAdm"){E.admin=e.target.checked;adDr()}if(e.target.id==="adAct")E.active=e.target.checked});
 $("adDr").addEventListener("click",async e=>{const E=AD.ed;if(!E)return;let b;
   if(e.target.closest("[data-adx]")){adClose();return}
   if(e.target.closest("[data-adzr]")){adZoho(true);return}
@@ -8884,6 +8961,9 @@ $("adDr").addEventListener("click",async e=>{const E=AD.ed;if(!E)return;let b;
   if(e.target.closest("[data-adgen]")){E.pw=genPw();adDr();return}
   if(e.target.closest("[data-adcopy]")){try{await navigator.clipboard.writeText(E.pw);toast("Contraseña copiada")}catch(x){const i=$("adPw");i.select();toast("Selecciona y copia la contraseña")}return}
   if(e.target.closest("[data-adpwopen]")){E.pwOpen=true;E.pw=genPw();adDr();return}
+  if((b=e.target.closest("[data-adtg]"))){const k=b.dataset.adtg;if(AD.dopen.has(k))AD.dopen.delete(k);else AD.dopen.add(k);adDr();return}
+  if((b=e.target.closest("[data-adk]"))){const l=+b.dataset.adl;b.dataset.adk.split(",").forEach(k=>{if(l)E.perms[k]=l;else delete E.perms[k]});adDr();return}
+  if(e.target.closest("[data-adundo]")){E.perms=Object.assign({},E.orig||{});adDr();return}
   if((b=e.target.closest("[data-adpre]"))){const l=+b.dataset.adpre;AD.catalog.forEach(a=>a.subs.forEach(s=>{if(l)E.perms[a.k+"."+s[0]]=l;else delete E.perms[a.k+"."+s[0]]}));adDr();return}
   if((b=e.target.closest("[data-adp]"))){const a=AD.catalog.find(x=>x.k===b.dataset.adp);const l=+b.dataset.adl;const subs=b.dataset.ads?[b.dataset.ads]:a.subs.map(s=>s[0]);subs.forEach(s=>{if(l)E.perms[a.k+"."+s]=l;else delete E.perms[a.k+"."+s]});adDr();return}
   if(e.target.closest("[data-adzchk]")){try{const j=await window.CE_API("POST","/api/admin/users/"+E.id+"/zoho",{});E.u=j.user;toast(j.status==="active"?"Activo en Zoho CRM":j.status==="inactive"?"Inactivo en Zoho CRM":"Zoho no responde ahora mismo");const i=AD.users.findIndex(u=>u.id===E.id);if(i>=0)AD.users[i]=j.user;adDr();adRender()}catch(x){E.err=x.message;adDr()}return}
