@@ -196,3 +196,10 @@ Ninguna abierta de la fase 1. Siguiente: fase 2 (Peticiones y Envíos a sedes).
   - **Cierre:** check «Revisado» cuando está todo recibido, todas las entregas revisadas y sin reclamaciones abiertas.
   - **Pago:** check Pagado, fecha y nº de factura del proveedor. Pestaña **Pagos**: gastado, pagado y pendiente de pagar por proveedor (filtro por temporada) y descarga en PDF o Excel.
   - Los pedidos del formato anterior (artículos sueltos) se ven como «Antiguo» y solo se pueden borrar. El adjunto de factura o albarán queda para cuando se conecte un almacén de archivos.
+- **15/12 (tarde) · Ajustes de Pau en Entradas:**
+  - Formulario sin números: **cada paso aparece al completar el anterior** (datos → productos → importe; «Guardar pedido» solo sale cuando ya hay cantidades).
+  - Los productos se eligen con un **buscador con fichas** (agrupadas: Ropa jugadores, Ropa staff, Medias, Material, TBC) y siempre con su **nombre completo**: nombre · tipo (camiseta, pantalón…) · color · jugador/staff.
+  - **Serigrafiado producto por producto** (ropa y material; las medias no se serigrafían), no para todo el pedido.
+  - **Precio distinto por talla** (opcional): precio general y, si hace falta, uno por talla. En la ficha y en las descargas, precio e importe talla por talla; en Inventario, cada precio entra como su propia partida.
+  - Botón **Configuración** en Entradas (panel a la derecha, como en Necesidades) con los **Proveedores**; quien edita Entradas puede añadirlos y cambiarlos.
+  - **Desplegables** de todo el software integrados en el diseño (mismo fondo, borde y flecha), nunca el cuadro blanco del navegador.

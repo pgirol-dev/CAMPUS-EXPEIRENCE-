@@ -106,7 +106,7 @@ const COLS = {
   hsim:  { read: u => lvl(u, "horarios.simulador") >= 1, write: u => lvl(u, "horarios.simulador") >= 2 },
   hsimd: { read: u => lvl(u, "horarios.simulador") >= 1, write: u => lvl(u, "horarios.simulador") >= 2 },
   /* logística: configuración, artículos (con su inventario inicial) y movimientos de stock */
-  lgcfg: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.envios") >= 2 },
+  lgcfg: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.envios") >= 2 || lvl(u, "logistica.entradas") >= 2 },
   lgart: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.inventario") >= 2 || lvl(u, "logistica.entradas") >= 2 || lvl(u, "logistica.configuracion") >= 2 },
   /* productos y kits: los crean y cambian quienes editan Inventario o Configuración */
   lgprod: { read: u => anyOf(u, "logistica"), write: u => lvl(u, "logistica.configuracion") >= 2 || lvl(u, "logistica.inventario") >= 2 },
