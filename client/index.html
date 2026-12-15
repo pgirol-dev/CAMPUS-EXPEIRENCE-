@@ -494,6 +494,11 @@ body.dragging,body.dragging *{user-select:none!important;-webkit-user-select:non
 .rqtk{display:flex;flex-wrap:wrap;gap:4px} .rqtk span{background:var(--navy);color:var(--navy-ink);border-radius:96px;padding:2px 8px;font-weight:700;font-size:11.5px} .rqtk i{font-style:normal;opacity:.75}
 .rqok{flex:1 1 100%;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:700}
 .rqok .ok{color:var(--ok)} .rqok .no{color:var(--bad)}
+.rqpk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px}
+.rqpk .muted{font-size:12px;font-weight:700}
+.rqc{border:0;border-radius:96px;padding:5px 11px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.rqc small{font-weight:600;color:var(--ink-3)} .rqc:hover{background:var(--navy);color:var(--navy-ink)} .rqc:hover small{color:inherit;opacity:.8}
+.rqc:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .rqadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .rqadd select,.rqadd input{border:1px solid var(--line);background:var(--field);border-radius:96px;padding:7px 10px;font-size:12px;max-width:100%}
 .rqadd input{flex:1 1 180px}
@@ -3052,7 +3057,7 @@ function grupoMatch0(r){const full=grupoTxt(r);if(!full||GRP_NONE.test(full))ret
       if(k)c.push({x,k,sc:(k==="ok"?10:0)+ex.length*2+fz.length})});
     if(!c.length){miss.push(part.trim());return}c.sort((a,b)=>b.sc-a.sc);
     const top=c.filter(y=>y.sc===c[0].sc);const ok=top[0].k==="ok"&&top.length===1;
-    (ok?[top[0]]:c.slice(0,12)).forEach(y=>{if(!out.some(o=>o.id===y.x.id))out.push({id:y.x.id,name:y.x.name,code:y.x.code,kind:ok?"ok":"pos",txt:part.trim()})})});
+    (ok?[top[0]]:c).forEach(y=>{if(!out.some(o=>o.id===y.x.id))out.push({id:y.x.id,name:y.x.name,code:y.x.code,kind:ok?"ok":"pos",txt:part.trim()})})});
   /* lo que no se ha podido emparejar con nadie (solo nombres de pila, «con los de su equipo», niños no inscritos…): lo revisa el equipo */
   if(miss.length)out.push({kind:"rev",txt:full,miss});
   return out}
@@ -3679,6 +3684,7 @@ function autoGroups(players,cap,maxT){
   players.forEach(r=>{const f=r.d.Account_Name&&r.d.Account_Name.id;if(f)(fam[f]=fam[f]||[]).push(r.id)});
   Object.values(fam).forEach(k=>{if(k.length>1)reqs.push(k)});
   players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="ok"&&byId[o.id])reqs.push([r.id,o.id])}));
+  Object.entries((EQ.reqs[eqKey()]||{}).pick||{}).forEach(([id,c])=>{const rid=id.split("-")[1];if(byId[rid]&&byId[c])reqs.push([rid,c])});
   ((EQ.reqs[eqKey()]||{}).items||[]).forEach(it=>{const k=(it.kids||[]).filter(id=>byId[id]);if(k.length>1)reqs.push(k)});
   const where=id=>ids.findIndex(t=>t.includes(id));
   reqs.forEach(k=>{
@@ -3860,6 +3866,7 @@ const OKC='<span class="okc" title="Completo: todos con equipo y sin solicitudes
 /* ----- solicitudes especiales ----- */
 const REQ_FIELDS=FIELDS.filter(f=>f.req&&f.z);
 function reqDoc(k){return EQ.reqs[k||eqKey()]||{done:{},items:[]}}
+function grpHash(t){let h=5381;for(const c of String(t))h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)}
 function reqItems(st,k){
   const out=[];const byFam={};
   st.players.forEach(r=>{const f=r.d.Account_Name&&r.d.Account_Name.id;if(f)(byFam[f]=byFam[f]||[]).push(r)});
@@ -3870,9 +3877,14 @@ function reqItems(st,k){
     const covered=ids.every(a=>ids.some(b=>a!==b&&f2Pair.has([a,b].sort().join("|"))));
     if(!covered)out.push({id:"sib-"+f,kids:rs.map(r=>r.id),text:"Hermanos · "+txt(rs[0].d.Account_Name),src:"Automática"})});
   /* compartir grupo (Form 2): solo con nombre que coincide con un inscrito; los parecidos se marcan para confirmar; lo demás, a revisar a mano */
-  const seenPair=new Set(),posN={};st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="rev"){out.push({id:"gr-"+r.id,kids:[r.id],chk:true,rev:true,text:"Revisar a mano: escribieron «"+o.txt+"»",src:"Form 2"});return}const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
-    const here=!!st.byId[o.id];if(o.kind==="pos"){if(!here)return;const pk="p|"+r.id+"|"+o.txt;posN[pk]=(posN[pk]||0)+1;if(posN[pk]>3)return}out.push({id:"g-"+r.id+"-"+o.id,kids:here?[r.id,o.id]:[r.id],chk:o.kind!=="ok",
+  const seenPair=new Set(),posG={};st.players.forEach(r=>grupoMatch(r).forEach(o=>{if(o.kind==="rev"){out.push({id:"gr-"+r.id,kids:[r.id],chk:true,rev:true,text:"Revisar a mano: escribieron «"+o.txt+"»",src:"Form 2"});return}const pair=[String(r.id),String(o.id)].sort().join("|");if(o.kind==="ok"){if(seenPair.has(pair))return;seenPair.add(pair)}
+    const here=!!st.byId[o.id];if(o.kind==="pos"){if(!here)return;const pk=r.id+"|"+o.txt;(posG[pk]=posG[pk]||{r,txt:o.txt,c:[]}).c.push(o.id);return}out.push({id:"g-"+r.id+"-"+o.id,kids:here?[r.id,o.id]:[r.id],chk:o.kind!=="ok",
       text:o.kind==="ok"?"Compartir grupo"+(here?"":" con "+o.name+" (no está en esta semana o modalidad)"):"Posible coincidencia: escribieron «"+o.txt+"» → ¿"+o.name+"?"+(here?"":" (otra semana o modalidad)")+". Confirmar a mano",src:"Form 2"})}));
+  /* nombre incompleto («Marcos»): una sola solicitud por niño con todos los posibles de esta semana y modalidad, para elegir uno o dejarla así */
+  const picks=reqDoc(k).pick||{};const [ap0,ap1]=String(EQ.ap||"").split("|");
+  Object.values(posG).forEach(g=>{const id="gp-"+g.r.id+"-"+grpHash(g.txt);const pk=picks[id];
+    if(pk&&st.byId[pk])out.push({id,kids:[g.r.id,pk],picked:true,text:"Compartir grupo (elegido entre los que se llaman «"+g.txt+"»)",src:"Form 2"});
+    else out.push({id,kids:[g.r.id],chk:true,cands:g.c,text:"Quiere ir con «"+g.txt+"». En "+(ap0?apLabel(ap0,ap1):"esta modalidad")+" esta semana "+(g.c.length===1?"hay 1 que coincide":"hay "+g.c.length+" que coinciden")+": elige uno o déjala así",src:"Form 2"})});
   st.players.forEach(r=>{const t=REQ_FIELDS.map(f=>{const v=txt(r.d[f.z]);return v?f.l+": "+v:""}).filter(Boolean).join(" · ");if(t)out.push({id:"z-"+r.id,kids:[r.id],text:t,src:"Zoho"})});
   (reqDoc(k).items||[]).forEach(it=>{const kids=(it.kids||[]).filter(id=>st.byId[id]);if(kids.length)out.push({id:it.id,kids,text:it.text||"Ir juntos",src:"Manual"})});
   const done=reqDoc(k).done||{};out.forEach(it=>it.done=!!done[it.id]);
@@ -3917,8 +3929,11 @@ function renderReqs(st){
     const teams=it.kids.map(id=>teamIdx(st,id));const together=it.kids.length>1&&teams.every(t=>t&&t===teams[0]);
     const where=it.kids.length>1?(together?'<span class="rs ok">Juntos en '+esc(tl(teams[0]))+"</span>":'<span class="rs no">Separados</span>'):'<span class="rs">'+esc(tl(teams[0]))+"</span>";
     const open=EQ.rqOpen===it.id;
-    return '<div class="rqi'+(it.done?" done":"")+(it.chk?" chk":"")+(open?" open":"")+'"><div class="rk" data-rqopen="'+esc(it.id)+'" role="button" tabindex="0" aria-expanded="'+open+'" title="Ver en qué equipos están"><b>'+(it.chk?'<span class="flag">'+(it.rev?"Revisar":"Confirmar")+"</span> ":"")+it.kids.map(nm).map(esc).join(" + ")+"</b><span>"+esc(it.text)+" · "+it.src+"</span></div>"+where+
-      '<span style="display:flex;gap:6px">'+(it.done?'<button class="btn" type="button" data-rqundo="'+esc(it.id)+'">Reabrir</button>':'<button class="btn donebtn" type="button" data-rqdone="'+esc(it.id)+'">Hecha</button>')+(it.src==="Manual"?'<button class="btn" type="button" data-rqdel="'+esc(it.id)+'">Quitar</button>':"")+"</span></div>"+(open?rqDetail(st,it):"")}).join("")+"</div>"}
+    return '<div class="rqi'+(it.done?" done":"")+(it.chk?" chk":"")+(open?" open":"")+'"><div class="rk" data-rqopen="'+esc(it.id)+'" role="button" tabindex="0" aria-expanded="'+open+'" title="Ver en qué equipos están"><b>'+(it.chk?'<span class="flag">'+(it.rev?"Revisar":it.cands?"Elegir":"Confirmar")+"</span> ":"")+it.kids.map(nm).map(esc).join(" + ")+"</b><span>"+esc(it.text)+" · "+it.src+"</span></div>"+where+
+      '<span style="display:flex;gap:6px">'+(it.done?'<button class="btn" type="button" data-rqundo="'+esc(it.id)+'">Reabrir</button>':'<button class="btn donebtn" type="button" data-rqdone="'+esc(it.id)+'">Hecha</button>')+(it.src==="Manual"?'<button class="btn" type="button" data-rqdel="'+esc(it.id)+'">Quitar</button>':"")+"</span>"+
+      (it.cands&&!it.done?'<div class="rqpk"><span class="muted">¿Cuál?</span>'+it.cands.map(c=>'<button type="button" class="rqc" data-rqpick="'+esc(it.id)+"|"+esc(c)+'">'+esc(nm(c))+" <small>· "+esc(tl(teamIdx(st,c)))+"</small></button>").join("")+"</div>":"")+
+      (it.picked?'<div class="rqpk"><button type="button" class="btn" data-rqunpick="'+esc(it.id)+'">Elegir otro</button></div>':"")+
+      "</div>"+(open?rqDetail(st,it):"")}).join("")+"</div>"}
   box.innerHTML=h;
   const st2={};items.forEach(it=>it.kids.forEach(id=>{const o=st2[id]=st2[id]||{n:0,d:0,t:[]};o.n++;if(it.done)o.d++;o.t.push(it.text+(it.done?" (hecha)":""))}));
   return st2;
@@ -3929,6 +3944,8 @@ $("eqReqs").addEventListener("click",e=>{
   if(e.target.closest("[data-rqnew]")){EQ.reqForm=!EQ.reqForm;renderEquipos();return}
   if(e.target.closest("[data-rqsave]")){const a=$("rqA").value,b=$("rqB").value,t=$("rqT").value.trim();if(!a){$("rqA").focus();return}
     const kids=[a].concat(b&&b!==a?[b]:[]);EQ.reqForm=false;reqSave(d=>d.items.push({id:"m-"+Date.now().toString(36),kids,text:t||"Ir juntos"}));return}
+  const pkb=e.target.closest("[data-rqpick]");if(pkb){const [id,c]=pkb.dataset.rqpick.split("|");reqSave(d=>{d.pick=d.pick||{};d.pick[id]=c});return}
+  const upk=e.target.closest("[data-rqunpick]");if(upk){reqSave(d=>{if(d.pick)delete d.pick[upk.dataset.rqunpick]});return}
   const dn=e.target.closest("[data-rqdone]");if(dn){reqSave(d=>{d.done[dn.dataset.rqdone]=true});return}
   const un=e.target.closest("[data-rqundo]");if(un){reqSave(d=>{delete d.done[un.dataset.rqundo]});return}
   const dl=e.target.closest("[data-rqdel]");if(dl){reqSave(d=>{d.items=d.items.filter(x=>x.id!==dl.dataset.rqdel);delete d.done[dl.dataset.rqdel]})}
