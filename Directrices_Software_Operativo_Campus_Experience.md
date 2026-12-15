@@ -595,6 +595,7 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - `selfhost/` se mantiene como alternativa.
 - 13/11 (tarde): El acceso «Dashboard» volvió a desaparecer porque `client/index.html` se publicó sin la línea `<script src="dashboard-menu.js" defer>` (no se generó con `build.js`) y este documento se sobrescribió con una copia anterior. Se restaura, se añade **Torrevieja** al dashboard (abierta, Ubicacion = Torrevieja) y se refuerzan las reglas del apartado 1.
 - 13/11: **Almería** abierta también en el dashboard (Ubicacion = Almeria; productos «… Almería»).
+- 15/12: **Sold out:** Yepes y Argés marcados como «Sold out» en su tarjeta y en la cabecera de su panel (lista `SOLD` del dashboard).
 - 15/12: **Perfil · País de residencia:** la tarjeta «Nacionalidades» pasa a contar por el país de la dirección, no por el pasaporte, como los mapas.
 - 09/12: **Institucionales:** Dinero con Subvención institucional (leída del software operativo) y ticket medio; sin cobrado/pendiente, forma de pago, CPP, servicios, códigos ni colectivos. Equipaciones conectadas: «Week navidad» reconocida, 1 Black por niño + kit de bienvenida (gymsack, botella, gorra); mochila y portero como extra.
 - 01/12: **Descuadres en canceladas:** una inscripción en Cancelled no es fallo si su total es lo retenido (proceso nuevo) o la suma de todos sus productos (cancelaciones antiguas, p. ej. Marcos Camilo Coleman).
