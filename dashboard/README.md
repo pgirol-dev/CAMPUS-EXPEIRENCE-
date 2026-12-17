@@ -157,3 +157,5 @@ El software operativo se edita a menudo partiendo de copias propias (el artefact
 - `scripts/comprobar_dashboard.sh` comprueba que todo sigue ahí; lo ejecutan `publicar.sh` y el despliegue automático, y si falta algo **no se publica**.
 
 `dashboard_api` necesita en Catalyst las mismas variables de Zoho que `campus_api` (`ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN`, `ZOHO_ACCOUNTS_URL`, `ZOHO_API_URL`; opcional `CE_LOGIN_URL`, `CE_DASH_TTL_MIN`).
+
+- 17/12: los productos con Estado «Pendiente de pago» no cuentan como venta (ni en recuentos ni en importes) hasta que pasan a «Confirmado». Igual que en el resto del software.

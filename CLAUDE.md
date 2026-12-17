@@ -23,6 +23,7 @@ Este repositorio es el **software operativo de Campus Experience** y se publica 
 | El servidor del dashboard | `functions/dashboard_api/` (función aparte; **no** va en `campus_api`) | — |
 
 ## Publicar
+- **Desde el 17/12 publica Claude** (Pau no usa el Terminal): con el visto bueno de Pau, abre el pull request de la rama y lo une a `main` en GitHub; GitHub Actions despliega en Catalyst. Claude comprueba que el despliegue termina bien («Catalyst deploy complete!») y, después, **actualiza la carpeta del Mac** (`~/Desktop/CLAUDE`): como desde el Mac no hay acceso a GitHub, lleva un paquete de git (`git bundle`) con lo nuevo, lo aplica con `git fetch` + `git merge --ff-only` y lo borra. Si la carpeta del Mac tiene cambios a medias, no los pisa y avisa.
 - `./publicar.sh "qué ha cambiado"` (desde el Mac): guarda los cambios, trae lo último de GitHub, comprueba el dashboard (`scripts/comprobar_dashboard.sh`) y solo entonces publica y sube a GitHub.
 - Al unir a `main`, GitHub Actions despliega solo en Catalyst (Development) con `.github/workflows/catalyst-deploy.yml`, si existe el secreto `CATALYST_TOKEN`.
 - Manual: `git pull origin main`, `cd functions/campus_api && npm install --omit=dev && cd ../..`, `catalyst deploy`.
@@ -34,6 +35,12 @@ Cada pull request que cambie el comportamiento actualiza también, en el mismo c
 - `CATALYST.md` (rutas de la API, tablas, variables de entorno, despliegue);
 - `dashboard/README.md` si toca el dashboard (sedes, reglas de los datos, archivos);
 - este `CLAUDE.md` si cambia la forma de trabajar.
+
+## Revisar los demás departamentos (regla de Pau, 17/12)
+- En cada cambio se revisa cómo afecta al resto del software (Registros, Operativa, Logística, Administración, Contabilidad, Atención al público, dashboard…) y, si afecta, se adapta allí también en el mismo cambio. Lo que toque cifras (Contabilidad, dashboard) se consulta antes con Pau.
+
+## Peticiones del equipo (Monday)
+- El equipo apunta errores y mejoras en el tablero «Sistema Operativo» de Monday (islagency.monday.com/boards/18444269570). Al terminar cada una, se contesta en su petición **etiquetando a quien la pidió** (qué pasaba, qué se ha cambiado, qué tiene que hacer, cuándo está disponible) y se pasa a Done con la fecha.
 
 ## Comprobar antes de proponer el cambio
 - `node -e "require('./functions/campus_api/index.js')"` no da error.
