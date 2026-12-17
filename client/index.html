@@ -8636,7 +8636,7 @@ const ctCfg=()=>Object.assign({},CT_DEF,(CT.docs["cfg-"+ctY()]||{}).v||{});
 const ctList=k=>Object.entries(CT.docs).filter(([id,d])=>id.startsWith(k+"-")&&d&&d.y===ctY()).map(([id,d])=>Object.assign({id},d));
 function ctFamOf(pn){const p=parseProduct(pn);if(p)return p.prog==="MAX"?"MAX":"ONE";pn=String(pn||"");
   if(isBusProd(pn))return "bus";if(/^(Uniforme|Mochila|Jersey|Camiseta|Medias|Pantal|Equipaci|Kit|Bal[oó]n|Gorra|Sudadera)/i.test(pn))return "ropa";if(/prote[cg]|portection/i.test(pn))return "plan";if(/noche/i.test(pn))return "noche";return "otros"}
-function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&l.Parent_Id.id;if(!id)return;const a=+l.Importe||0;if(!(a>0))return;const f=ctFamOf(l.Producto&&l.Producto.name);const o=by[id]=by[id]||{};o[f]=(o[f]||0)+a});
+function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&l.Parent_Id.id;if(!id||prodPend(l))return; /* lo pendiente de pago no entra en el reparto de lo cobrado (17/12) */const a=+l.Importe||0;if(!(a>0))return;const f=ctFamOf(l.Producto&&l.Producto.name);const o=by[id]=by[id]||{};o[f]=(o[f]||0)+a});
   const out={};Object.entries(by).forEach(([id,o])=>{const t=Object.values(o).reduce((a,b)=>a+b,0);if(t>0)out[String(id)]=Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v/t]))});return out}
 /* reparto de cada factura (Pau, 10/12):
    - reserva de 50 € de una inscripción ya registrada → entera al programa elegido (MAX si tiene alguna semana MAX; si no, ONE);
@@ -8780,7 +8780,7 @@ function ctnPrices(){if(CTN.prices||CTN.pBusy||!S.mcp)return;CTN.pBusy=true;
   fetchAll("select Product_Name, Unit_Price from Products where Product_Name like 'Campus Experience%'").then(x=>{const m={};(x.rows||[]).forEach(p=>{m[p.Product_Name]=+p.Unit_Price||0});CTN.prices=m;CTN.pBusy=false;renderCtNac()}).catch(()=>{CTN.prices={};CTN.pBusy=false})}
 function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=r});
   /* proporción de cada producto en cada inscripción, y productos vendidos (activos) por sede */
-  const sh={},sold={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(!id)return;const pn=(l.Producto&&l.Producto.name)||"Producto sin nombre";const a=+l.Importe||0;
+  const sh={},sold={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(!id||prodPend(l))return; /* lo pendiente de pago no entra en el reparto de lo cobrado (17/12) */const pn=(l.Producto&&l.Producto.name)||"Producto sin nombre";const a=+l.Importe||0;
     if(a>0){const o=sh[id]=sh[id]||{};o[pn]=(o[pn]||0)+a}
     const r=byId[id];if(r&&!prodCancel(l)&&!prodPend(l)){const s=sold[r.camp]=sold[r.camp]||{};const x=s[pn]=s[pn]||{n:0,imp:0};x.n++;x.imp+=a}});
   Object.keys(sh).forEach(id=>{const t=Object.values(sh[id]).reduce((a,b)=>a+b,0);Object.keys(sh[id]).forEach(k=>sh[id][k]/=t)});
