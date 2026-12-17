@@ -5922,7 +5922,14 @@ const accCan=k=>!window.CE_ACL||!!window.CE_ACL.admin||!!(window.CE_ACL.perms||{
 /* solo la campaña 2027: rectificativas desde la primera factura de la campaña, y solo de facturas de las series 2027 */
 const is2027Inv=n=>{n=String(n||"");return n.startsWith(INV_PREFIX)||n.startsWith(INV_AND_PREFIX)||/^[A-Z]+\d*27\./.test(n)};
 /* rectificativa de la campaña 2027: su numeración es de 2027 (R-C-2027-…, RALI27.…) o rectifica una factura de las series 2027. Las de 2026 no entran */
-const is2027CN=c=>{const n=String(c.creditnote_number||"");return /(^|\D)2027(\D|$)/.test(n)||/^R[A-Z]*27\./.test(n)||is2027Inv(c.invoice_number)||(c.applied||[]).some(a=>is2027Inv(a.invoice_number))};
+/* número de la rectificativa sin el prefijo de rectificativa: «R-ALM27.01», «RALM27.01», «R ALM27.01», «R/ALM27.01», «RECT-ALM27.01» → «ALM27.01»; «R-C-2027-0001» → «C-2027-0001».
+   Así se reconoce la serie (y la sede) aunque Books no devuelva la factura de origen. Sirve para Madrid, nacionales, institucionales y Andorra. */
+const cnBase=n=>String(n||"").trim().toUpperCase().replace(/^R(?:ECT(?:IFICATIVA)?)?[\s\-\/_.]*/,"");
+/* factura de origen de una rectificativa (si Books la da) o, si no, su propio número sin la «R» */
+const cnInvNum=c=>c.invoice_number||((c.applied||[]).find(a=>a&&a.invoice_number)||{}).invoice_number||cnBase(c.creditnote_number);
+const is2027CN=c=>{const n=String(c.creditnote_number||"");return /(^|\D)2027(\D|$)/.test(n)||is2027Inv(cnBase(n))||is2027Inv(c.invoice_number)||(c.applied||[]).some(a=>is2027Inv(a.invoice_number))};
+/* rectificativas que no se reconocen ni como 2027 ni como de la temporada anterior: se avisan en Tesorería para que no se pierdan en silencio */
+const isOldCN=c=>{const n=cnBase(c.creditnote_number)+" "+(c.invoice_number||"");return /(^|\D)20(2[0-6])(\D|$)/.test(n)||/^[A-Z]+\d*(2[0-6])\./.test(cnBase(c.creditnote_number))||/^[A-Z]+\d*(2[0-6])\./.test(String(c.invoice_number||""))};
 function cnFrom(){const ds=(INV.list||[]).map(i=>i.date).filter(Boolean).sort();return ds[0]||"2026-06-01"}
 async function loadCN(force){
   if(!S.mcp||CN.busy)return;if(!accCan("devoluciones")&&!accCan("cancelaciones")&&!accCan("ingresos")&&!(window.CE_ACL&&((window.CE_ACL.perms||{})["contgen.madrid"]||(window.CE_ACL.perms||{})["contgen.nacionales"])))return;
@@ -5956,7 +5963,7 @@ function accIndex(){
     if(!id&&Array.isArray(c.applied))for(const a of c.applied){id=invDeal[c._org+":"+a.invoice_id];if(id)break}
     if(!id){const m=/-(\d{12,})$/.exec(c.reference_number||"");if(m&&ids.has(m[1]))id=m[1]}
     if(!id){const ds=byEmailDeals[String(c.email||"").toLowerCase()];if(ds&&ds.size===1)id=[...ds][0]}
-    if(id)(cnByDeal[id]=cnByDeal[id]||[]).push(c);else if(is2027Inv(c.invoice_number)||(c.applied||[]).some(a=>is2027Inv(a.invoice_number)))cnFree.push(c)});
+    if(id)(cnByDeal[id]=cnByDeal[id]||[]).push(c);else if(is2027CN(c))cnFree.push(c)});
   return {deals,invByDeal,cnByDeal,cnFree}}
 function devAlloc(invs,amount){const out=invs.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.invoice_number).localeCompare(String(a.invoice_number),"es",{numeric:true}));
   let left=r2(amount);return {rows:out.map(i=>{const g=r2(Math.max(0,Math.min(+i.total||0,left)));left=r2(left-g);return {i,give:g}}),left}}
@@ -7079,7 +7086,8 @@ function ingWhen(i){const m=/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(i
   if(!d||isNaN(d))return null;
   const L=ingLocal(d);const late=L.h>=23;
   return {d,day:late?ingKey(L.y,L.m,L.d+1):ingKey(L.y,L.m,L.d),hm:String(L.h).padStart(2,"0")+":"+String(L.mi).padStart(2,"0"),late,exact}}
-const ING_SER={VAL:"val",MAL:"mal",AND:"and",ALM:"alm",ALI:"ali",TOR:"tor",YEP:"yep",ARG:"arg"}; // institucionales: serie prevista YEP27.nn / ARG27.nn (como los nacionales); si cambia, se ajusta aquí
+const ING_SER={VAL:"val",MAL:"mal",AND:"and",ALM:"alm",ALI:"ali",TOR:"tor",YEP:"yep",ARG:"arg"};
+CAMPS.forEach(c=>{const k=c.id.toUpperCase();if(c.id!=="mad"&&!ING_SER[k])ING_SER[k]=c.id}); // una sede nueva con serie igual a su código (p. ej. SEV27.nn → sev) se reconoce sola // institucionales: serie prevista YEP27.nn / ARG27.nn (como los nacionales); si cambia, se ajusta aquí
 function ingRows(){const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=r});const perDeal={};
   const out=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft").map(i=>{let w=ingWhen(i);
     /* cobro movido a otro día a mano: se respeta el día elegido y se guarda el historial */
@@ -7094,7 +7102,7 @@ function ingRows(){const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=
   let cnDeal={};try{const X=accIndex();Object.entries(X.cnByDeal||{}).forEach(([id,cs])=>cs.forEach(c=>{cnDeal[c._org+":"+c.creditnote_id]=id}))}catch(e){}
   (CN.list||[]).filter(c=>c.status!=="void"&&c.status!=="draft"&&is2027CN(c)).forEach(c=>{
     const id=cnDeal[c._org+":"+c.creditnote_id]||null;const r=id?(byId[id]||accDeals().find(x=>String(x.id)===id)||null):null;
-    const invN=c.invoice_number||((c.applied||[])[0]||{}).invoice_number||"";const ser=invSeries(invN);
+    const invN=cnInvNum(c);const ser=invSeries(invN);
     const camp=r?(r.camp||"mad"):c._org===BOOKS_ORG_AND?"and":ser===INV_PREFIX?"mad":(ING_SER[ser.replace(/27$/,"")]||"");
     /* cada devolución cuenta el día en que se creó la rectificativa (nota de crédito) en Books, hora de España (decisión de Pau, 24/11) */
     const cday=(()=>{const t=c.created_time?new Date(c.created_time):null;if(t&&!isNaN(t)){const L=ingLocal(t);return ingKey(L.y,L.m,L.d)}return c.date})();
@@ -7175,6 +7183,10 @@ function renderIngresos(){
           '<span class="am">'+eur(o.amt)+"</span>"+ingMvCtl(o,ed)+
           (hist.length?'<span class="fl soft">'+esc(hist.join(" · "))+"</span>":"")+(fl.length?'<span class="fl">'+esc(fl.join(" · "))+"</span>":"")+(soft.length?'<span class="fl soft">'+esc(soft.join(" · "))+"</span>":"")+"</div>"}).join("")+"</div></div>"});
   const nDev=R.filter(o=>o.cn).length,nDevB=R.filter(o=>o.cn&&ingBankOf(o)===ING.bank).length;
+  /* aviso: rectificativas de Books que no se reconocen (ni 2027 ni temporada anterior), o de 2027 con una serie que no es de ninguna sede: así un número nuevo no se queda fuera en silencio */
+  {const unk=(CN.list||[]).filter(c=>c.status!=="void"&&c.status!=="draft"&&!is2027CN(c)&&!isOldCN(c)).map(c=>c.creditnote_number);
+   const noSede=R.filter(o=>o.cn&&!o.r&&o.cn._org!==BOOKS_ORG_AND&&!o.camp).map(o=>o.num);
+   if(unk.length||noSede.length)h+='<div class="devmsg">'+(unk.length?"Hay "+unk.length+" rectificativa"+(unk.length>1?"s":"")+" de Books que no se reconoce"+(unk.length>1?"n":"")+" como de 2027 y no cuenta"+(unk.length>1?"n":"")+" en Tesorería: <b>"+esc(unk.slice(0,8).join(", "))+(unk.length>8?"…":"")+"</b>. ":"")+(noSede.length?"Rectificativa"+(noSede.length>1?"s":"")+" de 2027 sin sede reconocida (cuenta"+(noSede.length>1?"n":"")+" en Santander): <b>"+esc(noSede.slice(0,8).join(", "))+"</b>. ":"")+"Avisa a Pau para revisar el número.</div>"}
   h+='<p class="ingnote">El día de la plataforma va de las 23:00 del día anterior a las 22:59 (hora de España). La hora sale de la referencia de cada factura; «≈» indica hora aproximada. '+(CN.list?"Devoluciones leídas de Books: "+nDev+(nDev!==nDevB?" ("+nDevB+" en este banco)":"")+".":"Devoluciones: leyendo Zoho Books…")+'</p>';
   $("ingList").innerHTML=h;
 }
