@@ -2619,6 +2619,13 @@ select option,select optgroup{background:var(--surface);color:var(--ink)}
 .e2q input{box-sizing:border-box;height:32px} .e2q .e2lnk{align-self:center}
 .lgchk{justify-content:flex-start!important} .lgform .lgchk{height:38px;padding-bottom:0} .e2close{width:max-content;max-width:100%;align-self:flex-start!important;display:flex;padding-bottom:0}
 .lgform input:not([type=checkbox]):not([type=radio]),.lgform select,.lgfld input:not([type=checkbox]):not([type=radio]),.lgfld select{box-sizing:border-box;height:38px;min-width:0;width:100%;line-height:1.2}
+.ppend{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:96px;background:#f6dca6;color:#5a3f06;font:800 10.5px var(--f-body);white-space:nowrap;flex-shrink:0;cursor:help}
+.pendgrp{margin:0 0 14px;padding:10px 12px 12px;border-radius:8px;background:color-mix(in srgb,#f6dca6 45%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#5a3f06 25%,transparent)}
+.pendgrp h4{margin:0 0 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#5a3f06;display:flex;gap:8px;align-items:center}
+.pendgrp h4 span{background:#f6dca6;color:#5a3f06;border-radius:96px;padding:1px 8px;font-size:11px}
+.canrow.pendrow{background:color-mix(in srgb,#fff 55%,transparent)}.canrow.pendrow .cnm b{text-decoration:none}
+.pendnote{margin:8px 0 0;font-size:12px;color:#5a3f06;font-weight:600}
+.canrow.pendrow .cdt{color:#5a3f06}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -3214,13 +3221,19 @@ function ageAt(dob,ref){if(!dob)return null;const b=new Date(dob+"T00:00:00"),r=
 function txt(v){if(v==null)return"";if(Array.isArray(v))return v.filter(Boolean).join(", ");if(typeof v==="object")return v.name||"";return String(v)}
 
 const prodCancel=l=>/^cancelad/i.test(String(l&&l.Estado||"").trim());
+/* productos «Pendiente de pago» (postventa, form 2…): petición de Carla, 17/12. No cuentan en ningún recuento ni lista hasta que pasen a «Confirmado»;
+   solo salen en la ficha con el aviso de no entregar. En un cambio de programa la semana antigua sigue «Confirmado» hasta que se paga la nueva, y al confirmarse pasa a «Cancelado». */
+const prodPend=l=>/^pendiente/i.test(String(l&&l.Estado||"").trim());
+const pendTag=r=>r&&r.pending&&r.pending.length?'<span class="ppend" title="Pendiente de pago: '+esc(r.pending.map(c=>c.pn+(c.n?" (semana "+c.n+")":"")).join(", "))+'. No entregar hasta que esté pagado.">Pago pendiente</span>':"";
 function build(){
   if(!S.deals)return;
   const wk={};
   (S.weeks||[]).forEach(w=>{const pid=w.Parent_Id&&w.Parent_Id.id;if(!pid)return;(wk[pid]=wk[pid]||[]).push(w)});
   S.allRows=S.deals.map(d=>{
     /* productos cancelados (campo «Estado» del producto en el CRM): no cuentan en ningún recuento (semanas, extras, logística, agentes…); solo salen en la ficha */
-    const all=wk[d.id]||[];const lines=all.filter(l=>!prodCancel(l));
+    const all=wk[d.id]||[];const lines=all.filter(l=>!prodCancel(l)&&!prodPend(l));
+    const pending=all.filter(prodPend).map(l=>{const pn=(l.Producto&&l.Producto.name)||"Producto";const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;
+      return {pn,n,q:Math.max(1,parseInt(l.Cantidad,10)||1),imp:l.Importe==null?null:+l.Importe,start:l.Fecha_inicio||"",since:String(l.Created_Time||"").slice(0,10)}}).sort((a,b)=>(a.n||99)-(b.n||99)||a.pn.localeCompare(b.pn));
     const cancelled=all.filter(prodCancel).map(l=>{const pn=(l.Producto&&l.Producto.name)||"Producto";const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;
       return {pn,n,q:Math.max(1,parseInt(l.Cantidad,10)||1),day:String(l.Fecha_de_cancelaci_n||"").slice(0,10),imp:l.Importe==null?null:+l.Importe,ret:+l.Importe_retenido||0,start:l.Fecha_inicio||""}}).sort((a,b)=>(a.n||99)-(b.n||99)||a.pn.localeCompare(b.pn));
     const weeks=[],extras=[],buses=[],nightDates=[];let kitExtra=0,gkExtra=0,bag=0,bagOne=0,bagMax=0,jersey=0,nights=0,xAmt=0;
@@ -3234,7 +3247,7 @@ function build(){
         else if(isBusProd(pn))buses.push({n:pn,q});else if(/noche extra/i.test(pn)){nights+=q;if(l.Fecha_inicio)nightDates.push(l.Fecha_inicio)}}});
     weeks.sort((a,b)=>(a.n||99)-(b.n||99));
     const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
-    return {id:d.id,d,name,code:d.Reservation_Code||"",age:ageAt(d.A_o_de_nacimiento,weeks[0]&&weeks[0].start),weeks,cancelled,extras,xAmt:Math.round(xAmt*100)/100,kitExtra,gkExtra,bag,bagOne,bagMax,jersey,buses,nights,nightDates:nightDates.sort(),health:[],
+    return {id:d.id,d,name,code:d.Reservation_Code||"",age:ageAt(d.A_o_de_nacimiento,weeks[0]&&weeks[0].start),weeks,cancelled,pending,extras,xAmt:Math.round(xAmt*100)/100,kitExtra,gkExtra,bag,bagOne,bagMax,jersey,buses,nights,nightDates:nightDates.sort(),health:[],
       tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name)};
   });
   S.rows=S.allRows.filter(r=>r.camp==="mad");
@@ -3409,7 +3422,7 @@ function renderList(){
     const gk=xn(x.gk,r.gkExtra,"Camisetas de portero"),bag=xn(x.bag,r.bag,"Mochilas"),jer=xn(x.jer,r.jersey,"Jerseys");
     const img=x.img==="Sí"?"Sí":x.img==="No"?'<span class="ci-no">No</span>':'<span class="muted">Sin dato</span>';
     const cells=[
-      '<td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+(R.week===WALL?campTag(r):"")+'</div><div class="sub code">'+esc(r.code)+"</div></td>",
+      '<td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+(R.week===WALL?campTag(r):"")+'</div><div class="sub code">'+esc(r.code)+"</div></td>",
       '<td><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+"</span></td>",
       "<td>"+wk+"</td>",
       "<td>"+(x.year||dash)+"</td>",
@@ -3498,7 +3511,7 @@ function renderFind(){
   const nq=norm(q);
   const hits=AR.filter(r=>norm(r.hay).includes(nq)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,20);
   if(!hits.length){box.innerHTML='<div class="none">Ningún jugador coincide con esa búsqueda.</div>';return}
-  box.innerHTML=hits.map(r=>'<div class="pr"><div class="pn2"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+campTag(r)+'</b><span>'+esc(r.code)+(r.d.A_o_de_nacimiento?" · "+r.d.A_o_de_nacimiento.slice(0,4):"")+'</span></div><div class="pw">'+
+  box.innerHTML=hits.map(r=>'<div class="pr"><div class="pn2"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+campTag(r)+'</b><span>'+esc(r.code)+(r.d.A_o_de_nacimiento?" · "+r.d.A_o_de_nacimiento.slice(0,4):"")+'</span></div><div class="pw">'+
     r.weeks.map(w=>r.camp&&r.camp!=="mad"?'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="c:'+esc(r.camp)+'" data-ap="ALL">'+esc((campById(r.camp)||{n:""}).n)+" W"+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>":'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="'+w.n+'" data-ap="'+esc(w.prog+"|"+w.mod)+'">W'+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>").join("")+"</div></div>").join("")+(AR.filter(r=>norm(r.hay).includes(nq)).length>20?'<div class="none">Hay más resultados: escribe más letras para afinar.</div>':"");
 }
 function render(){try{renderPagos()}catch(e){}renderRegistros();renderFind();try{renderEquipos()}catch(e){}try{renderHorarios()}catch(e){}try{renderBuses2()}catch(e){}}
@@ -3510,7 +3523,7 @@ function openDrawer(id){
   draft=Object.assign({llamada:"pendiente",llamadaNota:"",whatsapp:false,docs:false,notas:""},opsOf(id));
   const d=r.d;
   $("dCode").textContent=r.code;
-  $("dName").innerHTML=esc(r.name)+vipTag(r)+agTag(r.d);
+  $("dName").innerHTML=esc(r.name)+vipTag(r)+agTag(r.d)+pendTag(r);
   $("dSub").textContent=[d.A_o_de_nacimiento?d.A_o_de_nacimiento.slice(0,4):"",d.Gender==="Female"?"Femenino":d.Gender==="Male"?"Masculino":"",d.Posicion_participante,r.weeks.map(w=>"W"+w.n).join(" · ")].filter(Boolean).join("  ·  ");
   drawBody(r);
   $("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus();
@@ -3521,6 +3534,8 @@ function drawBody(r){
   const ctx=S.ctxWeek;
   const weeks='<div class="wtable">'+r.weeks.map(w=>{const inc=KITS_INC[w.prog+"|"+w.mod]||{b:0,lb:0};const team=teamOf(r,w);
     return '<div class="wrow2'+(ctx===w.n?" cur":"")+'"><span class="wn">W'+w.n+'</span><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+'</span><span class="wd">'+fmtDL(w.start)+" – "+fmtDL(w.end)+'</span><span class="wm"><b>Team</b> '+(team?esc(team):"—")+'</span><span class="wm"><b>Bus</b> '+(w.bus?esc(w.bus):"—")+"</span>"+(w.tr?'<span class="wm trn">Transfer aeropuerto</span>':"")+"</div>"}).join("")+"</div>";
+  const pnd=r.pending||[];
+  const pendHtml=pnd.length?'<div class="pendgrp"><h4>Pendiente de pago <span>'+pnd.length+'</span></h4><div class="canlist">'+pnd.map(c=>'<div class="canrow pendrow"><span class="cnm"><b>'+esc(c.pn)+(c.q>1?" ×"+c.q:"")+"</b>"+(c.n?'<span class="muted">Semana '+c.n+(c.start?" · "+esc(fmtDL(c.start)):"")+"</span>":"")+'</span><span class="cdt">'+(c.since?"Añadido el "+esc(fmtDL(c.since)):"Sin pagar")+'</span><span class="cmt">'+(c.imp!=null?"Importe "+eur(c.imp):"")+"</span></div>").join("")+'</div><p class="pendnote">No se entrega ni se cambia de programa hasta que esté pagado. Cuando pase a «Confirmado» en el CRM entrará solo en las listas y recuentos.</p></div>':"";
   const can=r.cancelled||[];
   const canHtml=can.length?'<div class="cangrp"><h4>Productos cancelados <span>'+can.length+'</span></h4><div class="canlist">'+can.map(c=>'<div class="canrow"><span class="cnm"><b>'+esc(c.pn)+(c.q>1?" ×"+c.q:"")+"</b>"+(c.n?'<span class="muted">Semana '+c.n+(c.start?" · "+esc(fmtDL(c.start)):"")+"</span>":"")+'</span><span class="cdt">Cancelado'+(c.day?" el "+esc(fmtDL(c.day)):"")+"</span>"+'<span class="cmt">'+(c.imp!=null?"Importe "+eur(c.imp):"")+(c.ret?' · <b>Retenido '+eur(c.ret)+"</b>":"")+"</span></div>").join("")+'</div><p class="muted" style="margin:6px 0 0;font-size:12px">No cuentan en semanas, equipaciones, noches, buses, logística ni comisiones.</p></div>':"";
   let incB=0,incLB=0;r.weeks.forEach(w=>{const k=KITS_INC[w.prog+"|"+w.mod]||{b:0,lb:0};incB+=k.b;incLB+=k.lb});
@@ -3545,7 +3560,7 @@ function drawBody(r){
      '<div class="row"><label class="chk"><input type="checkbox" id="dWa"'+(o.whatsapp?" checked":"")+'> Añadido al grupo de WhatsApp</label><label class="chk"><input type="checkbox" id="dDocs"'+(o.docs?" checked":"")+"> Documentación revisada</label></div>"+
      '<label class="f" for="dNotes">Notas operativas<textarea id="dNotes">'+esc(o.notas)+"</textarea></label>"+
      '<div class="savebar"><button class="btn primary" type="button" id="dSave"'+(canSave?"":" disabled")+'>Guardar seguimiento</button>'+(canSave?meta:'<span class="st">El seguimiento no se puede guardar en esta vista.</span>')+"</div></div>";
-  const body={semanas:weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
+  const body={semanas:pendHtml+weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
   const SECS=SECTIONS.concat(typeof viewOk==="function"&&viewOk("incidencias")?[["inc","Incidencias"]]:[]);if(SECS.length>SECTIONS.length)body.inc=incDrawerHtml(r);
   $("dBody").innerHTML='<nav class="dnav">'+SECS.map(([k,l])=>'<button type="button" data-jump="'+k+'">'+esc(l)+"</button>").join("")+"</nav>"+
     SECS.map(([k,l])=>'<div class="sec" id="sec-'+k+'"><h3>'+esc(l)+"</h3>"+(body[k]!=null?body[k]:kv(k))+"</div>").join("")+
@@ -3924,7 +3939,7 @@ function renderEquipos(){try{sbSync()}catch(e){}
     const why=[];if(bad)why.push("Fuera de su año: no le corresponde este equipo");if(q&&!qd)why.push("Solicitud sin atender: "+q.t.join(" · "));if(lone.has(id))why.push(gf?"Chica sola en el equipo":"Chico solo en el equipo");
     const err=why.length>0;
     return '<div class="pl'+(err?" bad":"")+(q?(qd?" rqd":" rq"):"")+(EQ.sel.has(id)?" sel":"")+'" data-pid="'+esc(id)+'" title="'+esc(err?why.join(" · "):r.name)+'">'+
-      '<span class="pn"><span class="pnt">'+esc(short(r.name))+"</span>"+(gk?'<span class="mk mk-por" title="Portero/a">POR</span>':"")+vipTag(r)+agTag(r.d)+"</span>"+
+      '<span class="pn"><span class="pnt">'+esc(short(r.name))+"</span>"+(gk?'<span class="mk mk-por" title="Portero/a">POR</span>':"")+vipTag(r)+agTag(r.d)+pendTag(r)+"</span>"+
       '<span class="pd'+(bad?" mk-bad":"")+'">'+(r.d.A_o_de_nacimiento?fmtDL(r.d.A_o_de_nacimiento):"—")+"</span>"+
       '<span class="pg"><span class="gx '+(gf?"g-f":gm?"g-m":"g-x")+'">'+(gf?"Chica":gm?"Chico":"—")+"</span></span>"+
       '<span class="ps">'+(q?'<span class="mk '+(qd?"mk-ok":"mk-sol")+'" title="'+esc(q.t.join(" · "))+'">'+(qd?"SOL ✓":"SOL")+"</span>":"")+"</span>"+
@@ -8767,7 +8782,7 @@ function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.al
   /* proporción de cada producto en cada inscripción, y productos vendidos (activos) por sede */
   const sh={},sold={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(!id)return;const pn=(l.Producto&&l.Producto.name)||"Producto sin nombre";const a=+l.Importe||0;
     if(a>0){const o=sh[id]=sh[id]||{};o[pn]=(o[pn]||0)+a}
-    const r=byId[id];if(r&&!prodCancel(l)){const s=sold[r.camp]=sold[r.camp]||{};const x=s[pn]=s[pn]||{n:0,imp:0};x.n++;x.imp+=a}});
+    const r=byId[id];if(r&&!prodCancel(l)&&!prodPend(l)){const s=sold[r.camp]=sold[r.camp]||{};const x=s[pn]=s[pn]||{n:0,imp:0};x.n++;x.imp+=a}});
   Object.keys(sh).forEach(id=>{const t=Object.values(sh[id]).reduce((a,b)=>a+b,0);Object.keys(sh[id]).forEach(k=>sh[id][k]/=t)});
   const S2={};sedes.forEach(c=>{S2[c.id]={c,cfg:cfg[c.id],F:{},D:{},orph:[],nInv:0,nCn:0}});
   const canc=new Set((S.xRows||[]).map(r=>String(r.id)));const CK="Programa · inscripciones canceladas";
