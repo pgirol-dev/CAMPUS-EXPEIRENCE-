@@ -396,7 +396,7 @@ button.attgr:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .attgr .attgw{font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
 @media (max-width:700px){button.attgr{grid-template-columns:1fr}}
 .pres .none{font-family:var(--f-serif);font-style:italic;font-size:1.1rem;color:var(--ink-2);padding:4px 2px}
-table.oplist tbody tr.hl td{background:color-mix(in srgb,var(--pink) 16%,var(--bg))!important}
+table.oplist tbody tr.rhl td{background:color-mix(in srgb,var(--pink) 16%,var(--bg))!important}
 
 /* ficha completa */
 .drawer{width:min(640px,100%)}
@@ -3067,10 +3067,8 @@ const FIELDS=[
  // Servicios (pendientes de formulario)
  {k:"xbus",l:"Servicio de bus",sec:"serv",fmt:"html",f:r=>busHtml(r)},
  {k:"nights",l:"Noches extra",sec:"serv",f:r=>r.nights?r.nights+(r.nights===1?" noche":" noches")+(r.nightDates&&r.nightDates.length?" ("+r.nightDates.map(fmtD).join(", ")+")":""):""},
- {k:"transfer",l:"Transfer aeropuerto",sec:"serv",f:r=>{const t=(r.weeks||[]).filter(w=>w.tr).map(w=>"W"+w.n);return t.length?"Sí · "+t.join(", "):"No"}},
+ {k:"transfer",l:"Transfer aeropuerto",sec:"serv",f:r=>{const t=(r.weeks||[]).filter(w=>w.tr).map(wTag);return t.length?"Sí · "+t.join(", "):"No"}},
  {k:"ircon",l:"Compartir grupo con",sec:"serv",fmt:"html",zz:["El_la_participante_desea_compartir_grupo_con_alg_n"],f:r=>grupoHtml(r)},
- {k:"rooming",l:"Petición de rooming",sec:"serv",z:"Rooming_request",req:true,hide:true},
- {k:"withp",l:"Quiere ir con (otro jugador)",sec:"serv",z:"Please_let_us_know_the_name_of_the_other_player",req:true,hide:true},
  {k:"travel",l:"Viaja solo o acompañado",sec:"serv",z:"El_la_participante_viajar_solo_a_o_acompa_ado_a",req:true,hide:true},
  // Salud y dieta (pendientes de formulario)
  {k:"diet",l:"Tipo de dieta",sec:"salud",z:"Tipo_de_dieta",sens:true},
@@ -3221,6 +3219,9 @@ function ageAt(dob,ref){if(!dob)return null;const b=new Date(dob+"T00:00:00"),r=
 function txt(v){if(v==null)return"";if(Array.isArray(v))return v.filter(Boolean).join(", ");if(typeof v==="object")return v.name||"";return String(v)}
 
 const prodCancel=l=>/^cancelad/i.test(String(l&&l.Estado||"").trim());
+/* etiqueta de una semana: «W3»; si en el CRM la semana no lleva número («Week navidad», institucionales) se usa su nombre: «Navidad» */
+const wkLbl=v=>{const t=String(v||"").replace(/^\s*(week|semana)\s*/i,"").trim();return t?t.charAt(0).toUpperCase()+t.slice(1):"Semana"};
+const wTag=w=>w&&w.n?"W"+w.n:wkLbl(w&&w.lbl);
 /* productos «Pendiente de pago» (postventa, form 2…): petición de Carla, 17/12. No cuentan en ningún recuento ni lista hasta que pasen a «Confirmado»;
    solo salen en la ficha con el aviso de no entregar. En un cambio de programa la semana antigua sigue «Confirmado» hasta que se paga la nueva, y al confirmarse pasa a «Cancelado». */
 const prodPend=l=>/^pendiente/i.test(String(l&&l.Estado||"").trim());
@@ -3238,7 +3239,7 @@ function build(){
       return {pn,n,q:Math.max(1,parseInt(l.Cantidad,10)||1),day:String(l.Fecha_de_cancelaci_n||"").slice(0,10),imp:l.Importe==null?null:+l.Importe,ret:+l.Importe_retenido||0,start:l.Fecha_inicio||""}}).sort((a,b)=>(a.n||99)-(b.n||99)||a.pn.localeCompare(b.pn));
     const weeks=[],extras=[],buses=[],nightDates=[];let kitExtra=0,gkExtra=0,bag=0,bagOne=0,bagMax=0,jersey=0,nights=0,xAmt=0;
     lines.forEach(l=>{const pn=l.Producto&&l.Producto.name;const p=parseProduct(pn);
-      if(p&&p.prog!=="F"){const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;weeks.push({n,prog:p.prog,mod:p.mod,start:l.Fecha_inicio,end:l.Fecha_fin,lid:l.id,imp:l.Importe==null?null:+l.Importe,bus:String(l.Servicio_de_autob_s||"").trim().replace(/^-None-$/,""),tr:/^s[ií]/i.test(String(l.Servicio_transfer_aeropuerto||""))})}
+      if(p&&p.prog!=="F"){const n=parseInt(String(l.Semana1||"").replace(/\D/g,""),10)||null;weeks.push({n,lbl:l.Semana1||"",prog:p.prog,mod:p.mod,start:l.Fecha_inicio,end:l.Fecha_fin,lid:l.id,imp:l.Importe==null?null:+l.Importe,bus:String(l.Servicio_de_autob_s||"").trim().replace(/^-None-$/,""),tr:/^s[ií]/i.test(String(l.Servicio_transfer_aeropuerto||""))})}
       else xAmt+=(+l.Importe||0);
       /* productos extra (Form 1 de inscripción, Form 3 y web): siempre por cantidad; si viene vacía cuenta 1 */
       if(pn&&!p){const q=Math.max(1,parseInt(l.Cantidad,10)||1);extras.push(pn+(q>1?" ×"+q:""));
@@ -3414,11 +3415,11 @@ function renderList(){
   E.hidden=items.length>0;if(!items.length)E.innerHTML=(R.q||nf)?"<h3>Sin resultados</h3><p>Nadie coincide con esa búsqueda o esos filtros en este apartado.</p>":"<h3>Sin inscripciones</h3><p>No hay inscripciones en este apartado esta semana.</p>";
   const dash='<span class="muted">—</span>';
   $("rows").innerHTML=items.map(x=>{const r=x.r,w=x.w,d=x.d;
-    const wk='<div class="wkchips">'+r.weeks.map(v=>'<span class="wkc'+(v.n===w.n?" on":"")+'" title="'+esc(apLabel(v.prog,v.mod))+'">W'+v.n+"</span>").join("")+"</div>";
-    const oth=(n,t)=>n?' <span class="muted" title="'+t+' extra: se cuentan en su primera semana">+'+n+" en W"+x.fw+"</span>":"";
+    const wk='<div class="wkchips">'+r.weeks.map(v=>'<span class="wkc'+(v.n===w.n?" on":"")+'" title="'+esc(apLabel(v.prog,v.mod))+'">'+esc(wTag(v))+"</span>").join("")+"</div>";
+    const oth=(n,t)=>n?' <span class="muted" title="'+t+' extra: se cuentan en su primera semana">+'+n+" en "+wTag(x.r.weeks[0])+"</span>":"";
     const kb='<span class="kitot" title="Pack '+x.inc.b+' + extra '+x.ext+'">'+x.kb+"</span>"+(x.ext?' <span class="kk">('+x.inc.b+" + "+x.ext+" extra)</span>":"")+(!x.here?oth(r.kitExtra,"Equipaciones"):"");
     const klb='<span class="kitot">'+x.klb+"</span>";
-    const xn=(v,tot,t)=>x.here?String(v||0):(tot?'<span class="muted" title="'+t+': se cuentan en su primera semana">en W'+x.fw+"</span>":"0");
+    const xn=(v,tot,t)=>x.here?String(v||0):(tot?'<span class="muted" title="'+t+': se cuentan en su primera semana">en '+wTag(x.r.weeks[0])+"</span>":"0");
     const gk=xn(x.gk,r.gkExtra,"Camisetas de portero"),bag=xn(x.bag,r.bag,"Mochilas"),jer=xn(x.jer,r.jersey,"Jerseys");
     const img=x.img==="Sí"?"Sí":x.img==="No"?'<span class="ci-no">No</span>':'<span class="muted">Sin dato</span>';
     const cells=[
@@ -3440,8 +3441,8 @@ function renderList(){
       '<td class="kg">'+gk+"</td>",
       '<td class="kg">'+bag+"</td>",
       '<td class="kg">'+jer+"</td>"];
-    return '<tr data-id="'+esc(r.id)+'" tabindex="0"'+(R.hl===r.id?' class="hl"':"")+'>'+cells.join("")+"</tr>"}).join("");
-  if(R.hl){const tr=$("rows").querySelector("tr.hl");if(tr)requestAnimationFrame(()=>tr.scrollIntoView({block:"center",behavior:"smooth"}))}
+    return '<tr data-id="'+esc(r.id)+'" tabindex="0"'+(R.hl===r.id?' class="rhl"':"")+'>'+cells.join("")+"</tr>"}).join("");
+  if(R.hl){const tr=$("rows").querySelector("tr.rhl");if(tr)requestAnimationFrame(()=>tr.scrollIntoView({block:"center",behavior:"smooth"}))}
 }
 /* ----- descarga de la lista de Registros: lo que se ve (semana o sede, modalidad, búsqueda y filtros), en PDF o Excel ----- */
 function regDlScope(){const parts=[R.week===WALL?"Todas las semanas":wLabel(R.week)];if(R.ap&&R.ap!=="ALL"){const [p,m]=R.ap.split("|");parts.push(apLabel(p,m))}
@@ -3450,8 +3451,8 @@ function regDlScope(){const parts=[R.week===WALL?"Todas las semanas":wLabel(R.we
 function regPlainF(r,k){const f=FIELDS.find(x=>x.k===k);if(!f||f.pend)return "Pendiente";const v=fieldVal(r,f);if(v==null||v==="")return "";if(v===true)return "Sí";if(v===false)return "No";if(Array.isArray(v))return v.map(txt).join(", ");return String(txt(v))}
 function regRowsOut(){const all=R.week===WALL;return (R.items||[]).map(x=>{const r=x.r,w=x.w,d=x.d;
   const sede=(campById(r.camp)||{n:"Madrid"}).n;
-  const kb=x.kb+(x.ext?" ("+x.inc.b+" + "+x.ext+" extra)":"")+(!x.here&&r.kitExtra?" (+"+r.kitExtra+" en W"+x.fw+")":"");
-  const row=[r.name,r.code,apLabel(w.prog,w.mod),r.weeks.map(v=>"W"+v.n).join(", "),x.year||"",x.team||"",(w.bus||"")+(w.tr?(w.bus?" · ":"")+"Transfer aeropuerto":""),"",x.gen||"",d.Posicion_participante||"",d.Idioma_comunicaciones||"",
+  const kb=x.kb+(x.ext?" ("+x.inc.b+" + "+x.ext+" extra)":"")+(!x.here&&r.kitExtra?" (+"+r.kitExtra+" en "+wTag(x.r.weeks[0])+")":"");
+  const row=[r.name,r.code,apLabel(w.prog,w.mod),r.weeks.map(wTag).join(", "),x.year||"",x.team||"",(w.bus||"")+(w.tr?(w.bus?" · ":"")+"Transfer aeropuerto":""),"",x.gen||"",d.Posicion_participante||"",d.Idioma_comunicaciones||"",
     regPlainF(r,"diet"),regPlainF(r,"alg"),regPlainF(r,"med"),x.img||"",d.Talla_equipacion||"",kb,String(x.klb),fval(x,"gk"),fval(x,"bag"),fval(x,"jer")];
   if(all)row.splice(2,0,sede);return row})}
 function regHeadOut(){const h=["Nombre","Código"].concat(COLS.slice(1).map(c=>c.t));if(R.week===WALL)h.splice(2,0,"Sede");return h}
@@ -3512,7 +3513,7 @@ function renderFind(){
   const hits=AR.filter(r=>norm(r.hay).includes(nq)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,20);
   if(!hits.length){box.innerHTML='<div class="none">Ningún jugador coincide con esa búsqueda.</div>';return}
   box.innerHTML=hits.map(r=>'<div class="pr"><div class="pn2"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+campTag(r)+'</b><span>'+esc(r.code)+(r.d.A_o_de_nacimiento?" · "+r.d.A_o_de_nacimiento.slice(0,4):"")+'</span></div><div class="pw">'+
-    r.weeks.map(w=>r.camp&&r.camp!=="mad"?'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="c:'+esc(r.camp)+'" data-ap="ALL">'+esc((campById(r.camp)||{n:""}).n)+" W"+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>":'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="'+w.n+'" data-ap="'+esc(w.prog+"|"+w.mod)+'">W'+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>").join("")+"</div></div>").join("")+(AR.filter(r=>norm(r.hay).includes(nq)).length>20?'<div class="none">Hay más resultados: escribe más letras para afinar.</div>':"");
+    r.weeks.map(w=>r.camp&&r.camp!=="mad"?'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="c:'+esc(r.camp)+'" data-ap="ALL">'+esc((campById(r.camp)||{n:""}).n)+" "+esc(wTag(w))+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>":'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="'+w.n+'" data-ap="'+esc(w.prog+"|"+w.mod)+'">W'+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>").join("")+"</div></div>").join("")+(AR.filter(r=>norm(r.hay).includes(nq)).length>20?'<div class="none">Hay más resultados: escribe más letras para afinar.</div>':"");
 }
 function render(){try{renderPagos()}catch(e){}renderRegistros();renderFind();try{renderEquipos()}catch(e){}try{renderHorarios()}catch(e){}try{renderBuses2()}catch(e){}}
 
@@ -3524,7 +3525,7 @@ function openDrawer(id){
   const d=r.d;
   $("dCode").textContent=r.code;
   $("dName").innerHTML=esc(r.name)+vipTag(r)+agTag(r.d)+pendTag(r);
-  $("dSub").textContent=[d.A_o_de_nacimiento?d.A_o_de_nacimiento.slice(0,4):"",d.Gender==="Female"?"Femenino":d.Gender==="Male"?"Masculino":"",d.Posicion_participante,r.weeks.map(w=>"W"+w.n).join(" · ")].filter(Boolean).join("  ·  ");
+  $("dSub").textContent=[d.A_o_de_nacimiento?d.A_o_de_nacimiento.slice(0,4):"",d.Gender==="Female"?"Femenino":d.Gender==="Male"?"Masculino":"",d.Posicion_participante,r.weeks.map(wTag).join(" · ")].filter(Boolean).join("  ·  ");
   drawBody(r);
   $("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus();
 }
@@ -3533,7 +3534,7 @@ function drawBody(r){
   const kv=sec=>{const fs=FIELDS.filter(f=>f.sec===sec&&!f.hide);return '<dl class="kv">'+fs.map(f=>"<dt>"+esc(f.l)+(f.sens?' <span class="sens" title="Dato sensible: acceso restringido más adelante">sensible</span>':"")+"</dt><dd>"+fieldHtml(r,f)+"</dd>").join("")+"</dl>"};
   const ctx=S.ctxWeek;
   const weeks='<div class="wtable">'+r.weeks.map(w=>{const inc=KITS_INC[w.prog+"|"+w.mod]||{b:0,lb:0};const team=teamOf(r,w);
-    return '<div class="wrow2'+(ctx===w.n?" cur":"")+'"><span class="wn">W'+w.n+'</span><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+'</span><span class="wd">'+fmtDL(w.start)+" – "+fmtDL(w.end)+'</span><span class="wm"><b>Team</b> '+(team?esc(team):"—")+'</span><span class="wm"><b>Bus</b> '+(w.bus?esc(w.bus):"—")+"</span>"+(w.tr?'<span class="wm trn">Transfer aeropuerto</span>':"")+"</div>"}).join("")+"</div>";
+    return '<div class="wrow2'+(ctx===w.n?" cur":"")+'"><span class="wn">'+esc(wTag(w))+'</span><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+'</span><span class="wd">'+fmtDL(w.start)+" – "+fmtDL(w.end)+'</span><span class="wm"><b>Team</b> '+(team?esc(team):"—")+'</span><span class="wm"><b>Bus</b> '+(w.bus?esc(w.bus):"—")+"</span>"+(w.tr?'<span class="wm trn">Transfer aeropuerto</span>':"")+"</div>"}).join("")+"</div>";
   const pnd=r.pending||[];
   const pendHtml=pnd.length?'<div class="pendgrp"><h4>Pendiente de pago <span>'+pnd.length+'</span></h4><div class="canlist">'+pnd.map(c=>'<div class="canrow pendrow"><span class="cnm"><b>'+esc(c.pn)+(c.q>1?" ×"+c.q:"")+"</b>"+(c.n?'<span class="muted">Semana '+c.n+(c.start?" · "+esc(fmtDL(c.start)):"")+"</span>":"")+'</span><span class="cdt">'+(c.since?"Añadido el "+esc(fmtDL(c.since)):"Sin pagar")+'</span><span class="cmt">'+(c.imp!=null?"Importe "+eur(c.imp):"")+"</span></div>").join("")+'</div><p class="pendnote">No se entrega ni se cambia de programa hasta que esté pagado. Cuando pase a «Confirmado» en el CRM entrará solo en las listas y recuentos.</p></div>':"";
   const can=r.cancelled||[];
@@ -3671,7 +3672,7 @@ function exportCsv(){
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const lines=[head.map(q).join(";")].concat(items.map(x=>{const r=x.r,w=x.w,d=x.d;
     const ow=(v,tot)=>x.here?v:(tot?"en W"+x.fw:0);
-    return [r.name,apLabel(w.prog,w.mod),r.weeks.map(v=>"W"+v.n).join(", "),x.year,x.team,(x.w.bus||"")+(x.w.tr?" · Transfer aeropuerto":""),"",x.gen,d.Posicion_participante,d.Idioma_comunicaciones,"","","",x.img||"Sin dato",d.Talla_equipacion,
+    return [r.name,apLabel(w.prog,w.mod),r.weeks.map(wTag).join(", "),x.year,x.team,(x.w.bus||"")+(x.w.tr?" · Transfer aeropuerto":""),"",x.gen,d.Posicion_participante,d.Idioma_comunicaciones,"","","",x.img||"Sin dato",d.Talla_equipacion,
       x.kb,x.klb,ow(x.gk,r.gkExtra),ow(x.bag,r.bag),ow(x.jer,r.jersey)].map(q).join(";")}));
   return "﻿"+lines.join("\r\n");
 }
@@ -3716,7 +3717,9 @@ $("regFilt").addEventListener("click",e=>{if(e.target.closest("[data-rftog]")){R
 $("regFilt").addEventListener("change",e=>{const f=e.target.closest("[data-f]");if(!f)return;R.f[f.dataset.f]=f.value;renderList()});
 $("fClear").addEventListener("click",()=>{R.f={};renderList()});
 $("pq").addEventListener("input",renderFind);
-$("pres").addEventListener("click",e=>{const b=e.target.closest(".pwb");if(!b)return;const w=b.dataset.w;regGo(isCampKey(w)?w:+w,b.dataset.ap,b.dataset.pid)});
+$("pres").addEventListener("click",e=>{const b=e.target.closest(".pwb");if(!b)return;const w=b.dataset.w;const wk=isCampKey(w)?w:+w;regGo(wk,b.dataset.ap,b.dataset.pid);
+  /* además de llevar a la lista, abre la ficha del jugador (petición de Pau, 17/12) */
+  S.ctxWeek=wk;setTimeout(()=>{try{openDrawer(b.dataset.pid)}catch(x){}},60)});
 $("thead").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;R.sort=R.sort.k===k?{k,d:-R.sort.d}:{k,d:1};renderList()});
 $("rows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr){S.ctxWeek=R.week;openDrawer(tr.dataset.id)}});
 $("rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr");if(tr){S.ctxWeek=R.week;openDrawer(tr.dataset.id)}}});
@@ -6880,7 +6883,7 @@ function renderAgentes(){if($("view-pagos").hidden||$("accAg").hidden)return;
   $("agCount").textContent=L.length+" inscripciones";
   $("agList").innerHTML=(L.length?'<div class="crowh agh" aria-hidden="true"><span>Jugador</span><span>Semanas</span><span>Precio</span><span>Comisión</span><span>Precio software</span><span>Total CRM</span><span>Estado</span></div>'+L.map(x=>{const st=x.k==="ok"?'<span class="pst ist-ok">Aplicada</span>':x.k==="err"?'<span class="pst ist-dif">Descuadrada</span>':'<span class="pst ist-pend">Pendiente</span>';
       return '<div class="agrow is-'+x.k+'" data-pid="'+esc(x.r.id)+'" tabindex="0"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+"</span>"+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+" · "+esc(x.a.n)+" · participante "+x.n+"</span></span>"+
-        '<span class="agw">'+x.lines.map(l=>'<span title="'+esc(l.ap.replace("|"," · "))+'">W'+(l.w.n||"?")+" "+esc(l.w.prog)+" "+esc(MOD_SHORT[l.w.mod]||l.w.mod)+" · "+l.p+"%</span>").join("")+(x.extras?'<span class="muted" title="'+esc((x.r.extras||[]).join(", "))+'">+ extras '+eur(x.extras)+"</span>":"")+"</span>"+
+        '<span class="agw">'+x.lines.map(l=>'<span title="'+esc(l.ap.replace("|"," · "))+'">'+esc(wTag(l.w))+" "+esc(l.w.prog)+" "+esc(MOD_SHORT[l.w.mod]||l.w.mod)+" · "+l.p+"%</span>").join("")+(x.extras?'<span class="muted" title="'+esc((x.r.extras||[]).join(", "))+'">+ extras '+eur(x.extras)+"</span>":"")+"</span>"+
         '<span class="cm">'+eur(x.base)+'</span><span class="cm hot">−'+eur(x.com)+'</span><span class="cm"><b>'+eur(x.so)+'</b></span><span class="cm">'+eur(x.crm)+"</span><span>"+st+"</span>"+
         (x.k!=="ok"?'<span class="cwhy">'+(x.k==="err"?"Ya tenía la comisión aplicada y ahora el Total del CRM ("+eur(x.crm)+") no coincide con el precio del software ("+eur(x.so)+").":"Cambia en el CRM el Total a "+eur(x.so)+" (ahora "+eur(x.crm)+").")+(x.miss?" Hay semanas sin importe en el CRM.":"")+"</span>":"")+"</div>"}).join("")
     :'<div class="eqempty"><h3 class="wide" style="margin:0">'+(AGX.f==="ok"?"Ninguna con la comisión aplicada todavía":"Nada pendiente de revisión")+"</h3></div>");
@@ -6897,7 +6900,7 @@ function agTableHtml(){const tb=(t,title,who)=>{const T=AG_T[t];const row=(ap,l)
   return '<div class="agmod" role="dialog" aria-modal="true" aria-label="Tabla de comisiones"><div class="agmodh"><b class="wt">Tabla de comisiones · temporada 2027</b><button type="button" class="x" data-agtblx aria-label="Cerrar">×</button></div>'+tb("std","Soccer Camps y Soccer Travel","Stephane e Ismain")+tb("ert","Ertheo","ACCOM CONSULTING SPAIN S.L.")+'<p class="ingnote">Early bird hasta el 15 de marzo; oficial hasta el 15 de mayo. La comisión es la misma con los tres precios y va por semana. Los extras no llevan comisión.</p></div>'}
 function agXlsx(){const ag=AGENCIES.find(a=>a.id===AGX.ag);if(!ag)return null;const L=agRows().filter(x=>x.a.id===ag.id&&x.k!=="pend").sort((a,b)=>a.n-b.n);
   const rows=[["Liquidación "+ag.full+" · Campus Experience 2027"],["Fecha: "+fmtDL(todayISO())],[],["Niño","Código","Programa","Semanas","Precio semanas","Comisión %","Comisión aplicada","Extras contratados","Extras","A pagar"]];
-  L.forEach(x=>rows.push([x.r.name,x.r.code,[...new Set(x.lines.map(l=>l.w.prog+" "+(MODLBL[l.w.mod]||l.w.mod)))].join(" / "),x.lines.map(l=>"W"+(l.w.n||"?")).join(", "),x.base,[...new Set(x.lines.map(l=>l.p+"%"))].join(" / "),x.com,(x.r.extras||[]).join(", "),x.extras,x.so]));
+  L.forEach(x=>rows.push([x.r.name,x.r.code,[...new Set(x.lines.map(l=>l.w.prog+" "+(MODLBL[l.w.mod]||l.w.mod)))].join(" / "),x.lines.map(l=>wTag(l.w)).join(", "),x.base,[...new Set(x.lines.map(l=>l.p+"%"))].join(" / "),x.com,(x.r.extras||[]).join(", "),x.extras,x.so]));
   const sum=k=>r2(L.reduce((a,x)=>a+x[k],0));const paid=r2(agLiq(ag.id).reduce((a,i)=>a+(+i.amt||0),0));
   rows.push([],["Total",L.length+" niños","",L.reduce((a,x)=>a+x.lines.length,0)+" semanas",sum("base"),"",sum("com"),"",sum("extras"),sum("so")],["Liquidado","","","","","","","","",paid],["Pendiente de liquidar","","","","","","","","",r2(sum("so")-paid)]);
   return simpleXlsx("Liquidación",rows,[30,12,30,22,14,12,16,40,12,14],4)}
