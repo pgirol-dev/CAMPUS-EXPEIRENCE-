@@ -41,13 +41,15 @@ module.exports = function makeDashboard(zohoCoql) {
       /* productos cancelados (Estado = «Cancelado») fuera de todos los recuentos e importes; su importe retenido va aparte (rt) */
       L.forEach(r => { const pid = r.Parent_Id && r.Parent_Id.id; if (sl[r.id] || !seen[pid]) return; sl[r.id] = 1;
         if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') { rt.push([pid, +r.Importe_retenido || 0]); return; }
+        /* productos «Pendiente de pago» (postventa, form 2): no cuentan como venta hasta que se confirman (decisión de Pau, 17/12) */
+        if (/^pendiente/i.test(String(r.Estado || '').trim())) return;
         ex.push([r.Producto && r.Producto.name, r.Importe, pid, r.Noches_extra, r.Semana1, r.Cantidad, r.Created_Time]); });
     }
     if (RC.length) {
       const LC = await coql("select Importe, Parent_Id, Estado, Importe_retenido from Campus_y_servicios_extra where ((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage = 'Cancelled')", 2000);
       const sc = {};
       LC.forEach(r => { const c = canc[r.Parent_Id && r.Parent_Id.id]; if (!c || sc[r.id]) return; sc[r.id] = 1; c.lines++; c.all += +r.Importe || 0;
-        if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') c.ret += +r.Importe_retenido || 0; else c.act += +r.Importe || 0; });
+        if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') c.ret += +r.Importe_retenido || 0; else if (!/^pendiente/i.test(String(r.Estado || '').trim())) c.act += +r.Importe || 0; });
     }
     return { rs, ex, rt, canc: Object.values(canc) };
   }
