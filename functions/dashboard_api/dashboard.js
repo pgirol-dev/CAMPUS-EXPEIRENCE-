@@ -5,7 +5,9 @@
 "use strict";
 const CE = require("./ce_engine.js");
 
-const STG = "('Unpaid','Cancelled','Refund','Trash','Reservation Payment Completed')";
+/* fases que no cuentan como inscripción. «Gift Awaiting Registration» = tarjeta regalo pagada que la familia aún no ha registrado (sin niño ni semana): va aparte («gift») hasta que se canjea */
+const GIFT = "Gift Awaiting Registration";
+const STG = "('Unpaid','Cancelled','Refund','Trash','Reservation Payment Completed','" + GIFT + "')";
 const LAYOUT = "695370000036704653"; // ISL - Real Madrid
 const FIELDS = "id, Created_Time, Stage, Tipo_Modalidad, Gender, Nationality, Weeks, utm_source, utm_medium, utm_campaign, utm_content, Total, Paid, Balance_Due1, Posicion_participante, Forma_de_pago, A_o_de_nacimiento, Codigo_descuento, Deal_Name, Talla_equipacion, referrername, GCLID, ga_gclid, FBClid, Ad_Campaign_Name, Colectivos, Numero_socio, Numero_empleado_RM_FRM, Numero_carnet_madridista, Contact_Name.Mailing_Country, Contact_Name.Mailing_City, Contact_Name.Mailing_Zip, Contact_Name.Mailing_State";
 /* clave del dashboard → valor de Ubicacion en Zoho */
@@ -34,7 +36,11 @@ module.exports = function makeDashboard(zohoCoql) {
     /* inscripciones canceladas (fase Cancelled): solo cuenta el dinero retenido de sus productos cancelados */
     const RC = await coql("select id, Deal_Name, Total, Paid from Deals where ((" + base + ") and Stage = 'Cancelled')", 2000);
     const canc = {}; RC.forEach(r => { canc[r.id] = { id: r.id, name: r.Deal_Name, total: +r.Total || 0, paid: +r.Paid || 0, ret: 0, act: 0, all: 0, lines: 0 }; });
-    if (!rs.length && !RC.length) return { rs: [], ex: [], rt: [], canc: [] };
+    /* tarjetas regalo sin canjear: solo su número e importe (decisión de Pau, 19/12) */
+    const RG = await coql("select id, Total, Paid from Deals where ((" + base + ") and Stage = '" + GIFT + "')", 2000);
+    const gift = { n: 0, total: 0, paid: 0 }; const sg = {};
+    RG.forEach(r => { if (sg[r.id]) return; sg[r.id] = 1; gift.n++; gift.total += +r.Total || 0; gift.paid += +r.Paid || 0; });
+    if (!rs.length && !RC.length) return { rs: [], ex: [], rt: [], canc: [], gift };
     const sl = {}, ex = [], rt = [];
     if (rs.length) {
       const L = await coql("select Producto, Importe, Parent_Id, Noches_extra, Semana1, Cantidad, Created_Time, Estado, Importe_retenido from Campus_y_servicios_extra where (((Parent_Id.Ano_Campus = 2027 and Parent_Id." + campo + " = '" + ub + "') and Parent_Id.Stage not in " + STG + ") and Importe is not null) order by Created_Time asc", 2000);
@@ -51,7 +57,7 @@ module.exports = function makeDashboard(zohoCoql) {
       LC.forEach(r => { const c = canc[r.Parent_Id && r.Parent_Id.id]; if (!c || sc[r.id]) return; sc[r.id] = 1; c.lines++; c.all += +r.Importe || 0;
         if (String(r.Estado || '').trim().toLowerCase() === 'cancelado') c.ret += +r.Importe_retenido || 0; else if (!/^pendiente/i.test(String(r.Estado || '').trim())) c.act += +r.Importe || 0; });
     }
-    return { rs, ex, rt, canc: Object.values(canc) };
+    return { rs, ex, rt, canc: Object.values(canc), gift };
   }
   /* prevN: registros de Madrid de la última versión buena (si baja más de un 10 %, no se acepta) */
   return async function build(prevN, extra) {
@@ -61,6 +67,10 @@ module.exports = function makeDashboard(zohoCoql) {
     INS.forEach((s, i) => { inp["ins_" + s[0]] = ri[i]; });
     inp.subs = (extra && extra.subs) || null; // subvenciones del software operativo
     const D = CE.makeData(inp, null); // Atención al público ya no forma parte del dashboard
+    /* tarjetas regalo sin canjear, por sede (no cuentan como jugador ni semana hasta que se registran) */
+    const G = { n: 0, total: 0, paid: 0, sedes: [] };
+    SEDES.concat(INS).forEach((s, i) => { const g = (i < SEDES.length ? res[i] : ri[i - SEDES.length]).gift; if (g && g.n) { G.n += g.n; G.total += g.total; G.paid += g.paid; G.sedes.push({ k: s[0], name: s[1], n: g.n, total: Math.round(g.total * 100) / 100 }); } });
+    G.total = Math.round(G.total * 100) / 100; G.paid = Math.round(G.paid * 100) / 100; D.gift = G;
     const errs = CE.check(D, prevN ? Math.floor(prevN * 0.9) : 0);
     if (errs.length) throw Object.assign(new Error("Los datos no cuadran: " + errs.join(" · ")), { status: 502 });
     delete D._chk;
