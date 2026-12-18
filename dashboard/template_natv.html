@@ -115,6 +115,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce .sede.soon{background:color-mix(in srgb,var(--color-panel) 70%,var(--color-bg))}
 .ce .citypills{display:flex;gap:6px;flex-wrap:wrap}
 .ce .citypills span{font-size:11.5px;font-weight:700;border:1px solid var(--color-border-line);border-radius:96px;padding:5px 11px}
+.ce .tile.gift-t[hidden],.ce:not([data-view="home"]) .tile.gift-t{display:none!important}
 .ce .se-ed{margin:0 0 14px}.ce .se-btn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border-radius:96px;border:1px solid var(--line,rgba(15,33,69,.18));background:transparent;color:inherit;cursor:pointer}.ce .se-btn[aria-expanded="true"]{background:var(--blue,#0f2145);color:#fff;border-color:transparent}.ce .se-btn:focus-visible,.ce .se-seg button:focus-visible{outline:2px solid #ea456c;outline-offset:2px}.ce .se-pan{margin-top:12px;padding:16px 18px;border-radius:14px;background:color-mix(in srgb,var(--blue,#0f2145) 5%,transparent);border:1px solid color-mix(in srgb,var(--blue,#0f2145) 12%,transparent)}.ce .se-pan[hidden]{display:none}.ce .se-rows{display:grid;gap:10px}.ce .se-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.ce .se-row b{font-size:15px}.ce .se-seg{display:inline-flex;gap:4px;padding:3px;border-radius:96px;background:color-mix(in srgb,var(--blue,#0f2145) 8%,transparent)}.ce .se-seg button{font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border:0;border-radius:96px;background:transparent;color:inherit;cursor:pointer}.ce .se-seg button[aria-pressed="true"]{background:#fff;color:#0f2145;box-shadow:0 1px 4px rgba(15,33,69,.18)}.ce .se-seg button[data-v="soldout"][aria-pressed="true"]{background:#ea456c;color:#fff}.ce .se-msg{margin:12px 0 0;font-size:12px;opacity:.75}
 .ce .pill.sold{--pc:var(--pink);letter-spacing:.06em;text-transform:uppercase}.ce .sold-tag{display:inline-flex;align-items:center;margin:14px 0 0;padding:6px 14px;border-radius:96px;background:#ea456c;color:#fff;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 20px rgba(234,69,108,.35)}.ce .sold-tag[hidden]{display:none}
 .ce .pill.gray{--pc:var(--c5)}.ce .pill.gold{--pc:var(--gold)}
@@ -1071,6 +1072,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=fact">—</b><div class="tl"><span class="wide">Facturación</span><em class="serif">facturación total</em></div></article>
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=cobr">—</b><div class="tl"><span class="wide">Cobrado</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_cobr">—</i> de la facturación</em></div></article>
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=pend">—</b><div class="tl"><span class="wide">Pendiente</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_pend">—</i> por cobrar</em></div></article>
+      <article class="tile gift-t" id="k-gift" hidden><b class="tn">—</b><div class="tl"><span class="wide">Tarjetas regalo</span><em class="serif">sin canjear</em></div></article>
   </div>
   </div>
 </header>
@@ -2262,6 +2264,9 @@ dash.onData(()=>{
       set(0,f(T.n));countTo($('#k-sem3'),T.sem,x=>f(Math.round(x)));set(2,eur(T.fact));set(3,eur(T.cobr));set(4,eur(T.pend));
       const pc=tl[3].querySelector('i'),pp=tl[4].querySelector('i');if(pc)pc.textContent=pct(T.cobr,T.fact);if(pp)pp.textContent=pct(T.pend,T.fact);
       tl.forEach(x=>{const e=x.querySelector('.tl em');if(e&&!e.dataset.base)e.dataset.base='1';});}
+    {const gt=$('#k-gift'),G=DATA.gift;if(gt){gt.hidden=!(G&&G.n>0);if(G&&G.n>0){gt.querySelector('.tn').textContent=f(G.n);
+      gt.querySelector('.tl em').textContent=eur(G.total)+' sin canjear · '+G.sedes.map(x=>x.name+' '+x.n).join(', ');
+      gt.title='Tarjetas regalo pagadas que la familia aún no ha registrado. No cuentan como jugador ni semana (ni en facturación) hasta que se registran.';}}}
     const cs=$('#cover .tiles');if(cs)cs.title='Madrid + Nacionales + Institucionales';}$('#k-sempi').textContent=(wsum/(K.n||1)).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
   TL=D.timeline.data;drawTL();if(!window.__SCOPE){try{drawRG();}catch(e){console.error(e);}try{drawWorld();}catch(e){console.error(e);}}
   const dm=D.dims.data;

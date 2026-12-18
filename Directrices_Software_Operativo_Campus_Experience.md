@@ -595,6 +595,7 @@ Se asignan automáticamente en este orden, un equipo por nombre y sin repetir de
   - `selfhost/` se mantiene como alternativa.
 - 13/11 (tarde): El acceso «Dashboard» volvió a desaparecer porque `client/index.html` se publicó sin la línea `<script src="dashboard-menu.js" defer>` (no se generó con `build.js`) y este documento se sobrescribió con una copia anterior. Se restaura, se añade **Torrevieja** al dashboard (abierta, Ubicacion = Torrevieja) y se refuerzan las reglas del apartado 1.
 - 13/11: **Almería** abierta también en el dashboard (Ubicacion = Almeria; productos «… Almería»).
+- 19/12: **Dashboard · tarjetas regalo:** las inscripciones «Gift Awaiting Registration» se apartan hasta que se registran (no cuentan como jugador, semana ni facturación) y la Portada muestra cuántas hay sin canjear, su importe y en qué sede.
 - 15/12: **Estado de las sedes:** el administrador cambia desde el dashboard el estado de cada sede nacional e institucional (Abierta, Sold out, Cerrada, Próximamente); el resto del equipo solo lo ve.
 - 15/12: **Sold out:** Yepes y Argés marcados como «Sold out» en su tarjeta y en la cabecera de su panel (lista `SOLD` del dashboard).
 - 15/12: **Perfil · País de residencia:** la tarjeta «Nacionalidades» pasa a contar por el país de la dirección, no por el pasaporte, como los mapas.
