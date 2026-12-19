@@ -673,6 +673,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
 .ce[data-nat="1"] .only-mad{display:none!important}
 /* institucionales (Yepes, Argés…): sin cobrado/pendiente, forma de pago, CPP, servicios, códigos ni colectivos; con su facturación desglosada */
 .ce[data-grp="I"] .no-ins{display:none!important}
+/* institucionales: se paga al contado, sin cobrado ni pendiente en la cabecera de la sede */
+.ce[data-grp="I"][data-view="madrid"] #cover .tile.cob-t{display:none!important}
 .ce:not([data-grp="I"]) .only-ins{display:none!important}
 .ce[data-grp="I"] .card.modcard.rev-ins{display:block!important}
 .ce[data-grp="I"] #captacion .grid{grid-template-columns:1fr}
@@ -1070,8 +1072,8 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font:14px/1.45 va
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=n">—</b><div class="tl"><span class="wide">Jugadores</span><em class="serif">con pago · todas las sedes</em></div></article>
       <article class="tile"><b class="tn" id="k-sem3">—</b><div class="tl"><span class="wide">Registros</span><em class="serif">en total · uno por semana contratada</em></div></article>
       <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=fact">—</b><div class="tl"><span class="wide">Facturación</span><em class="serif">facturación total</em></div></article>
-      <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=cobr">—</b><div class="tl"><span class="wide">Cobrado</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_cobr">—</i> de la facturación</em></div></article>
-      <article class="tile"><b class="tn" data-source="kpis" data-field="value" data-where="metric=pend">—</b><div class="tl"><span class="wide">Pendiente</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_pend">—</i> por cobrar</em></div></article>
+      <article class="tile cob-t"><b class="tn" data-source="kpis" data-field="value" data-where="metric=cobr">—</b><div class="tl"><span class="wide">Cobrado</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_cobr">—</i> de la facturación</em></div></article>
+      <article class="tile cob-t"><b class="tn" data-source="kpis" data-field="value" data-where="metric=pend">—</b><div class="tl"><span class="wide">Pendiente</span><em class="serif"><i data-source="kpis" data-field="value" data-where="metric=pct_pend">—</i> por cobrar</em></div></article>
       <article class="tile gift-t" id="k-gift" hidden><b class="tn">—</b><div class="tl"><span class="wide">Tarjetas regalo</span><em class="serif">sin canjear</em></div></article>
   </div>
   </div>

@@ -13,6 +13,7 @@ Versión del dashboard que antes vivía en claude.ai, ahora dentro del software 
 - Atención al público ya no forma parte del dashboard (está en el software operativo).
 
 ## Institucionales (desde el 24 nov)
+- **Sin cobrado ni pendiente (19 dic):** se paga al contado; la cabecera de la sede solo muestra Jugadores, Registros y Facturación (clase `cob-t` en las dos tarjetas ocultas), igual que Dinero.
 - **Municipios abiertos:** Yepes y Argés (`INS` en `functions/dashboard_api/dashboard.js` y en `ce_engine.js`; `OPENI` en `template_natv.html`). Para abrir otro municipio, añadirlo en los tres sitios.
 - **De dónde salen:** inscripciones con pago con `Ubicacion_Institucionales` = «Yepes» / «Argés» (no tienen `Ubicacion`). Productos «Campus Experience ONE Media Jornada <municipio>». Solo media jornada.
 - **Equipación:** la incluida es la **Black** (1 por semana contratada), y el uniforme comprado aparte también cuenta como Black. La Black aparece en Equipaciones solo donde hay alguna.
