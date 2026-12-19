@@ -2631,6 +2631,9 @@ select option,select optgroup{background:var(--surface);color:var(--ink)}
 .giftgrp{margin:0 0 14px;padding:10px 12px 12px;border-radius:8px;background:color-mix(in srgb,var(--pink) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pink) 30%,transparent)}
 .giftgrp h4{margin:0 0 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:color-mix(in srgb,var(--pink) 70%,#000)}
 .giftgrp p{margin:0 0 8px;font-size:13px}
+.wkbox .wof{font-size:12px;color:var(--ink-3);font-weight:600;margin-top:-4px}
+.wkbox.wc-pend{border:1.5px dashed color-mix(in srgb,var(--ink) 22%,transparent)}
+.dleft{font-variant-numeric:tabular-nums;font-weight:700}.dleft.hot{color:var(--pink)}
 .giftbox{grid-column:1/-1;background:var(--surface-2);border-radius:8px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .gifthd{font-size:13px}.gifthd b{font-weight:800}
 table.gifttb{min-width:0!important;width:100%;border-collapse:collapse;font-size:13px}
@@ -3280,23 +3283,44 @@ function build(){
   render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}
 }
 function opsOf(id){return S.ops[id]||{}}
-/* Registros › Tarjetas regalo: sin canjear (con días y enlace de registro) y canjeadas */
-function giftSection(){const G=(S.giftRows||[]).slice().sort((a,b)=>String(a.d.Created_Time||"").localeCompare(String(b.d.Created_Time||"")));const U=(S.allRows||[]).filter(r=>r.giftUsed);
-  const P=preRows();let pre="";
-  if(P.length)pre='<span class="wsec">Prerregistros</span><div class="giftbox"><div class="gifthd"><b>'+P.length+'</b> con la reserva pagada y sin registrar <span class="muted">· salen solos cuando la familia hace la inscripción</span></div><table class="gifttb"><thead><tr><th>Participante</th><th>Sede</th><th>Modalidad</th><th>Tutor</th><th>Reserva</th><th>Días sin registrar</th><th class="r">Pagado</th></tr></thead><tbody>'+P.map(x=>'<tr class="nolink"><td><b>'+esc(x.name)+'</b><small>'+esc(x.code)+"</small></td><td>"+esc((campById(x.camp)||{n:"Madrid"}).n)+"</td><td>"+esc(x.mod||"—")+"</td><td>"+esc(x.tutor||"—")+(x.email?"<small>"+esc(x.email)+"</small>":"")+(x.phone?"<small>"+esc(x.phone)+"</small>":"")+"</td><td>"+esc(x.day?fmtDL(x.day):"—")+"</td><td>"+(x.days==null?"":x.days)+'</td><td class="r">'+(x.paid!=null?eur(x.paid):"—")+"</td></tr>").join("")+"</tbody></table></div>";
-  if(!G.length&&!U.length)return pre;const tot=r2(G.reduce((a,r)=>a+(+r.d.Total||0),0));const days=iso=>{const t=Date.parse(String(iso||"").slice(0,10));return isNaN(t)?"":Math.max(0,Math.round((Date.parse(todayISO())-t)/864e5))};
-  const prod=r=>{const w=r.weeks[0];return w?apLabel(w.prog,w.mod):(r.extras[0]||"—")};
-  let h='<span class="wsec">Tarjetas regalo</span><div class="giftbox"><div class="gifthd"><b>'+G.length+'</b> sin canjear'+(G.length?' · <b>'+eur(tot)+"</b> cobrados":"")+(U.length?' <span class="muted">· '+U.length+" canjeada"+(U.length>1?"s":"")+"</span>":"")+'</div>';
-  if(G.length)h+='<table class="gifttb"><thead><tr><th>Para</th><th>Sede</th><th>Producto</th><th>Comprada por</th><th>Fecha</th><th>Días sin canjear</th><th class="r">Importe</th><th></th></tr></thead><tbody>'+G.map(r=>'<tr data-giftopen="'+esc(r.id)+'"><td><b>'+esc(r.name)+'</b><small>'+esc(r.code)+"</small></td><td>"+esc((campById(r.camp)||{n:"Madrid"}).n)+"</td><td>"+esc(prod(r))+"</td><td>"+esc(r.tutor||"—")+(r.d.Email_contacto_de_giftcard?"<small>"+esc(r.d.Email_contacto_de_giftcard)+"</small>":"")+"</td><td>"+esc(fmtDL(String(r.d.Created_Time||"").slice(0,10)))+"</td><td>"+days(r.d.Created_Time)+'</td><td class="r">'+eur(+r.d.Total||0)+"</td><td>"+(r.d.URL_registro_regalo?'<button type="button" class="btn sm" data-giftcopy="'+esc(r.d.URL_registro_regalo)+'">Copiar enlace</button>':"")+"</td></tr>").join("")+"</tbody></table>";
-  if(U.length)h+='<div class="giftused"><span class="muted">Canjeadas:</span> '+U.map(r=>'<button type="button" class="gu" data-giftopen="'+esc(r.id)+'">'+esc(r.name)+' <small>'+esc(r.weeks.map(wTag).join(", ")||"—")+"</small></button>").join("")+"</div>";
-  return pre+h+"</div>"}
 /* Registros › Prerregistros (petición de Pau, 19/12): reserva pagada («Reservation Payment Completed») y todavía sin inscripción.
    Como en Atención › Prerreservas, no salen si el jugador o el email ya tienen una inscripción 2027 activa. No son participantes. */
 function preRows(){const L=S.resDeals||[];if(!L.length)return [];const P=new Set(),E=new Set();finRows().forEach(r=>{const d=r.d;if(d.Player&&d.Player.id)P.add(String(d.Player.id));[d.Email,d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});
   const t0=Date.parse(todayISO());
   return L.filter(d=>!(d.Player&&P.has(String(d.Player.id)))&&!E.has(String(d.Email||"").trim().toLowerCase())).map(d=>{const day=String(d.Created_Time||"").slice(0,10);const t=Date.parse(day);
-    return {id:d.id,name:(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name||"—",code:d.Reservation_Code||"",camp:campOf(d.Event_Name&&d.Event_Name.name),mod:String(d.Tipo_Modalidad||""),tutor:txt(d.Contact_Name),email:String(d.Email||"").trim(),phone:String(d.Telefono_Tutor_legal||""),day,days:isNaN(t)?null:Math.max(0,Math.round((t0-t)/864e5)),paid:d.Paid==null?null:+d.Paid}})
+    const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name||"—";
+    return {id:d.id,d,name,code:d.Reservation_Code||"",age:null,weeks:[],extras:[],kitExtra:0,gkExtra:0,bag:0,jersey:0,buses:[],nights:0,nightDates:[],health:[],cancelled:[],pending:[],
+      tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")+" "+txt(d.Contact_Name)+" "+(d.Email||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),x:true,pre:true,
+      mod:String(d.Tipo_Modalidad||""),email:String(d.Email||"").trim(),phone:String(d.Telefono_Tutor_legal||""),day,days:isNaN(t)?null:Math.max(0,Math.round((t0-t)/864e5))}})
     .sort((a,b)=>a.day.localeCompare(b.day))}
+const isTestDeal=d=>/@(islagency\.com|test\.com|example\.(com|org|net))$/i.test(String(d&&d.Email||"").trim());
+/* Registros › Pendientes de registrar: dos cajas como las de las sedes (petición de Pau, 19/12). Sin datos económicos. */
+const PEND_KEYS={"x:pre":"Prerregistros","x:gift":"Tarjetas regalo"};
+const isPendKey=n=>typeof n==="string"&&!!PEND_KEYS[n];
+function pendBoxes(){const hasA=(S.allRows||[]).length>0;
+  const resAll=(S.resDeals||[]).filter(d=>!isTestDeal(d)).length,preN=preRows().filter(x=>!isTestDeal(x.d)).length;
+  const gPend=(S.giftRows||[]).length,gAll=gPend+(S.allRows||[]).filter(r=>r.giftUsed).length;
+  const box=(k,t,sub,n,of)=>'<button class="wkbox wc-pend" type="button" data-week="'+k+'"><span class="wt">'+t+'</span><span class="wd">'+sub+'</span><span class="wn">'+(hasA?n:"—")+'</span><span class="wof">'+(hasA?"de "+of+" pendientes":"&nbsp;")+'</span><span class="wbar">'+(of?'<i style="width:'+((of-n)/of*100)+'%;background:var(--ok,#2e9e6b)"></i>':"")+"</span></button>";
+  return '<span class="wsec">Pendientes de registrar</span>'+box("x:pre","Prerregistros","Reserva pagada, sin inscripción",preN,resAll)+box("x:gift","Tarjetas regalo","Regalo pagado, sin participante",gPend,gAll)}
+function pendItems(k){if(k==="x:pre")return preRows().filter(x=>!isTestDeal(x.d));
+  return (S.giftRows||[]).concat((S.allRows||[]).filter(r=>r.giftUsed))}
+const daysSince=iso=>{const t=Date.parse(String(iso||"").slice(0,10));return isNaN(t)?null:Math.max(0,Math.round((Date.parse(todayISO())-t)/864e5))};
+function renderPendList(){const k=R.week;const q=String(R.q||"").trim().toLowerCase();const base=pendItems(k);
+  const items=base.filter(r=>!q||r.hay.includes(q)||String(r.d.Email_contacto_de_giftcard||"").toLowerCase().includes(q));
+  const dash='<span class="muted">—</span>';const sede=r=>esc((campById(r.camp)||{n:"Madrid"}).n);
+  $("regFilt").innerHTML="";$("fClear").hidden=true;$("regDl").hidden=true;
+  $("count").textContent=(q?items.length+" de ":"")+base.length+(k==="x:pre"?" prerregistros":" tarjetas regalo");
+  let H,rows;
+  if(k==="x:pre"){H=["Nombre","Sede","Modalidad","Tutor","Email","Teléfono","Reserva","Días sin registrar"];
+    items.sort((a,b)=>(b.days||0)-(a.days||0));
+    rows=items.map(r=>'<tr tabindex="0" data-id="'+esc(r.id)+'"><td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span></div><div class="sub code">'+esc(r.code)+"</div></td><td>"+sede(r)+"</td><td>"+(r.mod?'<span class="chip p-'+(/MAX/i.test(r.mod)?"MAX":"ONE")+'">'+esc(r.mod)+"</span>":dash)+"</td><td>"+(r.tutor?esc(r.tutor):dash)+"</td><td>"+(r.email?esc(r.email):dash)+"</td><td>"+(r.phone?esc(r.phone):dash)+"</td><td>"+(r.day?esc(fmtDL(r.day)):dash)+'</td><td><span class="dleft'+((r.days||0)>=30?" hot":"")+'">'+(r.days==null?"—":r.days)+"</span></td></tr>")}
+  else{H=["Para","Estado","Sede","Producto o semana","Comprada por","Email","Compra","Días sin canjear","Enlace de registro"];
+    items.sort((a,b)=>(a.gift===b.gift?0:a.gift?-1:1)||String(a.d.Created_Time||"").localeCompare(String(b.d.Created_Time||"")));
+    rows=items.map(r=>{const w=r.weeks[0];const ds=r.gift?daysSince(r.d.Created_Time):null;
+      return '<tr tabindex="0" data-id="'+esc(r.id)+'"><td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span></div><div class="sub code">'+esc(r.code)+"</div></td><td>"+(r.gift?'<span class="pgift">Sin canjear</span>':'<span class="pgift used">Canjeada</span>')+"</td><td>"+sede(r)+"</td><td>"+(r.gift?(w?'<span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+"</span>":dash):esc(r.weeks.map(v=>wTag(v)+" "+v.prog).join(", ")||"—"))+"</td><td>"+(r.tutor?esc(r.tutor):dash)+"</td><td>"+esc(r.d.Email_contacto_de_giftcard||r.d.Email||"—")+"</td><td>"+esc(fmtDL(String(r.d.Created_Time||"").slice(0,10)))+"</td><td>"+(ds==null?dash:'<span class="dleft'+(ds>=30?" hot":"")+'">'+ds+"</span>")+"</td><td>"+(r.gift&&r.d.URL_registro_regalo?'<button type="button" class="btn sm" data-giftcopy="'+esc(r.d.URL_registro_regalo)+'">Copiar enlace</button>':dash)+"</td></tr>"})}
+  $("thead").innerHTML="<tr>"+H.map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr>";
+  const E=$("empty");E.hidden=items.length>0;if(!items.length)E.innerHTML=q?"<h3>Sin resultados</h3><p>Nadie coincide con esa búsqueda.</p>":"<h3>Nada pendiente</h3><p>"+(k==="x:pre"?"No hay reservas pagadas sin inscripción.":"No hay tarjetas regalo.")+"</p>";
+  $("rows").innerHTML=rows.join("")}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-giftcopy]");if(c){e.stopPropagation();const u=c.dataset.giftcopy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Enlace de registro copiado"),()=>{window.prompt("Copia el enlace de registro:",u)});return}
   const o=e.target.closest("[data-giftopen]");if(o)openDrawer(o.dataset.giftopen)});
 
@@ -3322,7 +3346,7 @@ document.querySelectorAll(".tagleg-slot").forEach(e=>{e.outerHTML=TAG_LEG});
 const WALL=99; // lista general: todos los registros de todos los campus
 const isCampKey=n=>typeof n==="string"&&n.startsWith("c:");
 const campById=id=>CAMPS.find(c=>c.id===id);
-const wLabel=n=>n===WALL?"Todos los registros":isCampKey(n)?(campById(n.slice(2))||{n:""}).n:"Week "+n;
+const wLabel=n=>n===WALL?"Todos los registros":(typeof PEND_KEYS!=="undefined"&&PEND_KEYS[n])?PEND_KEYS[n]:isCampKey(n)?(campById(n.slice(2))||{n:""}).n:"Week "+n;
 /* una fila por participante (con su primera semana) */
 function rowsItems(rows){const out=[];rows.forEach(r=>{const w=r.weeks[0]||{n:null,prog:"",mod:""};out.push({r,w})});return out}
 function allItems(){return rowsItems(S.allRows||[])}
@@ -3337,7 +3361,7 @@ function firstWeek(r){return r.weeks.length?r.weeks[0].n:null}
 function regGo(week,ap,hl){R.week=week||0;R.ap=ap||"";R.f={};R.hl=hl||"";R.q="";$("q").value="";renderRegistros();window.scrollTo(0,0)}
 function renderCrumbs(){
   const c=[];c.push(R.week?'<button type="button" data-go="0">Registros</button>':'<span class="cur">Registros</span>');
-  if(R.week===WALL||isCampKey(R.week)){c.push('<span class="sep">›</span>','<span class="cur">'+esc(wLabel(R.week))+"</span>");$("crumbs").innerHTML=c.join("");return}
+  if(R.week===WALL||isCampKey(R.week)||isPendKey(R.week)){c.push('<span class="sep">›</span>','<span class="cur">'+esc(wLabel(R.week))+"</span>");$("crumbs").innerHTML=c.join("");return}
   if(R.week){c.push('<span class="sep">›</span>');c.push(R.ap?'<button type="button" data-go="'+R.week+'">'+wLabel(R.week)+'</button>':'<span class="cur">'+wLabel(R.week)+'</span>')}
   if(R.ap){c.push('<span class="sep">›</span>');const [p,m]=R.ap.split("|");c.push('<span class="cur">'+(R.ap==="ALL"?(R.week===WALL?"Todas las inscripciones":"Toda la semana"):esc(apLabel(p,m)))+"</span>")}
   $("crumbs").innerHTML=c.join("");
@@ -3347,7 +3371,7 @@ function renderRegistros(){try{sbSync()}catch(e){}
   const lvl=!R.week?0:!R.ap?1:2;
   $("regWeeks").hidden=lvl!==0;$("regFind").hidden=lvl!==0;$("regMods").hidden=lvl!==1;$("regList").hidden=lvl!==2;
   const has=S.rows.length>0;
-  if(lvl===1&&(R.week===WALL||isCampKey(R.week))){R.ap="ALL";return renderRegistros()}
+  if(lvl===1&&(R.week===WALL||isCampKey(R.week)||isPendKey(R.week))){R.ap="ALL";return renderRegistros()}
   if(lvl===0){
     const AR=S.allRows||[];const hasA=AR.length>0;const cnt=k=>AR.filter(r=>(campById(r.camp)||{}).kind===k).length;
     const semT=AR.reduce((a,r)=>a+r.weeks.length,0);const aOne=AR.filter(r=>r.weeks.some(w=>w.prog==="ONE")).length,aMax=AR.filter(r=>r.weeks.some(w=>w.prog==="MAX")).length;
@@ -3362,7 +3386,7 @@ function renderRegistros(){try{sbSync()}catch(e){}
     [["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const cs=CAMPS.filter(c=>c.kind===k);if(!cs.length)return;h+='<span class="wsec">'+l+"</span>";
       cs.forEach(c=>{const rs=AR.filter(r=>r.camp===c.id);const one=rs.filter(r=>r.weeks.some(w=>w.prog==="ONE")).length,max=rs.length-one;
         h+='<button class="wkbox wc-'+k+'" type="button" data-week="c:'+c.id+'"><span class="wt">'+esc(c.n)+'</span><span class="wd">'+(campDates(c.id)||"&nbsp;")+'</span><span class="wn">'+(hasA?rs.length:"—")+'</span><span class="wbar">'+(rs.length?'<i style="width:'+(one/rs.length*100)+'%;background:var(--one)"></i><i style="width:'+(max/rs.length*100)+'%;background:var(--max)"></i>':"")+"</span></button>"})});
-    h+=giftSection();
+    h+=pendBoxes();
     $("regWeeks").innerHTML=h;return;
   }
   if(lvl===1){
@@ -3429,7 +3453,7 @@ function fval(x,k){const d=x.d,r=x.r;
     case "bag":return x.here?String(x.bag||0):(r.bag?"En otra semana":"0");
     case "jer":return x.here?String(x.jer||0):(r.jersey?"En otra semana":"0");
   }return null}
-function renderList(){
+function renderList(){if(isPendKey(R.week))return renderPendList();
   const sortv=(x,k)=>k==="name"?x.r.name.toLowerCase():k==="year"?x.year:k==="team"?x.team:k==="gen"?x.gen:k==="pos"?(x.d.Posicion_participante||""):k==="lang"?(x.d.Idioma_comunicaciones||""):k==="img"?x.img:k==="size"?SIZE_ORDER.indexOf(x.d.Talla_equipacion):k==="kb"?x.kb:k==="klb"?x.klb:k==="gk"?x.gk:k==="bag"?x.bag:k==="jer"?x.jer:"";
   const base=listItems();
   Object.keys(R.f).forEach(k=>{if(!R.f[k])delete R.f[k]});
@@ -3562,7 +3586,7 @@ function render(){try{renderPagos()}catch(e){}renderRegistros();renderFind();try
 /* drawer */
 let draft=null;
 function openDrawer(id){
-  const r=(S.allRows||S.rows).find(x=>x.id===id)||(S.giftRows||[]).find(x=>x.id===id)||(S.xRows||[]).find(x=>x.id===id);if(!r)return;S.open=id;
+  const r=(S.allRows||S.rows).find(x=>x.id===id)||(S.giftRows||[]).find(x=>x.id===id)||(S.xRows||[]).find(x=>x.id===id)||preRows().find(x=>x.id===id);if(!r)return;S.open=id;
   draft=Object.assign({llamada:"pendiente",llamadaNota:"",whatsapp:false,docs:false,notas:""},opsOf(id));
   const d=r.d;
   $("dCode").textContent=r.code;
@@ -3604,7 +3628,8 @@ function drawBody(r){
      '<label class="f" for="dNotes">Notas operativas<textarea id="dNotes">'+esc(o.notas)+"</textarea></label>"+
      '<div class="savebar"><button class="btn primary" type="button" id="dSave"'+(canSave?"":" disabled")+'>Guardar seguimiento</button>'+(canSave?meta:'<span class="st">El seguimiento no se puede guardar en esta vista.</span>')+"</div></div>";
   const giftHtml=r.gift?'<div class="giftgrp"><h4>Tarjeta regalo sin canjear</h4><p>Comprada el '+esc(fmtDL(String(r.d.Created_Time||"").slice(0,10)))+(r.tutor?" por "+esc(r.tutor):"")+(r.d.Email_contacto_de_giftcard?" · "+esc(r.d.Email_contacto_de_giftcard):"")+'. La familia todavía no ha registrado al participante: no cuenta en semanas, equipos ni logística hasta que lo haga.</p>'+(r.d.URL_registro_regalo?'<button type="button" class="btn sm" data-giftcopy="'+esc(r.d.URL_registro_regalo)+'">Copiar enlace de registro</button>':"")+"</div>":"";
-  const body={semanas:giftHtml+pendHtml+weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
+  const preHtml=r.pre?'<div class="giftgrp"><h4>Prerregistro</h4><p>Reserva pagada el '+esc(fmtDL(r.day||""))+(r.days!=null?" (hace "+r.days+" día"+(r.days===1?"":"s")+")":"")+'. La familia todavía no ha hecho la inscripción: no cuenta como participante hasta que la haga.</p></div>':"";
+  const body={semanas:preHtml+giftHtml+pendHtml+weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
   const SECS=SECTIONS.concat(typeof viewOk==="function"&&viewOk("incidencias")?[["inc","Incidencias"]]:[]);if(SECS.length>SECTIONS.length)body.inc=incDrawerHtml(r);
   $("dBody").innerHTML='<nav class="dnav">'+SECS.map(([k,l])=>'<button type="button" data-jump="'+k+'">'+esc(l)+"</button>").join("")+"</nav>"+
     SECS.map(([k,l])=>'<div class="sec" id="sec-'+k+'"><h3>'+esc(l)+"</h3>"+(body[k]!=null?body[k]:kv(k))+"</div>").join("")+
@@ -3751,7 +3776,7 @@ function show(v){
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{const v=t.dataset.view;if(v==="registros"&&typeof regGo==="function"){R.week=0;R.ap=""}if(v==="equipos"){EQ.week=0;EQ.manual=false}if(v==="horarios"&&typeof H!=="undefined"){H.week=0;H.manual=false;H.edit=null;H.open=""}if(location.hash!=="#"+v)location.hash=v;else show(v)}));
 window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
-$("regWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-week]");if(!b)return;const v=b.dataset.week;if(isCampKey(v))regGo(v,"ALL");else if(+v===WALL)regGo(WALL,"ALL");else regGo(+v,"")});
+$("regWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-week]");if(!b)return;const v=b.dataset.week;if(isCampKey(v)||isPendKey(v))regGo(v,"ALL");else if(+v===WALL)regGo(WALL,"ALL");else regGo(+v,"")});
 $("regMods").addEventListener("click",e=>{const b=e.target.closest("[data-ap]");if(b)regGo(R.week,b.dataset.ap)});
 $("crumbs").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const g=+b.dataset.go;regGo(g,"")});
 $("q").addEventListener("input",e=>{R.q=e.target.value;renderList()});
@@ -3764,7 +3789,7 @@ $("pres").addEventListener("click",e=>{const b=e.target.closest(".pwb");if(!b)re
   /* además de llevar a la lista, abre la ficha del jugador (petición de Pau, 17/12) */
   S.ctxWeek=wk;setTimeout(()=>{try{openDrawer(b.dataset.pid)}catch(x){}},60)});
 $("thead").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const k=b.dataset.sort;R.sort=R.sort.k===k?{k,d:-R.sort.d}:{k,d:1};renderList()});
-$("rows").addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr){S.ctxWeek=R.week;openDrawer(tr.dataset.id)}});
+$("rows").addEventListener("click",e=>{if(e.target.closest("[data-giftcopy]"))return;const tr=e.target.closest("tr");if(tr){S.ctxWeek=R.week;openDrawer(tr.dataset.id)}});
 $("rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("tr");if(tr){S.ctxWeek=R.week;openDrawer(tr.dataset.id)}}});
 $("dClose").addEventListener("click",closeDrawer);$("scrim").addEventListener("click",closeDrawer);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden)closeDrawer()});
