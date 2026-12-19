@@ -2613,6 +2613,19 @@ select option,select optgroup{background:var(--surface);color:var(--ink)}
 .canrow.pendrow{background:color-mix(in srgb,#fff 55%,transparent)}.canrow.pendrow .cnm b{text-decoration:none}
 .pendnote{margin:8px 0 0;font-size:12px;color:#5a3f06;font-weight:600}
 .canrow.pendrow .cdt{color:#5a3f06}
+.pgift{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:96px;background:color-mix(in srgb,var(--pink) 18%,transparent);color:color-mix(in srgb,var(--pink) 70%,#000);font:800 10.5px var(--f-body);white-space:nowrap;flex-shrink:0;cursor:help}
+.pgift.used{background:color-mix(in srgb,var(--pink) 10%,transparent)}
+.giftgrp{margin:0 0 14px;padding:10px 12px 12px;border-radius:8px;background:color-mix(in srgb,var(--pink) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pink) 30%,transparent)}
+.giftgrp h4{margin:0 0 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:color-mix(in srgb,var(--pink) 70%,#000)}
+.giftgrp p{margin:0 0 8px;font-size:13px}
+.giftbox{grid-column:1/-1;background:var(--surface-2);border-radius:8px;box-shadow:0 0 0 1px var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.gifthd{font-size:13px}.gifthd b{font-weight:800}
+table.gifttb{min-width:0!important;width:100%;border-collapse:collapse;font-size:13px}
+.gifttb th{text-align:left;font-size:11px;color:var(--ink-3);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.gifttb td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}.gifttb td small{display:block;color:var(--ink-3);font-size:11.5px}
+.gifttb .r{text-align:right;font-variant-numeric:tabular-nums}.gifttb tbody tr{cursor:pointer}.gifttb tbody tr.nolink{cursor:default}.gifttb tbody tr:hover{background:color-mix(in srgb,var(--navy) 5%,transparent)}
+.giftused{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.giftused .gu{border:0;border-radius:96px;padding:3px 10px;background:var(--field);font:600 12px var(--f-body);cursor:pointer}.giftused .gu small{color:var(--ink-3)}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -3095,7 +3108,7 @@ const FIELDS=[
  {k:"obs",l:"Observaciones",sec:"otros",z:"Observaciones"}
 ];
 const SECTIONS=[["part","Participante"],["semanas","Semanas contratadas"],["equip","Equipaciones"],["serv","Servicios"],["salud","Salud y dieta"],["cons","Consentimientos"],["fam","Familia y contacto"],["auth","Autorizados para recogida"],["pago","Pago"],["docu","Documentación"],["otros","Otros"]];
-const BASE_FIELDS=["Deal_Name","Player","Tipo_Modalidad","Comprobaci_n_documentos","Form_2","Fecha_rellenado_CE_Form","Agencia","Created_Time","Colectivos","Weeks","Modified_Time","Event_Name","Refund","First_Instalment_Paid_At","Second_Instalment_Paid_At","Third_Instalment_Paid_At"];
+const BASE_FIELDS=["Stage","Email_contacto_de_giftcard","URL_registro_regalo","Deal_Name","Player","Tipo_Modalidad","Comprobaci_n_documentos","Form_2","Fecha_rellenado_CE_Form","Agencia","Created_Time","Colectivos","Weeks","Modified_Time","Event_Name","Refund","First_Instalment_Paid_At","Second_Instalment_Paid_At","Third_Instalment_Paid_At"];
 const DEAL_FIELDS=[...new Set(BASE_FIELDS.concat(FIELDS.flatMap(f=>(f.z?[f.z]:[]).concat(f.zz||[]))))];
 const DEAL_WHERE=" from Deals where Event_Name.Name in "+EVS+" and Stage not in "+STAGES_OUT;
 const DEAL_PARTS=[];for(let i=0;i<DEAL_FIELDS.length;i+=40)DEAL_PARTS.push(DEAL_FIELDS.slice(i,i+40));
@@ -3107,7 +3120,7 @@ const X_WHERE=" from Deals where Event_Name.Name in "+EVS+" and (Stage = 'Cancel
 const Q_RF="select Name, Application, Amount_refunded, Type, Status, Reason, Details, Created_Time from Refunds_Payments where Event = 'Experience' and Application is not null";
 const rfOf=r=>{const L=(S.rf&&S.rf[String(r.id)])||[];if(L.length){const act=L.filter(x=>!/^fail/i.test(String(x.Status||"")));return {has:true,amt:r2(act.reduce((a,x)=>a+(+x.Amount_refunded||0),0)),list:L,crm:true}}
   const d=r.d,has=d.Refund!=null&&d.Refund!=="";return {has,amt:has?r2(d.Refund):null,list:[],crm:false}};
-const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
+const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido, Giftcard from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
 const Q_AUTH="select Name, Email, DNI_o_Pasaporte, Application from Personas_Autorizadas where Application.Event_Name.Name in "+EVS;
 function plazo(r,p){const d=r.d,a=d[p+"_Instalment_Amount"];if(a==null)return "";if(p!=="First"&&/totalidad|pago total/i.test(String(d.Forma_de_pago||"")))return "";const st=d[p+"_Instalment_Status"],due=d[p+"_Instalment_Due_Date"];return eur(a)+(st?" · "+(st==="Paid"?"Pagado":st):"")+(due?" · vence "+fmtDL(due):"")}
 function fieldVal(r,f){if(f.pend)return null;if(f.f)return f.f(r);const v=r.d[f.z];return v}
@@ -3212,6 +3225,13 @@ const wTag=w=>w&&w.n?"W"+w.n:wkLbl(w&&w.lbl);
 /* productos «Pendiente de pago» (postventa, form 2…): petición de Carla, 17/12. No cuentan en ningún recuento ni lista hasta que pasen a «Confirmado»;
    solo salen en la ficha con el aviso de no entregar. En un cambio de programa la semana antigua sigue «Confirmado» hasta que se paga la nueva, y al confirmarse pasa a «Cancelado». */
 const prodPend=l=>/^pendiente/i.test(String(l&&l.Estado||"").trim());
+/* TARJETAS REGALO (19/12, decisión de Pau). Fase «Gift Awaiting Registration»: regalo pagado (ya facturado en Books) que la familia aún no ha registrado.
+   No es participante (no cuenta en Registros, Operativa ni Logística) pero sí cuenta en el dinero (Conciliación, Facturación, Tesorería, Contabilidad).
+   Al canjearse pasa a una fase de pago normal; su producto conserva «Giftcard = Sí», y el jugador lleva la marca «Regalo». No caducan. */
+const GIFT_ST="Gift Awaiting Registration";
+const isGiftLine=l=>/^s[ií]/i.test(String(l&&l.Giftcard||"").trim());
+const finRows=()=>(S.allRows||S.rows||[]).concat(S.giftRows||[]);
+const giftTag=r=>r&&r.gift?'<span class="pgift" title="Tarjeta regalo sin canjear: la familia aún no ha registrado al participante">Regalo sin canjear</span>':r&&r.giftUsed?'<span class="pgift used" title="Inscripción que viene de una tarjeta regalo">Regalo</span>':"";
 const pendTag=r=>r&&r.pending&&r.pending.length?'<span class="ppend" title="Pendiente de pago: '+esc(r.pending.map(c=>c.pn+(c.n?" (semana "+c.n+")":"")).join(", "))+'. No entregar hasta que esté pagado.">Pago pendiente</span>':"";
 function build(){
   if(!S.deals)return;
@@ -3236,15 +3256,36 @@ function build(){
     weeks.sort((a,b)=>(a.n||99)-(b.n||99));
     const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
     return {id:d.id,d,name,code:d.Reservation_Code||"",age:ageAt(d.A_o_de_nacimiento,weeks[0]&&weeks[0].start),weeks,cancelled,pending,extras,xAmt:Math.round(xAmt*100)/100,kitExtra,gkExtra,bag,bagOne,bagMax,jersey,buses,nights,nightDates:nightDates.sort(),health:[],
-      tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name)};
+      tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),gift:d.Stage===GIFT_ST,giftUsed:d.Stage!==GIFT_ST&&all.some(isGiftLine)};
   });
+  /* las tarjetas regalo sin canjear van aparte: no son participantes */
+  S.giftRows=S.allRows.filter(r=>r.gift);S.allRows=S.allRows.filter(r=>!r.gift);
   S.rows=S.allRows.filter(r=>r.camp==="mad");
-  const act=new Set(S.allRows.map(r=>String(r.id)));
+  const act=new Set(finRows().map(r=>String(r.id)));
   S.xRows=(S.xDeals||[]).filter(d=>!act.has(String(d.id))).map(d=>{const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
     return {id:d.id,d,name,code:d.Reservation_Code||"",age:null,weeks:[],extras:[],kitExtra:0,gkExtra:0,bag:0,jersey:0,buses:[],nights:0,nightDates:[],health:[],tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),x:true}});
   render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}
 }
 function opsOf(id){return S.ops[id]||{}}
+/* Registros › Tarjetas regalo: sin canjear (con días y enlace de registro) y canjeadas */
+function giftSection(){const G=(S.giftRows||[]).slice().sort((a,b)=>String(a.d.Created_Time||"").localeCompare(String(b.d.Created_Time||"")));const U=(S.allRows||[]).filter(r=>r.giftUsed);
+  const P=preRows();let pre="";
+  if(P.length)pre='<span class="wsec">Prerregistros</span><div class="giftbox"><div class="gifthd"><b>'+P.length+'</b> con la reserva pagada y sin registrar <span class="muted">· salen solos cuando la familia hace la inscripción</span></div><table class="gifttb"><thead><tr><th>Participante</th><th>Sede</th><th>Modalidad</th><th>Tutor</th><th>Reserva</th><th>Días sin registrar</th><th class="r">Pagado</th></tr></thead><tbody>'+P.map(x=>'<tr class="nolink"><td><b>'+esc(x.name)+'</b><small>'+esc(x.code)+"</small></td><td>"+esc((campById(x.camp)||{n:"Madrid"}).n)+"</td><td>"+esc(x.mod||"—")+"</td><td>"+esc(x.tutor||"—")+(x.email?"<small>"+esc(x.email)+"</small>":"")+(x.phone?"<small>"+esc(x.phone)+"</small>":"")+"</td><td>"+esc(x.day?fmtDL(x.day):"—")+"</td><td>"+(x.days==null?"":x.days)+'</td><td class="r">'+(x.paid!=null?eur(x.paid):"—")+"</td></tr>").join("")+"</tbody></table></div>";
+  if(!G.length&&!U.length)return pre;const tot=r2(G.reduce((a,r)=>a+(+r.d.Total||0),0));const days=iso=>{const t=Date.parse(String(iso||"").slice(0,10));return isNaN(t)?"":Math.max(0,Math.round((Date.parse(todayISO())-t)/864e5))};
+  const prod=r=>{const w=r.weeks[0];return w?apLabel(w.prog,w.mod):(r.extras[0]||"—")};
+  let h='<span class="wsec">Tarjetas regalo</span><div class="giftbox"><div class="gifthd"><b>'+G.length+'</b> sin canjear'+(G.length?' · <b>'+eur(tot)+"</b> cobrados":"")+(U.length?' <span class="muted">· '+U.length+" canjeada"+(U.length>1?"s":"")+"</span>":"")+'</div>';
+  if(G.length)h+='<table class="gifttb"><thead><tr><th>Para</th><th>Sede</th><th>Producto</th><th>Comprada por</th><th>Fecha</th><th>Días sin canjear</th><th class="r">Importe</th><th></th></tr></thead><tbody>'+G.map(r=>'<tr data-giftopen="'+esc(r.id)+'"><td><b>'+esc(r.name)+'</b><small>'+esc(r.code)+"</small></td><td>"+esc((campById(r.camp)||{n:"Madrid"}).n)+"</td><td>"+esc(prod(r))+"</td><td>"+esc(r.tutor||"—")+(r.d.Email_contacto_de_giftcard?"<small>"+esc(r.d.Email_contacto_de_giftcard)+"</small>":"")+"</td><td>"+esc(fmtDL(String(r.d.Created_Time||"").slice(0,10)))+"</td><td>"+days(r.d.Created_Time)+'</td><td class="r">'+eur(+r.d.Total||0)+"</td><td>"+(r.d.URL_registro_regalo?'<button type="button" class="btn sm" data-giftcopy="'+esc(r.d.URL_registro_regalo)+'">Copiar enlace</button>':"")+"</td></tr>").join("")+"</tbody></table>";
+  if(U.length)h+='<div class="giftused"><span class="muted">Canjeadas:</span> '+U.map(r=>'<button type="button" class="gu" data-giftopen="'+esc(r.id)+'">'+esc(r.name)+' <small>'+esc(r.weeks.map(wTag).join(", ")||"—")+"</small></button>").join("")+"</div>";
+  return pre+h+"</div>"}
+/* Registros › Prerregistros (petición de Pau, 19/12): reserva pagada («Reservation Payment Completed») y todavía sin inscripción.
+   Como en Atención › Prerreservas, no salen si el jugador o el email ya tienen una inscripción 2027 activa. No son participantes. */
+function preRows(){const L=S.resDeals||[];if(!L.length)return [];const P=new Set(),E=new Set();finRows().forEach(r=>{const d=r.d;if(d.Player&&d.Player.id)P.add(String(d.Player.id));[d.Email,d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});
+  const t0=Date.parse(todayISO());
+  return L.filter(d=>!(d.Player&&P.has(String(d.Player.id)))&&!E.has(String(d.Email||"").trim().toLowerCase())).map(d=>{const day=String(d.Created_Time||"").slice(0,10);const t=Date.parse(day);
+    return {id:d.id,name:(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name||"—",code:d.Reservation_Code||"",camp:campOf(d.Event_Name&&d.Event_Name.name),mod:String(d.Tipo_Modalidad||""),tutor:txt(d.Contact_Name),email:String(d.Email||"").trim(),phone:String(d.Telefono_Tutor_legal||""),day,days:isNaN(t)?null:Math.max(0,Math.round((t0-t)/864e5)),paid:d.Paid==null?null:+d.Paid}})
+    .sort((a,b)=>a.day.localeCompare(b.day))}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-giftcopy]");if(c){e.stopPropagation();const u=c.dataset.giftcopy;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Enlace de registro copiado"),()=>{window.prompt("Copia el enlace de registro:",u)});return}
+  const o=e.target.closest("[data-giftopen]");if(o)openDrawer(o.dataset.giftopen)});
 
 /* ===== REGISTROS ===== */
 const APARTADOS=[["ONE","Jornada Completa"],["ONE","Media Jornada"],["ONE","Interno"],["MAX","Jornada Completa"],["MAX","Interno"]];
@@ -3308,6 +3349,7 @@ function renderRegistros(){try{sbSync()}catch(e){}
     [["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const cs=CAMPS.filter(c=>c.kind===k);if(!cs.length)return;h+='<span class="wsec">'+l+"</span>";
       cs.forEach(c=>{const rs=AR.filter(r=>r.camp===c.id);const one=rs.filter(r=>r.weeks.some(w=>w.prog==="ONE")).length,max=rs.length-one;
         h+='<button class="wkbox wc-'+k+'" type="button" data-week="c:'+c.id+'"><span class="wt">'+esc(c.n)+'</span><span class="wd">'+(campDates(c.id)||"&nbsp;")+'</span><span class="wn">'+(hasA?rs.length:"—")+'</span><span class="wbar">'+(rs.length?'<i style="width:'+(one/rs.length*100)+'%;background:var(--one)"></i><i style="width:'+(max/rs.length*100)+'%;background:var(--max)"></i>':"")+"</span></button>"})});
+    h+=giftSection();
     $("regWeeks").innerHTML=h;return;
   }
   if(lvl===1){
@@ -3410,7 +3452,7 @@ function renderList(){
     const gk=xn(x.gk,r.gkExtra,"Camisetas de portero"),bag=xn(x.bag,r.bag,"Mochilas"),jer=xn(x.jer,r.jersey,"Jerseys");
     const img=x.img==="Sí"?"Sí":x.img==="No"?'<span class="ci-no">No</span>':'<span class="muted">Sin dato</span>';
     const cells=[
-      '<td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+(R.week===WALL?campTag(r):"")+'</div><div class="sub code">'+esc(r.code)+"</div></td>",
+      '<td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+giftTag(r)+(R.week===WALL?campTag(r):"")+'</div><div class="sub code">'+esc(r.code)+"</div></td>",
       '<td><span class="chip p-'+w.prog+'">'+esc(apLabel(w.prog,w.mod))+"</span></td>",
       "<td>"+wk+"</td>",
       "<td>"+(x.year||dash)+"</td>",
@@ -3499,7 +3541,7 @@ function renderFind(){
   const nq=norm(q);
   const hits=AR.filter(r=>norm(r.hay).includes(nq)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,20);
   if(!hits.length){box.innerHTML='<div class="none">Ningún jugador coincide con esa búsqueda.</div>';return}
-  box.innerHTML=hits.map(r=>'<div class="pr"><div class="pn2"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+campTag(r)+'</b><span>'+esc(r.code)+(r.d.A_o_de_nacimiento?" · "+r.d.A_o_de_nacimiento.slice(0,4):"")+'</span></div><div class="pw">'+
+  box.innerHTML=hits.map(r=>'<div class="pr"><div class="pn2"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+vipTag(r)+agTag(r.d)+pendTag(r)+giftTag(r)+campTag(r)+'</b><span>'+esc(r.code)+(r.d.A_o_de_nacimiento?" · "+r.d.A_o_de_nacimiento.slice(0,4):"")+'</span></div><div class="pw">'+
     r.weeks.map(w=>r.camp&&r.camp!=="mad"?'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="c:'+esc(r.camp)+'" data-ap="ALL">'+esc((campById(r.camp)||{n:""}).n)+" "+esc(wTag(w))+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>":'<button type="button" class="pwb p-'+w.prog+'" data-pid="'+esc(r.id)+'" data-w="'+w.n+'" data-ap="'+esc(w.prog+"|"+w.mod)+'">W'+w.n+' <small>'+esc(apLabel(w.prog,w.mod))+"</small></button>").join("")+"</div></div>").join("")+(AR.filter(r=>norm(r.hay).includes(nq)).length>20?'<div class="none">Hay más resultados: escribe más letras para afinar.</div>':"");
 }
 function render(){try{renderPagos()}catch(e){}renderRegistros();renderFind();try{renderEquipos()}catch(e){}try{renderHorarios()}catch(e){}try{renderBuses2()}catch(e){}}
@@ -3507,11 +3549,11 @@ function render(){try{renderPagos()}catch(e){}renderRegistros();renderFind();try
 /* drawer */
 let draft=null;
 function openDrawer(id){
-  const r=(S.allRows||S.rows).find(x=>x.id===id)||(S.xRows||[]).find(x=>x.id===id);if(!r)return;S.open=id;
+  const r=(S.allRows||S.rows).find(x=>x.id===id)||(S.giftRows||[]).find(x=>x.id===id)||(S.xRows||[]).find(x=>x.id===id);if(!r)return;S.open=id;
   draft=Object.assign({llamada:"pendiente",llamadaNota:"",whatsapp:false,docs:false,notas:""},opsOf(id));
   const d=r.d;
   $("dCode").textContent=r.code;
-  $("dName").innerHTML=esc(r.name)+vipTag(r)+agTag(r.d)+pendTag(r);
+  $("dName").innerHTML=esc(r.name)+vipTag(r)+agTag(r.d)+pendTag(r)+giftTag(r);
   $("dSub").textContent=[d.A_o_de_nacimiento?d.A_o_de_nacimiento.slice(0,4):"",d.Gender==="Female"?"Femenino":d.Gender==="Male"?"Masculino":"",d.Posicion_participante,r.weeks.map(wTag).join(" · ")].filter(Boolean).join("  ·  ");
   drawBody(r);
   $("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus();
@@ -3548,7 +3590,8 @@ function drawBody(r){
      '<div class="row"><label class="chk"><input type="checkbox" id="dWa"'+(o.whatsapp?" checked":"")+'> Añadido al grupo de WhatsApp</label><label class="chk"><input type="checkbox" id="dDocs"'+(o.docs?" checked":"")+"> Documentación revisada</label></div>"+
      '<label class="f" for="dNotes">Notas operativas<textarea id="dNotes">'+esc(o.notas)+"</textarea></label>"+
      '<div class="savebar"><button class="btn primary" type="button" id="dSave"'+(canSave?"":" disabled")+'>Guardar seguimiento</button>'+(canSave?meta:'<span class="st">El seguimiento no se puede guardar en esta vista.</span>')+"</div></div>";
-  const body={semanas:pendHtml+weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
+  const giftHtml=r.gift?'<div class="giftgrp"><h4>Tarjeta regalo sin canjear</h4><p>Comprada el '+esc(fmtDL(String(r.d.Created_Time||"").slice(0,10)))+(r.tutor?" por "+esc(r.tutor):"")+(r.d.Email_contacto_de_giftcard?" · "+esc(r.d.Email_contacto_de_giftcard):"")+'. La familia todavía no ha registrado al participante: no cuenta en semanas, equipos ni logística hasta que lo haga.</p>'+(r.d.URL_registro_regalo?'<button type="button" class="btn sm" data-giftcopy="'+esc(r.d.URL_registro_regalo)+'">Copiar enlace de registro</button>':"")+"</div>":"";
+  const body={semanas:giftHtml+pendHtml+weeks+canHtml,equip,auth,seg:segui,docu:(typeof lpDocHtml==="function"?lpDocHtml(r,typeof attEdit==="function"&&attEdit()&&!!S.db):"")+kv("docu")};
   const SECS=SECTIONS.concat(typeof viewOk==="function"&&viewOk("incidencias")?[["inc","Incidencias"]]:[]);if(SECS.length>SECTIONS.length)body.inc=incDrawerHtml(r);
   $("dBody").innerHTML='<nav class="dnav">'+SECS.map(([k,l])=>'<button type="button" data-jump="'+k+'">'+esc(l)+"</button>").join("")+"</nav>"+
     SECS.map(([k,l])=>'<div class="sec" id="sec-'+k+'"><h3>'+esc(l)+"</h3>"+(body[k]!=null?body[k]:kv(k))+"</div>").join("")+
@@ -3629,7 +3672,7 @@ async function load(fresh){
     const [b,c,xx]=await Promise.all([fetchAll(Q_WEEKS,opt),fetchAll(Q_AUTH,opt).catch(()=>({rows:null})),fetchCols(X_FIELDS,X_WHERE,opt).catch(()=>({rows:null}))]);
     if(xx&&xx.rows)S.xDeals=xx.rows;
     /* inscripciones con la reserva pagada y todavía sin registrar: sus facturas de 50 € son «Reservas pendientes de registro» (Facturación) */
-    try{const rs=await fetchCols(["Deal_Name","Email","Email_persona","Event_Name","Stage"]," from Deals where Event_Name.Name in "+EVS+" and Stage = 'Reservation Payment Completed'",opt);S.resDeals=(rs&&rs.rows)||[]}catch(e){S.resDeals=S.resDeals||[]}
+    try{const rs=await fetchCols(["Deal_Name","Email","Email_persona","Event_Name","Stage","Player","Contact_Name","Telefono_Tutor_legal","Created_Time","Total","Paid","Reservation_Code","Tipo_Modalidad"]," from Deals where Event_Name.Name in "+EVS+" and Stage = 'Reservation Payment Completed'",opt);S.resDeals=(rs&&rs.rows)||[]}catch(e){S.resDeals=S.resDeals||[]}
     /* reembolsos de «Refunds Payments»; si alguno es de una inscripción que no se ha leído (p. ej. otra fase), se lee aparte */
     try{const rf=await fetchAll(Q_RF,opt);const m={};(rf.rows||[]).forEach(x=>{const id=x.Application&&x.Application.id;if(id)(m[String(id)]=m[String(id)]||[]).push(x)});S.rf=m;S.rfErr="";
       const have=new Set(Object.keys(byIdOf(parts)).concat((S.xDeals||[]).map(d=>String(d.id))));const miss=Object.keys(m).filter(id=>!have.has(id));
@@ -5676,7 +5719,7 @@ function payErrors(){const m={};if(!INV.list)return m;const t=todayISO();try{inv
     if(x.k==="cobro")why.push("Factura sin cobrar en Books: "+x.unpaid.map(i=>i.invoice_number+" ("+eur(i.balance)+")").join(", ")+".");
     if(x.k==="none")why.push("Sin pagos: el CRM la da como activa pero no hay nada pagado ni facturado. Revisa la fase o el importe pagado en el CRM.");
     m[id]={why,soft,invs:x.inv.slice()}})}catch(e){}return m}
-function payItems(){const AR=S.allRows||S.rows||[];const E=payErrors();const t=todayISO();
+function payItems(){const AR=finRows();const E=payErrors();const t=todayISO();
   return AR.map(r=>{const s=payState(r);const full=s.k==="paid";const e=E[String(r.id)]||{why:[],soft:[],invs:[]};const why=e.why.slice();let late=false;
     if(s.k==="late")late=true;
     const ph=full?null:(s.paidN>=2?2:1);
@@ -5692,13 +5735,13 @@ function payRow(x){const {r,s}=x;let steps,nx;
     nx='<span class="pnx">'+(x.unico?"<b>Pago único</b> "+eur(r.d.Total-x.extras.reduce((a,i)=>a+(+i.total||0),0)):made.map(i=>"<b>"+i.l.replace("º","")+"º pago</b> "+eur(i.amt)).join(" · "))+x.extras.map(i=>" · <b>Extra</b> "+eur(i.total)).join("")+(x.unico&&!x.extras.length?"":" · <b>Total</b> "+eur(r.d.Total))+"</span>"}
   else{steps=s.inst.map(i=>'<i class="st'+(i.st==="Paid"?" ok":(s.next&&i.i===s.next.i&&x.late)?" ko":"")+'" title="'+i.l+" plazo · "+eur(i.amt)+(i.due?" · vence "+fmtDL(i.due):"")+(i.st==="Paid"?" · pagado":"")+'">'+i.l+"</i>").join("");
     nx='<span class="pnx'+(x.late?" ko":"")+'"'+(x.late&&s.next.due?' title="Venció el '+fmtDL(s.next.due)+'"':"")+"><b>"+s.next.l+" plazo</b> "+eur(s.next.amt)+" · "+(x.late?(s.days>0?"venció hace "+s.days+(s.days===1?" día":" días"):"vencido"):"vence "+fmtDL(s.next.due))+"</span>"}
-  return '<div class="prow2'+(x.err?" ko":"")+(x.soft.length&&!x.err?" sf":"")+(PAY.hl===String(r.id)?" phl":"")+'" data-pid="'+esc(r.id)+'" id="pay-'+esc(r.id)+'" tabindex="0"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+"</span>"+vipTag(r)+agTag(r.d)+campTag(r)+'</b><span class="code">'+esc(r.code)+"</span></span>"+
+  return '<div class="prow2'+(x.err?" ko":"")+(x.soft.length&&!x.err?" sf":"")+(PAY.hl===String(r.id)?" phl":"")+'" data-pid="'+esc(r.id)+'" id="pay-'+esc(r.id)+'" tabindex="0"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(r.name)+'">'+esc(r.name)+"</span>"+vipTag(r)+agTag(r.d)+giftTag(r)+campTag(r)+'</b><span class="code">'+esc(r.code)+"</span></span>"+
     '<span class="psteps">'+steps+"</span>"+nx+(x.err?'<span class="pflag">'+(x.late?"Impago":"Error")+"</span>":"<span></span>")+
     (x.why.length?'<span class="pwhy">'+x.why.map(esc).join("<br>")+"</span>":"")+(x.soft.length?'<span class="pwhy soft">'+x.soft.map(esc).join("<br>")+"</span>":"")+"</div>"}
 function renderPagos(){
   if($("view-pagos").hidden)return;
   $("payToday").textContent="Hoy "+fmtDL(todayISO());
-  const AR0=S.allRows||S.rows;$("paySede").innerHTML=sedeBar("pay",AR0.map(r=>r.camp||"mad"));
+  const AR0=finRows();$("paySede").innerHTML=sedeBar("pay",AR0.map(r=>r.camp||"mad"));
   if(!AR0.length){$("payBoxes").innerHTML="";$("payList").innerHTML='<div class="eqempty"><h3 class="wide" style="margin:0">Cargando pagos</h3></div>';return}
   const all=payItems().filter(x=>sedeOk("pay",x.r.camp||"mad"));
   const frac=all.filter(x=>!x.full),full=all.filter(x=>x.full);
@@ -5763,7 +5806,7 @@ async function loadBooks(force){
    canceladas, en Conciliación › Cancelaciones; las inscripciones de agencia no llevan factura (paga el agente en su liquidación). */
 const invIsTest=i=>!!(INVT.docs["i"+i.invoice_id]);
 function invCheck(){
-  const AR=S.allRows||[],L0=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");const test=L0.filter(invIsTest),L=L0.filter(i=>!invIsTest(i));
+  const AR=finRows(),L0=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft");const test=L0.filter(invIsTest),L=L0.filter(i=>!invIsTest(i));
   const ids=new Set(AR.map(r=>String(r.id))),byDeal={},byEmail={},orph=[],res=[],can=[];
   const RD=S.resDeals||[],resIds=new Set(RD.map(d=>String(d.id))),xIds=new Set((S.xRows||[]).map(r=>String(r.id)));const dealOf=id=>RD.find(d=>String(d.id)===id)||null;
   L.forEach(i=>{const m=/-(\d{12,})$/.exec(i.reference_number||"");
@@ -5895,7 +5938,7 @@ function renderFacturas(){
     const amt=x.k==="none"?'<span class="pnx ko">Sin pagos: el CRM la da como activa pero no hay nada pagado ni facturado'+(x.total?" · total "+eur(x.total):"")+"</span>"
       :'<span class="pnx'+(INV_ERR(x.k)?" ko":"")+'">Facturado <b>'+eur(x.sum)+"</b> · Pagado <b>"+eur(x.paid)+"</b>"+(x.total?" · Total "+eur(x.total):"")+(x.k==="dif"?" · <b>"+(x.diff>0?"+":"")+eur(x.diff)+"</b>":"")+(x.k==="cobro"?" · factura sin cobrar":"")+"</span>";
     const chips=invDrop(x.inv.map(i=>chip(i)).concat(x.res.map(i=>chip(i,' <i>reserva</i>'))));
-    return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att"?'<span class="ifnew">Respuesta nueva</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
+    return '<div class="prow frow is-'+x.k+'" data-pid="'+esc(x.r.id)+'"><span class="pnm"><b class="nmrow"><span class="nmt" title="'+esc(x.r.name)+'">'+esc(x.r.name)+'</span>'+vipTag(x.r)+agTag(x.r.d)+giftTag(x.r)+campTag(x.r)+'</b><span class="code">'+esc(x.r.code)+'</span></span><span class="pstw"><span class="pst ist-'+x.k+'">'+INV_LBL[x.k]+"</span>"+(x.k==="err"&&(ieLast(String(x.r.id))||{}).side==="att"?'<span class="ifnew">Respuesta nueva</span>':"")+"</span>"+amt+'<span class="fchips">'+(chips||(x.k==="none"?"":'<span class="ichip none">Ninguna factura</span>'))+F.b+"</span>"+F.x+"</div>"};
   const secH=(t,n)=>INV.f==="all"&&n?'<div class="devsec">'+t+"<span>"+n+"</span></div>":"";
   const agIt=it.filter(x=>x.k==="ag");
   if(INV.f==="res"||INV.f==="test"){const L=INV.f==="res"?resL.filter(o=>!q||nrm((o.i.customer_name||"")+" "+(o.i.email||"")+" "+o.i.invoice_number+" "+(o.d&&o.d.Deal_Name||"")).includes(q)).sort((a,b)=>String(b.i.date).localeCompare(String(a.i.date))):testL.filter(i=>!q||nrm((i.customer_name||"")+" "+(i.email||"")+" "+i.invoice_number).includes(q));
@@ -5962,7 +6005,7 @@ async function loadCN(force){
     CN.list=all;CN.err="";CN.at=new Date()}
   catch(e){const c=e&&e.code;CN.err=(c==="not_in_manifest"||c==="server_not_connected"||c==="approval_required"||c==="tool_error"||c==="unknown_tool")?"Las rectificativas (notas de crédito de Zoho Books) solo se leen desde el software operativo: aquí se ven las devoluciones pendientes, pero no si ya están hechas.":"No se han podido leer las rectificativas de Zoho Books"+(e&&e.message?" ("+e.message+")":"")+"."}
   CN.busy=false;try{renderDev();renderCan()}catch(e){}try{renderIngresos()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}}
-function accDeals(){const m=new Map();(S.allRows||[]).concat(S.xRows||[]).forEach(r=>{if(!m.has(String(r.id)))m.set(String(r.id),r)});return [...m.values()]}
+function accDeals(){const m=new Map();finRows().concat(S.xRows||[]).forEach(r=>{if(!m.has(String(r.id)))m.set(String(r.id),r)});return [...m.values()]}
 /* facturas y rectificativas de cada inscripción */
 function accIndex(){
   const deals=accDeals(),ids=new Set(deals.map(r=>String(r.id)));
@@ -6163,6 +6206,7 @@ const ATT_LISTS=[
   {k:"beng",n:"BBDD 2026",lang:"ENG",sub:"Inscritos 2026 de otras nacionalidades"},
   {k:"unp",n:"Unpaids",sub:"Inscripciones 2027 sin pagar · marca los duplicados"},
   {k:"pre",n:"Prerreservas",sub:"Salen solas cuando ya se han inscrito"},
+  {k:"reg",n:"Regalos sin canjear",sub:"Tarjetas regalo pagadas que la familia aún no ha registrado · salen solas al canjearse"},
   {k:"fesp",n:"Form abandonado",lang:"ESP",sub:"Empezaron la inscripción y no la terminaron"},
   {k:"feng",n:"Form abandonado",lang:"ENG",sub:"Empezaron la inscripción y no la terminaron"}];
 const attEdit=()=>CAN("atencion.bbdd",2)||CAN("atencion.limpieza",2);
@@ -6188,7 +6232,7 @@ async function attFetch(q,opt){const all=[];
     const info=(p&&p.data&&p.data.info)||(p&&p.info)||{};if(rows.length<ATT_PAGE||info.more_records===false)break}
   return all}
 const Q_B26="select Codigo, Deal_Name, Player, Contact_Name, Email, Telefono_Tutor_legal, Nationality, Idioma_comunicaciones, Tipo_Modalidad, Colectivos, Created_Time, Agencia, No_contactar, Gender, A_o_de_nacimiento from Deals where Deal_Name like '2026 RMF CE Madrid%' and Stage = 'Paid'";
-const Q_X27=()=>"select Deal_Name, Player, Contact_Name, Email, Telefono_Tutor_legal, Nationality, Idioma_comunicaciones, Tipo_Modalidad, Colectivos, Created_Time, Stage, Reservation_Code, Total, Event_Name, Agencia, Gender, A_o_de_nacimiento from Deals where Event_Name.Name in "+EVS+" and Stage in ('Unpaid','Reservation Payment Completed','Trash')";
+const Q_X27=()=>"select Deal_Name, Player, Contact_Name, Email, Telefono_Tutor_legal, Nationality, Idioma_comunicaciones, Tipo_Modalidad, Colectivos, Created_Time, Stage, Reservation_Code, Total, Event_Name, Agencia, Gender, A_o_de_nacimiento, Email_contacto_de_giftcard, URL_registro_regalo from Deals where Event_Name.Name in "+EVS+" and Stage in ('Unpaid','Reservation Payment Completed','Trash','"+GIFT_ST+"')";
 /* Posibles clientes (Leads) desde el 01/11/2026, convertidos o no (decisión de Pau, 30/11): la etiqueta dice de dónde vienen.
    «CE Form Abandonado» → Form abandonado (empezaron el formulario de inscripción). «CE Dossier Lead» → Leads (pidieron el dossier en la web).
    Si un posible cliente tiene las dos, o la familia (email o teléfono) ya está en Form abandonado, sale solo en Form abandonado. */
@@ -6207,8 +6251,8 @@ async function attLoad(force,only){if(!S.mcp)return;const opt={cache:{staleTime:
       const ph=t=>String(t||"").replace(/\D/g,"").slice(-9);const FE=new Set(),FP=new Set();ATT.fa.forEach(l=>{const e=String(l.Email||"").trim().toLowerCase();if(e)FE.add(e);const p=ph(l.Phone||l.Mobile);if(p.length>=9)FP.add(p)});
       ATT.ld=ok.filter(l=>ldTagged(l)&&!faTagged(l)&&!FE.has(String(l.Email||"").trim().toLowerCase())&&!(ph(l.Phone||l.Mobile).length>=9&&FP.has(ph(l.Phone||l.Mobile))))}).catch(e=>{ATT.faerr="No se ha podido leer el Form abandonado"+(e&&e.message?" ("+e.message+")":"")+"."}).finally(()=>{ATT.fabusy=false;attRender()})}}
 /* inscritos 2027 activos: por jugador y por email del tutor */
-function attEnrolled(){const P=new Set(),E=new Set(),PM=new Set(),N=new Set();(S.allRows||[]).forEach(r=>{const d=r.d;const pid=d.Player&&d.Player.id;const nk=attNameKey(r.name);if(nk.includes(" "))N.add(nk);if(pid){P.add(String(pid));(r.weeks||[]).forEach(w=>PM.add(pid+"|"+w.prog+"|"+w.mod));PM.add(pid+"|"+String(d.Tipo_Modalidad||""))}
-  [d.Email,d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});return {P,E,PM,N}}
+function attEnrolled(){const P=new Set(),E=new Set(),PM=new Set(),N=new Set();finRows().forEach(r=>{const d=r.d;const pid=d.Player&&d.Player.id;const nk=attNameKey(r.name);if(nk.includes(" "))N.add(nk);if(pid){P.add(String(pid));(r.weeks||[]).forEach(w=>PM.add(pid+"|"+w.prog+"|"+w.mod));PM.add(pid+"|"+String(d.Tipo_Modalidad||""))}
+  [d.Email,d.Email_persona,d.Email_contacto_de_giftcard].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});return {P,E,PM,N}}
 function attRowOf(d,list,key){const pl=d.Player&&d.Player.name||String(d.Deal_Name||"").split(/ - |-(?=\S)/).slice(1).join(" ").trim();
   return {key,list,d,id:String(d.id),pid:d.Player?String(d.Player.id||""):"",day:attDay(d.Created_Time),name:pl||"—",tutor:txt(d.Contact_Name)||"",phone:String(d.Telefono_Tutor_legal||""),email:String(d.Email||"").trim(),
     nat:String(d.Nationality||""),lang:attLang(d),mod:String(d.Tipo_Modalidad||""),col:String(d.Colectivos||""),code:d.Codigo||d.Reservation_Code||"",gen:attGen(d.Gender),dob:attDob(d.A_o_de_nacimiento)}}
@@ -6216,6 +6260,9 @@ function attRows(list){const EN=attEnrolled();let out=[];
   if(list==="besp"||list==="beng"){if(!ATT.b26)return null;
     /* fuera: inscritos por agencia y los que tienen «No contactar» en el CRM (petición de Carla, 26/11) */
     out=ATT.b26.filter(d=>!agName(d)&&d.No_contactar!==true&&d.No_contactar!=="true").filter(d=>(/^espa/i.test(String(d.Nationality||"").trim()))===(list==="besp")).map(d=>attRowOf(d,list,"c-"+(d.Codigo||d.id)))}
+  else if(list==="reg"){if(!ATT.x27)return null;
+    /* tarjetas regalo sin canjear (19/12): recordar a la familia que registre al participante con su enlace */
+    out=ATT.x27.filter(d=>d.Stage===GIFT_ST).map(d=>Object.assign(attRowOf(d,list,"d-"+d.id),{camp:attCampOf(d),email:String(d.Email_contacto_de_giftcard||d.Email||"").trim(),url:String(d.URL_registro_regalo||"")}))}
   else if(list==="unp"||list==="pre"){if(!ATT.x27)return null;
     /* Unpaids: solo las que siguen en «Unpaid» (las de Trash desaparecen; su historial sigue contando en Estadísticas) */
     const xs=ATT.x27.filter(d=>list==="unp"?d.Stage==="Unpaid":d.Stage==="Reservation Payment Completed");
@@ -6242,7 +6289,7 @@ function attRows(list){const EN=attEnrolled();let out=[];
         out.push({key:"e-"+k,list,d:{Email:it.e,Phone:it.t,Full_Name:it.n},id:"",pid:"",lead:false,xl:true,day:it.f||"",name:it.n||"—",tutor:"",phone:it.t?"+"+it.t:"",email:it.e||"",nat:"",lang:it.l==="eng"?"ENG":"ESP",mod:"",col:"",code:"",gen:"",dob:""})})}}
   else return [];
   out.forEach(x=>{const doc=ATT.docs[x.key]||{};x.doc=doc;x.log=attLog(x.key);
-    x.ins=(x.pid&&EN.P.has(x.pid))||(!!x.email&&EN.E.has(x.email.toLowerCase()));if(list==="unp")x.ins=x.pid&&EN.P.has(x.pid);
+    x.ins=(x.pid&&EN.P.has(x.pid))||(!!x.email&&EN.E.has(x.email.toLowerCase()));if(list==="unp")x.ins=x.pid&&EN.P.has(x.pid);if(list==="reg")x.ins=false;
     let last=x.log[x.log.length-1];
     /* «Duplicado» apuntado a mano deja de valer cuando ya no hay duplicado (p. ej. la otra inscripción pasó a Trash): vale el estado anterior */
     if(list==="unp"&&!x.dup&&last&&last.st==="Duplicado"){const prev=x.log.slice(0,-1).reverse().find(e=>e.st&&e.st!=="Duplicado");x.dupOld=true;last=prev?Object.assign({},last,{st:prev.st}):Object.assign({},last,{st:""})}
@@ -6622,7 +6669,7 @@ $("attPanel").addEventListener("click",async e=>{let b;const P=ATT.panel;if(!P)r
     ATT.edit=null;const ok=await attPut(P.key,doc,fam.length?"":E.i!=null?"Contacto corregido":"Contacto guardado");
     if(ok&&fam.length){let n=0;for(const f of fam){const d2=Object.assign({log:[]},ATT.docs[f.key]||{});d2.log=(d2.log||[]).slice();
         d2.log.push(Object.assign({},entry,{at:new Date().toISOString(),by:S.me||null,byName:me.name||"",fam:P.key}));d2.log.sort((a,b)=>String(a.day||"").localeCompare(String(b.day||""))||String(a.at||"").localeCompare(String(b.at||"")));
-        if(!d2.att&&me.name)d2.att=me.name;if(P.info.list==="unp"||P.info.list==="pre"||P.info.list==="lim")d2.deal=f.id;d2.list=P.info.list||d2.list||"";if(await attPut(f.key,d2,""))n++}
+        if(!d2.att&&me.name)d2.att=me.name;if(P.info.list==="unp"||P.info.list==="pre"||P.info.list==="reg"||P.info.list==="lim")d2.deal=f.id;d2.list=P.info.list||d2.list||"";if(await attPut(f.key,d2,""))n++}
       toast("Contacto guardado"+(n?" también en "+n+" más de la familia":""))}}});
 /* confirmación dentro del software (el aviso del navegador no funciona dentro de claude.ai) */
 function ceConfirm(t,p,yes){return new Promise(res=>{const m=$("ceConf");$("ceConfT").textContent=t;$("ceConfP").textContent=p||"";$("ceConfYes").textContent=yes||"Aceptar";$("ceConfYes").classList.toggle("dangerbtn",/borrar|salir/i.test(yes||""));m.hidden=false;$("ceConfNo").focus();
@@ -6633,7 +6680,7 @@ const confirmDel=(what)=>ceConfirm("¿Borrar "+(what||"este contacto")+"?","No s
 $("attScrim").addEventListener("click",attClose);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ATT.panel)attClose()});
 /* abrir el historial desde las listas */
-function attOpenRow(x){attOpen(x.key,{name:x.name,tutor:x.tutor,code:x.code,phone:x.phone,email:x.email,nat:x.nat,lang:x.lang,mod:x.mod,col:x.col,gen:x.gen,dob:x.dob,ag:agName(x.d),st:x.st,ins:x.ins,list:x.list,dealId:x.list==="unp"||x.list==="pre"?x.id:null,crmId:x.id,lead:!!x.lead,camp:x.camp||"mad",extra:x.dup?'<span class="attdup">Duplicado</span>':""})}
+function attOpenRow(x){attOpen(x.key,{name:x.name,tutor:x.tutor,code:x.code,phone:x.phone,email:x.email,nat:x.nat,lang:x.lang,mod:x.mod,col:x.col,gen:x.gen,dob:x.dob,ag:agName(x.d),st:x.st,ins:x.ins,list:x.list,dealId:x.list==="unp"||x.list==="pre"||x.list==="reg"?x.id:null,crmId:x.id,lead:!!x.lead,camp:x.camp||"mad",extra:x.dup?'<span class="attdup">Duplicado</span>':""})}
 $("bdRows").addEventListener("click",e=>{const tr=e.target.closest("[data-attk]");if(!tr)return;const x=(attRows(ATT.list)||[]).find(y=>y.key===tr.dataset.attk);if(!x)return;attOpenRow(x)});
 $("bdRows").addEventListener("keydown",e=>{if(e.key==="Enter"){const tr=e.target.closest("[data-attk]");if(tr)tr.click()}});
 $("lpList").addEventListener("click",e=>{const row=e.target.closest("[data-attd]");if(!row)return;const r=(S.allRows||[]).find(x=>String(x.id)===row.dataset.attd);if(!r)return;lpOpen(r)});
@@ -7106,7 +7153,7 @@ function ingWhen(i){const m=/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(i
   return {d,day:late?ingKey(L.y,L.m,L.d+1):ingKey(L.y,L.m,L.d),hm:String(L.h).padStart(2,"0")+":"+String(L.mi).padStart(2,"0"),late,exact}}
 const ING_SER={VAL:"val",MAL:"mal",AND:"and",ALM:"alm",ALI:"ali",TOR:"tor",YEP:"yep",ARG:"arg"};
 CAMPS.forEach(c=>{const k=c.id.toUpperCase();if(c.id!=="mad"&&!ING_SER[k])ING_SER[k]=c.id}); // una sede nueva con serie igual a su código (p. ej. SEV27.nn → sev) se reconoce sola // institucionales: serie prevista YEP27.nn / ARG27.nn (como los nacionales); si cambia, se ajusta aquí
-function ingRows(){const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=r});const perDeal={};
+function ingRows(){const byId={};finRows().forEach(r=>{byId[String(r.id)]=r});const perDeal={};
   const out=(INV.list||[]).filter(i=>i.status!=="void"&&i.status!=="draft").map(i=>{let w=ingWhen(i);
     /* cobro movido a otro día a mano: se respeta el día elegido y se guarda el historial */
     const mv=ING.mv["i"+i.invoice_id];const mvh=(mv&&Array.isArray(mv.hist))?mv.hist:[];
@@ -7308,7 +7355,7 @@ $("payQ").addEventListener("input",e=>{PAY.q=e.target.value;renderPayRes()});
 $("payQ").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=$("payRes").querySelector("[data-paygo]");if(b){e.preventDefault();payGo(b.dataset.paygo)}}if(e.key==="Escape"){PAY.q="";e.target.value="";renderPayRes()}});
 $("payRes").addEventListener("click",e=>{const b=e.target.closest("[data-paygo]");if(b)payGo(b.dataset.paygo)});
 $("payList").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const row=e.target.closest("[data-pid]");if(row&&typeof openDrawer==="function")openDrawer(row.dataset.pid)});
-$("payList").addEventListener("click",e=>{const row=e.target.closest("[data-pid]");if(!row)return;const r=(S.allRows||S.rows).find(x=>x.id===row.dataset.pid);if(r&&typeof openDrawer==="function")openDrawer(r.id)});
+$("payList").addEventListener("click",e=>{const row=e.target.closest("[data-pid]");if(!row)return;const r=finRows().find(x=>x.id===row.dataset.pid);if(r&&typeof openDrawer==="function")openDrawer(r.id)});
 
 /* altura de la barra de edición: el horario se ajusta para que no quede tapado y se pueda bajar hasta el final */
 (function(){const p=$("hPal");if(!p||!window.ResizeObserver)return;const upd=()=>document.documentElement.style.setProperty("--palh",(p.hidden?0:p.offsetHeight+12)+"px");new ResizeObserver(upd).observe(p);new MutationObserver(upd).observe(p,{attributes:true,attributeFilter:["hidden"]});upd()})();
@@ -7352,7 +7399,7 @@ renderRegistros();
     db.collection("ops").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});S.ops=m;if(S.rows.length)render();
       if(S.open&&draft&&m[S.open]&&m[S.open].updatedAt!==draft.updatedAt&&$("dMeta")){$("dMeta").textContent="Otra persona ha actualizado este seguimiento. Cierra y vuelve a abrir la ficha para verlo."}
     },()=>{});
-    if(S.open){const r=(S.allRows||S.rows).find(x=>x.id===S.open)||(S.xRows||[]).find(x=>x.id===S.open);if(r)drawBody(r)}
+    if(S.open){const r=(S.allRows||S.rows).find(x=>x.id===S.open)||(S.giftRows||[]).find(x=>x.id===S.open)||(S.xRows||[]).find(x=>x.id===S.open);if(r)drawBody(r)}
   });
   C.use("downloads").then(d=>{S.dl=d||null;renderHorarios()}).catch(()=>{});
   C.use("db").then(db=>{if(!db)return;
@@ -8636,7 +8683,7 @@ function ctShares(){const by={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&
    - facturas sin inscripción en el CRM → ONE, y se listan para revisarlas. */
 function ctMadCalc(){const c=ctCfg();const sh=ctShares();const F={},D={};let nInv=0,nCn=0;const pend={n:0,a:0},orph=[];
   const add=(m,k,v)=>{m[k]=(m[k]||0)+v};
-  const mad=(S.allRows||[]).filter(r=>r.camp==="mad");const prog={};
+  const mad=finRows().filter(r=>r.camp==="mad");const prog={};
   /* inscripciones canceladas (sin productos cargados): su modalidad del CRM (Tipo_Modalidad) */
   (S.xRows||[]).filter(r=>r.camp==="mad").forEach(r=>{prog[String(r.id)]=/MAX/i.test(String(r.d.Tipo_Modalidad||""))?"MAX":"ONE"});mad.forEach(r=>{prog[String(r.id)]=r.weeks.some(w=>w.prog==="MAX")?"MAX":r.weeks.length?"ONE":null});
   const nm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
@@ -8768,7 +8815,7 @@ const ctnCfg=()=>{const v=(CTN.docs["cfg-"+ctY()]||{}).v||{};const out={};ctnSed
 const ctnList=k=>Object.entries(CTN.docs).filter(([id,d])=>id.startsWith(k+"-")&&d&&d.y===ctY()).map(([id,d])=>Object.assign({id},d));
 function ctnPrices(){if(CTN.prices||CTN.pBusy||!S.mcp)return;CTN.pBusy=true;
   fetchAll("select Product_Name, Unit_Price from Products where Product_Name like 'Campus Experience%'").then(x=>{const m={};(x.rows||[]).forEach(p=>{m[p.Product_Name]=+p.Unit_Price||0});CTN.prices=m;CTN.pBusy=false;renderCtNac()}).catch(()=>{CTN.prices={};CTN.pBusy=false})}
-function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};(S.allRows||[]).forEach(r=>{byId[String(r.id)]=r});
+function ctnCalc(){const cfg=ctnCfg();const sedes=ctnSedes();const byId={};finRows().forEach(r=>{byId[String(r.id)]=r});
   /* proporción de cada producto en cada inscripción, y productos vendidos (activos) por sede */
   const sh={},sold={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(!id||prodPend(l))return; /* lo pendiente de pago no entra en el reparto de lo cobrado (17/12) */const pn=(l.Producto&&l.Producto.name)||"Producto sin nombre";const a=+l.Importe||0;
     if(a>0){const o=sh[id]=sh[id]||{};o[pn]=(o[pn]||0)+a}
