@@ -64,3 +64,4 @@ Las versiones con login tienen doble control para entrar en Campus Experience:
 
 - Registros: los productos «Pendiente de pago» del CRM no cuentan hasta que se confirman; salen en la ficha con aviso y marca «Pago pendiente» (17/12).
 - Registros: apartados «Prerregistros» y «Tarjetas regalo» (sin canjear y canjeadas); Atención al público: lista «Regalos sin canjear» (19/12).
+- Registros › Errores (19/12): inscripciones que no cuadran en Zoho, por tipo, con marca «Revisado» y avisos en Conciliación, Logística y Atención al público.

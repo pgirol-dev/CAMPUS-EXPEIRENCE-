@@ -35,7 +35,7 @@ const makeProtect = require("./protect.js");
 
 /* ---------- catálogo de permisos ---------- */
 const CATALOG = [
-  { k: "registros", b: "Registros", l: "Registros", subs: [["madrid", "Madrid (semanas)"], ["campus", "Nacionales e institucionales"], ["todos", "Todos los registros"]] },
+  { k: "registros", b: "Registros", l: "Registros", subs: [["madrid", "Madrid (semanas)"], ["campus", "Nacionales e institucionales"], ["todos", "Todos los registros"], ["errores", "Errores (ver; editar = marcar «Revisado»)"]] },
   { k: "horarios", b: "Operativa", l: "Horarios", subs: [["semanas", "Horarios de las semanas"], ["campus", "Nacionales"], ["simulador", "Simulador"]] },
   { k: "equipos", b: "Operativa", l: "Equipos", subs: [["madrid", "Madrid (semanas)"], ["campus", "Nacionales e institucionales"]] },
   { k: "buses", b: "Operativa", l: "Buses", subs: [["madrid", "Madrid (semanas)"]] },
@@ -76,6 +76,9 @@ const COLS = {
   eqcfg: { read: u => anyOf(u, "equipos") || anyOf(u, "horarios"), write: u => lvl(u, "equipos.madrid") >= 2 || lvl(u, "equipos.campus") >= 2 },
   /* configuración de Listas › Etiquetas (campos, orden, títulos y tamaño de las acreditaciones) */
   lstcfg: { read: u => anyOf(u, "listas"), write: u => lvl(u, "listas.etiquetas") >= 2 },
+  /* Registros › Errores: marcas «Revisado: es correcto» (solo quien tiene registros.errores en editar: Pau y Carla) y recuento para el dashboard */
+  errrev: { read: u => lvl(u, "registros.errores") >= 1, write: u => lvl(u, "registros.errores") >= 2 },
+  errsum: { read: u => anyOf(u, "registros"), write: u => anyOf(u, "registros") },
   reqs:  { read: u => anyOf(u, "equipos"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "equipos.campus" : "equipos.madrid") >= 2 },
   hor:   { read: u => anyOf(u, "horarios"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "horarios.campus" : "horarios.semanas") >= 2 },
   hweek: { read: u => anyOf(u, "horarios"), write: (u, id) => lvl(u, String(id).startsWith("c-") ? "horarios.campus" : "horarios.semanas") >= 2 },

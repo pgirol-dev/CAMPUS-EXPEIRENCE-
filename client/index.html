@@ -2642,6 +2642,19 @@ table.gifttb{min-width:0!important;width:100%;border-collapse:collapse;font-size
 .gifttb .r{text-align:right;font-variant-numeric:tabular-nums}.gifttb tbody tr{cursor:pointer}.gifttb tbody tr.nolink{cursor:default}.gifttb tbody tr:hover{background:color-mix(in srgb,var(--navy) 5%,transparent)}
 .giftused{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
 .giftused .gu{border:0;border-radius:96px;padding:3px 10px;background:var(--field);font:600 12px var(--f-body);cursor:pointer}.giftused .gu small{color:var(--ink-3)}
+.wkbox.wc-err{border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}.wkbox.wc-err.has .wn{color:var(--pink)}
+.errcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;width:100%}
+.errcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:8px;background:var(--surface-2);box-shadow:0 0 0 1px var(--line);padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
+.errcard>b{font-family:var(--f-serif);font-style:italic;font-weight:400;font-size:2rem;line-height:1;color:var(--pink)}.errcard span{font-weight:800;font-size:12.5px}.errcard small{font-size:11.5px;color:var(--ink-3);line-height:1.3}
+.errcard.zero>b{color:var(--ink-3)}.errcard.on{box-shadow:0 0 0 2px var(--navy);background:color-mix(in srgb,var(--navy) 6%,var(--surface-2))}.errcard:hover{background:color-mix(in srgb,var(--navy) 5%,var(--surface-2))}
+.errseg{margin-top:4px}
+td .errt{display:block;font-size:12.5px}td .errt+small{display:block;color:var(--ink-3);font-size:12px;max-width:340px}
+.errdash{font-size:12px;color:var(--ink-2);max-width:320px;min-width:200px}
+tr.errrev{opacity:.75}.errok{display:inline-block;padding:1px 8px;border-radius:96px;background:color-mix(in srgb,#2e9e6b 16%,transparent);color:#1d6b47;font-weight:800;font-size:11px}
+.errok+small{display:block;font-size:11.5px;color:var(--ink-3);max-width:180px}.lnkbtn{border:0;background:none;color:var(--navy);text-decoration:underline;font:600 12px var(--f-body);cursor:pointer;padding:2px 0}
+.errban{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--pink) 8%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pink) 30%,transparent);font-size:13px}
+.errban .errdot{width:8px;height:8px;border-radius:50%;background:var(--pink)}.errban .btn{margin-left:auto}
+.errmbox{max-width:min(1200px,96vw)!important;width:96vw}.errmbox .tablebox{max-height:60vh;overflow:auto}
 </style>
 
 <aside class="side" id="side" aria-label="Apartados"><div class="sb-top"><a class="sb-brand" href="#inicio" data-sv="inicio" title="Inicio"><span class="sb-logo">CE</span><span class="sb-bt"><b>Campus Experience</b><small>Software Operativo Experience</small></span></a><button class="sb-tog" id="sbTog" type="button" aria-label="Plegar menú" title="Plegar menú (Ctrl/Cmd + B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button></div><nav class="sb-nav" id="sbNav"></nav><div class="sb-foot"><div class="sb-me" id="sbMe"></div><span class="sb-key" id="sbKey">⌘B</span></div></aside>
@@ -3129,14 +3142,17 @@ const DEAL_FIELDS=[...new Set(BASE_FIELDS.concat(FIELDS.flatMap(f=>(f.z?[f.z]:[]
 const DEAL_WHERE=" from Deals where Event_Name.Name in "+EVS+" and Stage not in "+STAGES_OUT;
 const DEAL_PARTS=[];for(let i=0;i<DEAL_FIELDS.length;i+=40)DEAL_PARTS.push(DEAL_FIELDS.slice(i,i+40));
 /* canceladas y con importe de devolución (Refund amount): para Devoluciones y Cancelaciones. No son inscripciones activas */
-const X_FIELDS=["Deal_Name","Player","Tipo_Modalidad","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
+const X_FIELDS=["Agencia","Created_Time","Deal_Name","Player","Tipo_Modalidad","Event_Name","Stage","Total","Paid","Refund","Reservation_Code","Email","Email_persona","Forma_de_pago","Balance_Due1","Modified_Time","Contact_Name","Account_Name","Telefono_Tutor_legal","A_o_de_nacimiento","Gender","Codigo_descuento","First_Instalment_Amount","First_Instalment_Status","First_Instalment_Due_Date","Second_Instalment_Amount","Second_Instalment_Status","Second_Instalment_Due_Date","Third_Instalment_Amount","Third_Instalment_Status","Third_Instalment_Due_Date"];
 const X_WHERE=" from Deals where Event_Name.Name in "+EVS+" and (Stage = 'Cancelled' or Refund is not null)";
 /* reembolsos (desde el 30/11): se registran en el módulo «Refunds Payments» de cada aplicación (Identifier, Amount refunded, Type, Status, Reason, Details).
    Importe a devolver de una inscripción = suma de sus reembolsos que no estén «Failed». Las inscripciones antiguas sin reembolsos ahí siguen usando «Refund amount». */
 const Q_RF="select Name, Application, Amount_refunded, Type, Status, Reason, Details, Created_Time from Refunds_Payments where Event = 'Experience' and Application is not null";
 const rfOf=r=>{const L=(S.rf&&S.rf[String(r.id)])||[];if(L.length){const act=L.filter(x=>!/^fail/i.test(String(x.Status||"")));return {has:true,amt:r2(act.reduce((a,x)=>a+(+x.Amount_refunded||0),0)),list:L,crm:true}}
   const d=r.d,has=d.Refund!=null&&d.Refund!=="";return {has,amt:has?r2(d.Refund):null,list:[],crm:false}};
-const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido, Giftcard from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
+const Q_WEEKS="select Parent_Id, Producto, Semana1, Fecha_inicio, Fecha_fin, Importe, Cantidad, Servicio_de_autob_s, Servicio_transfer_aeropuerto, Estado, Fecha_de_cancelaci_n, Importe_retenido, Giftcard, Created_Time from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage not in "+STAGES_OUT;
+/* Registros › Errores (19/12): productos de las canceladas (para comprobar su total) y dirección del tutor (para «faltan datos») */
+const Q_XWEEKS="select Parent_Id, Producto, Semana1, Importe, Cantidad, Estado, Importe_retenido, Created_Time from Campus_y_servicios_extra where Parent_Id.Event_Name.Name in "+EVS+" and Parent_Id.Stage = 'Cancelled'";
+const Q_ADDR="select id, Contact_Name.Mailing_Country, Contact_Name.Mailing_State, Contact_Name.Mailing_Zip, Contact_Name.Mailing_City from Deals where Event_Name.Name in "+EVS+" and Stage not in "+STAGES_OUT;
 const Q_AUTH="select Name, Email, DNI_o_Pasaporte, Application from Personas_Autorizadas where Application.Event_Name.Name in "+EVS;
 function plazo(r,p){const d=r.d,a=d[p+"_Instalment_Amount"];if(a==null)return "";if(p!=="First"&&/totalidad|pago total/i.test(String(d.Forma_de_pago||"")))return "";const st=d[p+"_Instalment_Status"],due=d[p+"_Instalment_Due_Date"];return eur(a)+(st?" · "+(st==="Paid"?"Pagado":st):"")+(due?" · vence "+fmtDL(due):"")}
 function fieldVal(r,f){if(f.pend)return null;if(f.f)return f.f(r);const v=r.d[f.z];return v}
@@ -3280,9 +3296,99 @@ function build(){
   const act=new Set(finRows().map(r=>String(r.id)));
   S.xRows=(S.xDeals||[]).filter(d=>!act.has(String(d.id))).map(d=>{const name=(d.Player&&d.Player.name)||String(d.Deal_Name||"").split(" - ").slice(1).join(" - ")||d.Deal_Name;
     return {id:d.id,d,name,code:d.Reservation_Code||"",age:null,weeks:[],extras:[],kitExtra:0,gkExtra:0,bag:0,jersey:0,buses:[],nights:0,nightDates:[],health:[],tutor:txt(d.Contact_Name),hay:(name+" "+(d.Reservation_Code||"")).toLowerCase(),camp:campOf(d.Event_Name&&d.Event_Name.name),x:true}});
-  render();try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}
+  render();try{errBanners()}catch(e){}try{renderDev();renderCan()}catch(e){}try{renderAgentes();attRenderAll()}catch(e){}try{renderCtMad();renderCtNac()}catch(e){}
 }
 function opsOf(id){return S.ops[id]||{}}
+/* ================= REGISTROS › ERRORES (petición de Pau, 19/12) =================
+   Detecta solo, en cada lectura de Zoho, las inscripciones 2027 que no cuadran. No escribe nada en Zoho: se arregla en el CRM y desaparece en la siguiente lectura.
+   Mismas reglas que el dashboard (ce_engine.js) para que digan lo mismo. Las marcas «Revisado: es correcto» se guardan en CEDocs (colección errrev). */
+const ERR_T=[
+  {k:"desc",n:"Total que no cuadra",d:"El total de la inscripción no es la suma de sus productos",dep:["contab"]},
+  {k:"sinsem",n:"Campus sin semana",d:"Producto de campus sin semana en una inscripción pagada",dep:["contab"]},
+  {k:"paid",n:"Cobrado mayor que el total",d:"Se ha cobrado más de lo que vale la inscripción",dep:["contab"]},
+  {k:"ret",n:"Cancelada sin retenido",d:"Cancelada con dinero cobrado y sin «Importe retenido»",dep:["contab"]},
+  {k:"test",n:"Fichas de prueba",d:"Inscripciones de prueba con pago",dep:["contab","aten"]},
+  {k:"datos",n:"Faltan datos",d:"Sin fecha de nacimiento, talla, dirección o género",dep:["aten","logis"]},
+  {k:"dup",n:"Duplicados",d:"El mismo participante dos veces en la misma semana o sede",dep:["aten"]},
+  {k:"cpp3",n:"CPP en el form 3",d:"Campus Protection Plan añadido después de la inscripción (solo se contrata en el form 1)",dep:["contab"]}];
+const ERR={t:"",rev:{},show:"pend"};
+const zohoDeal=id=>"https://crm.zoho.eu/crm/islagency/tab/Potentials/"+encodeURIComponent(id);
+const errKey=(t,id,x)=>t+"|"+id+(x?"|"+x:"");
+function ceErrores(){const out=[];const W={};(S.weeks||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(id)(W[id]=W[id]||[]).push(l)});
+  const XW={};(S.xLines||[]).forEach(l=>{const id=l.Parent_Id&&String(l.Parent_Id.id);if(id)(XW[id]=XW[id]||[]).push(l)});
+  const sedeN=r=>(campById(r.camp)||{n:"Madrid"}).n;const nz=v=>+v||0;const isAg=d=>!!(d&&d.Agencia&&(d.Agencia.id||d.Agencia.name||typeof d.Agencia==="string"));
+  const add=(t,r,o)=>out.push(Object.assign({t,id:String(r.id),name:r.name,code:r.code,sede:sedeN(r),since:String(r.d.Modified_Time||"").slice(0,10),stage:r.d.Stage||"",key:errKey(t,r.id,o&&o.sub)},o));
+  const sums=L=>{let act=0,ret=0,all=0;L.forEach(l=>{const imp=nz(l.Importe);all+=imp;if(prodCancel(l))ret+=nz(l.Importe_retenido);else act+=imp});return {act:r2(act),ret:r2(ret),all:r2(all)}};
+  const AR=finRows();
+  /* 1 · total frente a productos (sin agencias: su total es el precio de agencia) */
+  AR.forEach(r=>{const L=W[String(r.id)]||[];if(!L.length||isAg(r.d))return;const z=sums(L),esp=r2(z.act+z.ret),tot=nz(r.d.Total);
+    if(Math.abs(tot-esp)>0.5)add("desc",r,{msg:"El total no es la suma de sus productos"+(z.ret?" más lo retenido":""),act:eur(tot),exp:eur(esp),eurImp:r2(tot-esp),
+      dash:"El dashboard factura el total del CRM ("+eur(tot)+"); según sus productos serían "+eur(esp)+". Diferencia: "+eur(r2(tot-esp))+"."})});
+  (S.xRows||[]).filter(r=>r.d.Stage==="Cancelled").forEach(r=>{const L=XW[String(r.id)]||[];if(!L.length||isAg(r.d))return;const z=sums(L),esp=r2(z.act+z.ret),tot=nz(r.d.Total);
+    if(Math.abs(tot-esp)>0.5&&Math.abs(tot-z.all)>0.5)add("desc",r,{msg:"Cancelada: el total no es lo que sigue activo más lo retenido",act:eur(tot),exp:eur(esp),eurImp:r2(tot-esp),
+      dash:"El dashboard usa el total del CRM ("+eur(tot)+") en las cancelaciones; debería ser "+eur(esp)+" (o "+eur(z.all)+", la suma de todos sus productos)."})});
+  /* 2 · producto de campus sin semana en una inscripción pagada (las tarjetas regalo no cuentan) */
+  (S.allRows||[]).forEach(r=>{const L=(W[String(r.id)]||[]).filter(l=>!prodCancel(l)&&!prodPend(l));L.forEach(l=>{const p=parseProduct(l.Producto&&l.Producto.name);
+    if(p&&p.prog!=="F"&&!String(l.Semana1||"").trim())add("sinsem",r,{sub:l.id,msg:(l.Producto&&l.Producto.name)+" sin semana",act:"Sin semana",exp:"Una semana",jug:1,dash:"No cuenta en «Jugadores por semana» ni en la ocupación; sí en jugadores y facturación."})})});
+  /* 3 · cobrado mayor que el total */
+  AR.concat(S.xRows||[]).forEach(r=>{const tot=nz(r.d.Total),pd=nz(r.d.Paid);if(pd>tot+0.5)add("paid",r,{msg:"Se ha cobrado más que el total",act:eur(pd),exp:"Hasta "+eur(tot),eurImp:r2(pd-tot),dash:"El dashboard da como cobrado "+eur(r2(pd-tot))+" más de lo facturado; el % cobrado sale inflado."})});
+  /* 4 · cancelada con dinero cobrado y sin importe retenido (si no se ha devuelto todo) */
+  (S.xRows||[]).filter(r=>r.d.Stage==="Cancelled").forEach(r=>{const L=XW[String(r.id)]||[];const pd=nz(r.d.Paid),rf=nz(r.d.Refund);if(pd<=0.5||rf>=pd-0.5)return;const z=sums(L);
+    if(!z.ret)add("ret",r,{msg:"Cancelada con "+eur(pd)+" cobrados y sin importe retenido"+(rf?" (devuelto "+eur(rf)+")":""),act:"Retenido 0 €",exp:"Retenido "+eur(r2(pd-rf)),eurImp:r2(pd-rf),dash:"El dashboard no cuenta nada retenido de esta cancelación: faltan "+eur(r2(pd-rf))+" en «Retenido por cancelaciones»."})});
+  /* 5 · fichas de prueba con pago */
+  AR.concat(S.xRows||[]).forEach(r=>{const nm=String(r.d.Deal_Name||"")+" "+r.name;if(/\btest\b|\bprueba\b|\bqa\b/i.test(nm)&&nz(r.d.Paid)>0)add("test",r,{msg:"Ficha de prueba con pago"+(r.d.Stage==="Cancelled"?" (cancelada)":""),act:eur(nz(r.d.Paid))+" cobrados",exp:"Borrar o pasar a Trash",eurImp:nz(r.d.Total),jug:r.d.Stage==="Cancelled"?0:1,dash:r.d.Stage==="Cancelled"?"Cuenta en cancelaciones y retenidos del dashboard.":"Cuenta como un jugador real y "+eur(nz(r.d.Total))+" de facturación."})});
+  /* 6 · faltan datos del jugador */
+  (S.allRows||[]).forEach(r=>{const d=r.d,miss=[],imp=[];if(!d.A_o_de_nacimiento){miss.push("fecha de nacimiento");imp.push("edad")}if(!String(d.Talla_equipacion||"").trim()){miss.push("talla");imp.push("equipaciones")}
+    if(!d.Gender){miss.push("género");imp.push("género")}const a=S.addr&&S.addr[String(r.id)];if(S.addr&&!(a&&(a["Contact_Name.Mailing_Country"]||a["Contact_Name.Mailing_State"]||a["Contact_Name.Mailing_Zip"]))){miss.push("dirección");imp.push("mapas de origen")}
+    if(miss.length)add("datos",r,{msg:"Falta "+miss.join(", "),act:"Sin "+miss.join(", "),exp:"Completar en Zoho",miss,dash:"No sale en: "+imp.join(", ")+"."})});
+  /* 7 · duplicados: el mismo participante (jugador del CRM, o nombre y fecha de nacimiento) dos veces en la misma semana o sede */
+  const G={};(S.allRows||[]).forEach(r=>{const pid=r.d.Player&&r.d.Player.id;const k=pid?"p"+pid:"n"+String(r.name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim()+"|"+(r.d.A_o_de_nacimiento||"");(G[k]=G[k]||[]).push(r)});
+  Object.values(G).filter(a=>a.length>1).forEach(a=>{const slots={};a.forEach(r=>{(r.weeks.length?r.weeks:[{n:null}]).forEach(w=>{const s=r.camp==="mad"?"W"+(w.n||"?"):"c:"+r.camp;(slots[s]=slots[s]||[]).push(r)})});
+    Object.entries(slots).forEach(([sl,rs])=>{if(rs.length<2)return;rs.forEach(r=>add("dup",r,{sub:sl,msg:"Inscrito "+rs.length+" veces en "+(sl.startsWith("W")?"la "+sl:(campById(sl.slice(2))||{n:""}).n)+" ("+rs.map(x=>x.code||x.id).join(", ")+")",act:rs.length+" inscripciones",exp:"1",jug:1,dash:"El dashboard lo cuenta "+rs.length+" veces en jugadores y en esa semana."}))})});
+  /* 8 · CPP en el form 3 (línea creada más de 30 min después que la inscripción) */
+  AR.forEach(r=>{const dt=Date.parse(r.d.Created_Time||"")||0;(W[String(r.id)]||[]).forEach(l=>{if(prodCancel(l))return;const pn=String(l.Producto&&l.Producto.name||"");if(!/protection plan/i.test(pn))return;const lt=Date.parse(l.Created_Time||"")||0;
+    if(dt&&lt&&lt-dt>30*60000)add("cpp3",r,{sub:l.id,msg:pn+" añadido el "+fmtDL(String(l.Created_Time).slice(0,10))+" (después de la inscripción)",act:"Form 3",exp:"Solo en el form 1",eurImp:nz(l.Importe),dash:"El dashboard lo cuenta como contratado en el form 1."})})});
+  out.forEach(x=>{const m=ERR.rev[x.key];x.rev=m&&m.ok?m:null});return out}
+function errSummary(L){const p=L.filter(x=>!x.rev);const byT={};p.forEach(x=>{byT[x.t]=(byT[x.t]||0)+1});
+  return {n:p.length,byT,eur:r2(p.reduce((a,x)=>a+Math.abs(x.eurImp||0),0)),jug:p.reduce((a,x)=>a+(x.jug||0),0),mapa:p.filter(x=>x.miss&&x.miss.includes("dirección")).length}}
+function errCanRev(){return CAN("registros.errores",2)}
+function errRowsHtml(L,opts){opts=opts||{};const can=errCanRev()&&!opts.ro;const T=Object.fromEntries(ERR_T.map(t=>[t.k,t]));
+  return L.map(x=>'<tr data-errid="'+esc(x.id)+'"'+(x.rev?' class="errrev"':"")+'><td class="nm"><div class="name nmrow"><span class="nmt" title="'+esc(x.name)+'">'+esc(x.name)+'</span></div><div class="sub code">'+esc(x.code)+(x.stage&&x.stage!=="Paid"?" · "+esc(x.stage):"")+"</div></td><td>"+esc(x.sede)+'</td><td><b class="errt">'+esc(T[x.t].n)+"</b><small>"+esc(x.msg)+'</small></td><td class="num">'+esc(x.act)+'</td><td class="num">'+esc(x.exp)+"</td><td>"+(x.since?esc(fmtDL(x.since)):"—")+'</td><td class="errdash">'+esc(x.dash)+'</td><td><a class="btn sm" href="'+zohoDeal(x.id)+'" target="_blank" rel="noopener">Zoho</a></td>'+(opts.ro?"":'<td>'+(x.rev?'<span class="errok" title="'+esc((x.rev.nota||"")+" · "+(x.rev.by||"")+" · "+fmtDL(String(x.rev.at||"").slice(0,10)))+'">Revisado</span>'+(x.rev.nota?"<small>"+esc(x.rev.nota)+"</small>":"")+(can?'<button type="button" class="lnkbtn" data-errun="'+esc(x.key)+'">Quitar marca</button>':""):(can?'<button type="button" class="btn sm" data-errok="'+esc(x.key)+'">Revisado</button>':'<span class="muted">Pendiente</span>'))+"</td>")+"</tr>").join("")}
+const ERR_HEAD=["Jugador","Sede","Qué falla","Actual","Esperado","Última modificación","En el dashboard","Ficha","Revisión"];
+function renderErrList(){const all=ceErrores();const q=String(R.q||"").trim().toLowerCase();const S0=errSummary(all);
+  const card=(k,n,lab,sub)=>'<button type="button" class="errcard'+(ERR.t===k?" on":"")+(n?"":" zero")+'" data-errt="'+k+'"><b>'+n+"</b><span>"+esc(lab)+"</span>"+(sub?"<small>"+esc(sub)+"</small>":"")+"</button>";
+  let f='<div class="errcards">'+card("",S0.n,"Todos los errores",(S0.eur?eur(S0.eur)+" afectados":"")+(S0.jug?(S0.eur?" · ":"")+S0.jug+" jugadores":""))+ERR_T.map(t=>card(t.k,S0.byT[t.k]||0,t.n,t.d)).join("")+"</div>";
+  const nrev=all.filter(x=>x.rev).length;f+='<div class="seg errseg" role="group" aria-label="Estado"><button type="button" data-errshow="pend" aria-pressed="'+(ERR.show==="pend")+'">Pendientes</button><button type="button" data-errshow="rev" aria-pressed="'+(ERR.show==="rev")+'">Revisados'+(nrev?" ("+nrev+")":"")+"</button></div>";
+  $("regFilt").innerHTML=f;$("fClear").hidden=true;$("regDl").hidden=true;
+  const L=all.filter(x=>(ERR.show==="rev"?!!x.rev:!x.rev)&&(!ERR.t||x.t===ERR.t)&&(!q||(x.name+" "+x.code+" "+x.sede).toLowerCase().includes(q)));
+  $("count").textContent=L.length+(L.length===1?" error":" errores")+(ERR.show==="rev"?" revisados":"");
+  $("thead").innerHTML="<tr>"+ERR_HEAD.map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr>";
+  const E=$("empty");E.hidden=L.length>0;if(!L.length)E.innerHTML=ERR.show==="rev"?"<h3>Nada revisado</h3><p>Aquí salen los errores marcados como «Revisado: es correcto».</p>":"<h3>Sin errores</h3><p>Todo cuadra"+(ERR.t?" en este tipo":"")+". Se comprueba cada vez que se leen los datos de Zoho.</p>";
+  $("rows").innerHTML=errRowsHtml(L);errSaveSum(S0)}
+/* recuento para el dashboard (colección errsum): solo se escribe si cambia */
+let ERR_LASTSUM="";function errSaveSum(S0){try{if(!S.db||!S.allRows||!S.allRows.length)return;const v={n:S0.n,byT:S0.byT,eur:S0.eur,jug:S0.jug,mapa:S0.mapa};const j=JSON.stringify(v);if(j===ERR_LASTSUM)return;ERR_LASTSUM=j;
+  S.db.collection("errsum").doc("2027").set(Object.assign(v,{at:new Date().toISOString()})).catch(()=>{})}catch(e){}}
+/* avisos en Conciliación, Logística › Necesidades y Atención al público › Base de datos */
+const ERR_BANS=[["view-pagos","contab","descuadres de dinero en inscripciones"],["view-lgnec","logis","participantes sin talla"],["view-bbdd","aten","errores en fichas de familias"]];
+function errBanners(){let all=null;ERR_BANS.forEach(([vid,dep,lab])=>{const v=$(vid);if(!v)return;let b=v.querySelector(".errban");if(!b){const h=v.querySelector(".eqhead");if(!h)return;b=document.createElement("div");b.className="errban";b.hidden=true;h.after(b)}
+  if(!S.allRows||!S.allRows.length){b.hidden=true;return}if(!all)all=ceErrores().filter(x=>!x.rev);
+  const L=all.filter(x=>dep==="logis"?(x.t==="datos"&&x.miss.includes("talla")):ERR_T.find(t=>t.k===x.t).dep.includes(dep));b.hidden=!L.length;
+  if(L.length)b.innerHTML='<span class="errdot"></span><b>'+L.length+"</b> "+esc(lab)+' <button type="button" class="btn sm" data-errban="'+dep+'">Ver</button>'})}
+function errModal(dep){let L=ceErrores().filter(x=>!x.rev);L=L.filter(x=>dep==="logis"?(x.t==="datos"&&x.miss.includes("talla")):ERR_T.find(t=>t.k===x.t).dep.includes(dep));
+  let m=$("errMod");if(!m){m=document.createElement("div");m.id="errMod";m.className="hmodal";m.hidden=true;document.body.appendChild(m)}
+  m.innerHTML='<div class="hmbox errmbox" role="dialog" aria-modal="true" aria-label="Errores"><h3>'+L.length+" "+esc((ERR_BANS.find(b=>b[1]===dep)||[])[2]||"errores")+'</h3><p class="muted">Se arreglan en Zoho y desaparecen solos en la siguiente lectura.'+(CAN("registros.errores")?' <button type="button" class="lnkbtn" data-errgo="1">Abrir Registros › Errores</button>':"")+'</p><div class="tablebox"><table class="oplist errtb"><thead><tr>'+ERR_HEAD.slice(0,8).map(t=>"<th>"+esc(t)+"</th>").join("")+"</tr></thead><tbody>"+errRowsHtml(L,{ro:true})+'</tbody></table></div><div class="hmact"><button type="button" class="btn" data-errclose="1">Cerrar</button></div></div>';m.hidden=false}
+function errRevModal(key){const x=ceErrores().find(e=>e.key===key);if(!x)return;let m=$("errMod");if(!m){m=document.createElement("div");m.id="errMod";m.className="hmodal";document.body.appendChild(m)}
+  m.innerHTML='<div class="hmbox" role="dialog" aria-modal="true" aria-label="Marcar revisado"><h3>Revisado: es correcto</h3><p><b>'+esc(x.name)+"</b> · "+esc(x.msg)+'</p><label class="lgfld w">Nota (por qué es correcto)<textarea id="errNota" rows="3" maxlength="400" placeholder="Ej.: precio especial acordado con la familia"></textarea></label><div class="hmact"><button type="button" class="btn" data-errclose="1">Cancelar</button><button type="button" class="btn primary" data-errsave="'+esc(key)+'">Marcar revisado</button></div></div>';m.hidden=false;setTimeout(()=>{const t=$("errNota");if(t)t.focus()},30)}
+document.addEventListener("click",async e=>{let b;
+  if((b=e.target.closest("[data-errt]"))){ERR.t=b.dataset.errt;renderList();return}
+  if((b=e.target.closest("[data-errshow]"))){ERR.show=b.dataset.errshow;renderList();return}
+  if((b=e.target.closest("[data-errban]"))){errModal(b.dataset.errban);return}
+  if((b=e.target.closest("[data-errgo]"))){$("errMod").hidden=true;sbGo("registros","x:err");return}
+  if(e.target.closest("[data-errclose]")||(e.target.id==="errMod")){$("errMod").hidden=true;return}
+  if((b=e.target.closest("[data-errok]"))){e.stopPropagation();errRevModal(b.dataset.errok);return}
+  if((b=e.target.closest("[data-errsave]"))){const key=b.dataset.errsave;const nota=($("errNota")||{}).value||"";const by=await incMeName();
+    try{await saved("errrev:"+key,()=>S.db.collection("errrev").doc(key.replace(/[^\w|.-]/g,"_")).set({key,ok:true,nota:nota.trim(),by,at:new Date().toISOString()}),"marca de revisado");$("errMod").hidden=true;toast("Marcado como revisado")}catch(x){toast(x&&x.code==="permission_denied"?"Solo pueden marcarlo quienes tienen permiso de revisar errores":"No se ha podido guardar")}return}
+  if((b=e.target.closest("[data-errun]"))){e.stopPropagation();const key=b.dataset.errun;const by=await incMeName();try{await saved("errrev:"+key,()=>S.db.collection("errrev").doc(key.replace(/[^\w|.-]/g,"_")).set({key,ok:false,by,at:new Date().toISOString()}),"marca de revisado");toast("Marca quitada")}catch(x){toast("No se ha podido guardar")}return}});
 /* Registros › Prerregistros (petición de Pau, 19/12): reserva pagada («Reservation Payment Completed») y todavía sin inscripción.
    Como en Atención › Prerreservas, no salen si el jugador o el email ya tienen una inscripción 2027 activa. No son participantes. */
 function preRows(){const L=S.resDeals||[];if(!L.length)return [];const P=new Set(),E=new Set();finRows().forEach(r=>{const d=r.d;if(d.Player&&d.Player.id)P.add(String(d.Player.id));[d.Email,d.Email_persona].forEach(e=>{e=String(e||"").trim().toLowerCase();if(e)E.add(e)})});
@@ -3295,13 +3401,14 @@ function preRows(){const L=S.resDeals||[];if(!L.length)return [];const P=new Set
     .sort((a,b)=>a.day.localeCompare(b.day))}
 const isTestDeal=d=>/@(islagency\.com|test\.com|example\.(com|org|net))$/i.test(String(d&&d.Email||"").trim());
 /* Registros › Pendientes de registrar: dos cajas como las de las sedes (petición de Pau, 19/12). Sin datos económicos. */
-const PEND_KEYS={"x:pre":"Prerregistros","x:gift":"Tarjetas regalo"};
+const PEND_KEYS={"x:pre":"Prerregistros","x:gift":"Tarjetas regalo","x:err":"Errores"};
 const isPendKey=n=>typeof n==="string"&&!!PEND_KEYS[n];
 function pendBoxes(){const hasA=(S.allRows||[]).length>0;
   const resAll=(S.resDeals||[]).filter(d=>!isTestDeal(d)).length,preN=preRows().filter(x=>!isTestDeal(x.d)).length;
   const gPend=(S.giftRows||[]).length,gAll=gPend+(S.allRows||[]).filter(r=>r.giftUsed).length;
   const box=(k,t,sub,n,of)=>'<button class="wkbox wc-pend" type="button" data-week="'+k+'"><span class="wt">'+t+'</span><span class="wd">'+sub+'</span><span class="wn">'+(hasA?n:"—")+'</span><span class="wof">'+(hasA?"de "+of+" pendientes":"&nbsp;")+'</span><span class="wbar">'+(of?'<i style="width:'+((of-n)/of*100)+'%;background:var(--ok,#2e9e6b)"></i>':"")+"</span></button>";
-  return '<span class="wsec">Pendientes de registrar</span>'+box("x:pre","Prerregistros","Reserva pagada, sin inscripción",preN,resAll)+box("x:gift","Tarjetas regalo","Regalo pagado, sin participante",gPend,gAll)}
+  let eb="";let eOk=false;try{eOk=subOk("registros","x:err")}catch(e){}if(eOk&&hasA){const es=errSummary(ceErrores());eb='<button class="wkbox wc-err'+(es.n?" has":"")+'" type="button" data-week="x:err"><span class="wt">Errores</span><span class="wd">Inscripciones que no cuadran en Zoho</span><span class="wn">'+es.n+'</span><span class="wof">'+(es.n?(es.eur?eur(es.eur)+" afectados":"")+(es.jug?(es.eur?" · ":"")+es.jug+" jugadores":"")||"por revisar":"todo cuadra")+'</span><span class="wbar"></span></button>'}
+  return '<span class="wsec">Pendientes de registrar</span>'+eb+box("x:pre","Prerregistros","Reserva pagada, sin inscripción",preN,resAll)+box("x:gift","Tarjetas regalo","Regalo pagado, sin participante",gPend,gAll)}
 function pendItems(k){if(k==="x:pre")return preRows().filter(x=>!isTestDeal(x.d));
   return (S.giftRows||[]).concat((S.allRows||[]).filter(r=>r.giftUsed))}
 const daysSince=iso=>{const t=Date.parse(String(iso||"").slice(0,10));return isNaN(t)?null:Math.max(0,Math.round((Date.parse(todayISO())-t)/864e5))};
@@ -3453,7 +3560,7 @@ function fval(x,k){const d=x.d,r=x.r;
     case "bag":return x.here?String(x.bag||0):(r.bag?"En otra semana":"0");
     case "jer":return x.here?String(x.jer||0):(r.jersey?"En otra semana":"0");
   }return null}
-function renderList(){if(isPendKey(R.week))return renderPendList();
+function renderList(){if(R.week==="x:err")return renderErrList();if(isPendKey(R.week))return renderPendList();
   const sortv=(x,k)=>k==="name"?x.r.name.toLowerCase():k==="year"?x.year:k==="team"?x.team:k==="gen"?x.gen:k==="pos"?(x.d.Posicion_participante||""):k==="lang"?(x.d.Idioma_comunicaciones||""):k==="img"?x.img:k==="size"?SIZE_ORDER.indexOf(x.d.Talla_equipacion):k==="kb"?x.kb:k==="klb"?x.klb:k==="gk"?x.gk:k==="bag"?x.bag:k==="jer"?x.jer:"";
   const base=listItems();
   Object.keys(R.f).forEach(k=>{if(!R.f[k])delete R.f[k]});
@@ -3719,6 +3826,8 @@ async function load(fresh){
     const byId={};parts.forEach(pt=>pt.rows.forEach(x=>{byId[x.id]=Object.assign(byId[x.id]||{},x)}));
     const a={rows:Object.values(byId),first:parts[0].first};
     S.auth={};if(c.rows)c.rows.forEach(x=>{const id=x.Application&&x.Application.id;if(id)(S.auth[id]=S.auth[id]||[]).push(x)});S.authOk=!!c.rows;
+    try{const [xw,ad]=await Promise.all([fetchAll(Q_XWEEKS,opt).catch(()=>({rows:null})),fetchAll(Q_ADDR,opt).catch(()=>({rows:null}))]);
+      S.xLines=xw.rows;S.addr=null;if(ad.rows){S.addr={};ad.rows.forEach(x=>{S.addr[String(x.id)]=x})}}catch(e){}
     S.deals=a.rows;S.weeks=b.rows;hideBanner();if(GONE.size)showBanner("warn","Estos campos ya no existen en Zoho CRM y se han dejado de leer: "+esc([...GONE].join(", "))+". El resto funciona con normalidad.");stamp(a.first);build();if(typeof loadBooks==="function"&&(!INV.list||fresh))setTimeout(()=>loadBooks(!!fresh),300);
     if(!a.rows.length){$("empty").hidden=false;$("empty").innerHTML="<h3>Aún no hay inscripciones</h3><p>No hay inscripciones con pagos en "+esc(EVENT)+".</p>"}
     startRefresh();
@@ -7414,6 +7523,7 @@ renderRegistros();
     db.collection("reqs").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});EQ.reqs=m;renderEquipos()},()=>{});
     try{db.collection("eqcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="ratios");capApply(d&&d.data()&&d.data().v);const mx=snap.docs.find(x=>x.id==="max");EQ.maxT=(mx&&mx.data()&&mx.data().v)||{};try{renderEquipos()}catch(e){}},()=>{})}catch(e){}
     db.collection("teams").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v)m[d.id]=v});if(!EQ.saving)EQ.docs=m;renderEquipos();renderHorarios();try{renderListas()}catch(e){}},()=>{});
+    try{db.collection("errrev").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.key)m[v.key]=v});ERR.rev=m;try{if(R.week==="x:err")renderList();errBanners()}catch(e){}},()=>{})}catch(e){}
     try{db.collection("lstcfg").onSnapshot(snap=>{const d=snap.docs.find(x=>x.id==="acred");if(!LS_PENDING)LST.doc=d?d.data():null;try{renderListas()}catch(e){}},()=>{})}catch(e){}
     db.collection("hsimd").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.groups))m[d.id]={groups:v.groups}});hKeepDirty("hsimd:",H.simDocs,m);H.simDocs=m;simDurMigrate();renderHorarios()},()=>{});
     db.collection("hsim").onSnapshot(snap=>{snap.docs.forEach(d=>{const v=d.data();if(!v||hDirty("hsim:"+d.id))return;if(v.teams&&!(H.simDirty&&Date.now()-H.simDirty<5000))H.simTeams[d.id]=Object.assign({},H.simTeams[d.id]||{},v.teams);if(v.cfg)H.simCfg[d.id]=v.cfg;if(v.appr)H.simAppr[d.id]=v.appr;if(v.bus)Object.assign(H.simBus,v.bus)});renderHorarios()},()=>{});
@@ -9095,11 +9205,11 @@ const CAN=(k,min)=>!ACL||!!ACL.admin||(((ACL.perms||{})[k]||0)>=(min||1));
 const ANY=(a,min)=>!ACL||!!ACL.admin||Object.keys(ACL.perms||{}).some(k=>k.startsWith(a+".")&&ACL.perms[k]>=(min||1));
 const VIEW_AP={registros:"registros",horarios:"horarios",equipos:"equipos",buses:"buses",pagos:"contabilidad",atencion:"atencion",marketing:"marketing",rrhh:"rrhh"};
 const viewOk=v=>v==="proveedores"?CAN("contabilidad.proveedores"):v==="contabilidad"?["ctmad","ctnac","ctins"].some(viewOk):v==="ctmad"?CAN("contgen.madrid"):v==="ctnac"?CAN("contgen.nacionales"):v==="ctins"?CAN("contgen.institucionales"):v==="logistica"?["lgnec","lginv","lgent","lgprep","lgenv","lgpet","lgcfg"].some(viewOk):v==="lgprep"?CAN("logistica.preparacion"):v==="lgenv"?CAN("logistica.envios"):v==="lgpet"?(CAN("logistica.peticiones")||CAN("logistica.envios")):v==="lgnec"?CAN("logistica.necesidades"):v==="lginv"?CAN("logistica.inventario"):v==="lgent"?CAN("logistica.entradas"):v==="lgcfg"?CAN("logistica.configuracion"):["atencion","bbdd","limpieza","attstats"].includes(v)?(v==="atencion"?(viewOk("bbdd")||viewOk("limpieza")||viewOk("attstats")):CAN({bbdd:"atencion.bbdd",limpieza:"atencion.limpieza",attstats:"atencion.estadisticas"}[v])):v==="inicio"||v==="temporada"||(v==="admin"?!!(ACL&&ACL.admin):v==="operativa"?(viewOk("horarios")||viewOk("equipos")||viewOk("buses")||viewOk("listas")||viewOk("incidencias")):v==="listas"?CAN("listas.etiquetas"):v==="incidencias"?CAN("incidencias.general"):v==="administracion"?(viewOk("pagos")||viewOk("facturas")||viewOk("ingresos")):v==="facturas"?CAN("contabilidad.facturas"):v==="ingresos"?CAN("contabilidad.ingresos"):v==="pagos"?(CAN("contabilidad.pagos")||CAN("contabilidad.devoluciones")||CAN("contabilidad.cancelaciones")||CAN("contabilidad.agentes")):!VIEW_AP[v]||ANY(VIEW_AP[v]));
-const regKey=w=>w===WALL||w==="99"?"registros.todos":isCampKey(w)?"registros.campus":(w&&w!=="0")?"registros.madrid":null;
+const regKey=w=>w==="x:err"?"registros.errores":w===WALL||w==="99"?"registros.todos":isCampKey(w)?"registros.campus":(w&&w!=="0")?"registros.madrid":null;
 const eqKeyOf=w=>isCampKey(w)?"equipos.campus":"equipos.madrid";
 const ACC_K={pagos:"contabilidad.pagos",dev:"contabilidad.devoluciones",can:"contabilidad.cancelaciones",ag:"contabilidad.agentes"};
 function subOk(v,ss){if(!ACL)return true;
-  if(v==="registros"){const k=regKey(ss==="0"?0:ss==="99"?WALL:isCampKey(ss)?ss:+ss);return k?CAN(k):true}
+  if(v==="registros"){const k=regKey(ss==="0"?0:ss==="99"?WALL:(isCampKey(ss)||isPendKey(ss))?ss:+ss);return k?CAN(k):true}
   if(v==="equipos")return ss==="0"?true:CAN(eqKeyOf(ss));
   if(v==="horarios")return ss==="sim"?CAN("horarios.simulador"):isCampKey(ss)?CAN("horarios.campus"):(ss==="0"||ss==="")?(CAN("horarios.semanas")||CAN("horarios.campus")):CAN("horarios.semanas");
   if(v==="pagos")return ACC_K[ss]?CAN(ACC_K[ss]):true;
@@ -9130,7 +9240,7 @@ function sbSub(v){
   const wk=(fmt)=>{if(!subOk(v,"1"))return "";let h='<div class="swk">';for(let n=1;n<=9;n++){const f=fmt(n);h+='<button type="button" data-sv="'+v+'" data-ss="'+n+'" class="'+(f.cl||"")+'" title="Week '+n+(weekDates(n)?" · "+weekDates(n):"")+'">W'+n+(f.sm!=null?"<small>"+f.sm+"</small>":"")+"</button>"}return h+"</div>"};
   const camps=()=>{if(!subOk(v,"c:x"))return "";let h="";[["nac","Nacionales"],["inst","Institucionales"]].forEach(([k,l])=>{const cs=CAMPS.filter(c=>c.kind===k);if(!cs.length)return;h+='<div class="sscap">'+l+"</div>";cs.forEach(c=>{h+=ss("c:"+c.id,c.n,has&&v==="registros"?AR.filter(r=>r.camp===c.id).length:null)})});return h};
   const cap=t=>subOk(v,"1")?'<div class="sscap">'+t+"</div>":"";
-  if(v==="registros")return ss(0,"Resumen")+ss(WALL,"Todos los registros",has?AR.length:null)+cap("Madrid")+wk(n=>({sm:has?weekItems(n).length:null}))+camps();
+  if(v==="registros"){let ne=null;if(has&&subOk(v,"x:err"))try{ne=errSummary(ceErrores()).n}catch(e){}return ss(0,"Resumen")+ss(WALL,"Todos los registros",has?AR.length:null)+ss("x:err","Errores",ne)+cap("Madrid")+wk(n=>({sm:has?weekItems(n).length:null}))+camps()}
   if(v==="equipos")return cap("Madrid")+wk(n=>{let ok=false;try{ok=!!(S.rows.length&&weekComplete(n))}catch(e){}return {cl:ok?"ok":""}})+camps();
   if(v==="horarios")return ss("sim","Simulador")+cap("Madrid")+wk(n=>{let ok=false;try{ok=!!(S.rows.length&&hWeekComplete(n))}catch(e){}return {cl:ok?"ok":""}})+camps();
   if(v==="pagos")return ss("pagos","Pagos")+ss("dev","Devoluciones")+ss("can","Cancelaciones")+ss("ag","Agentes");
@@ -9239,7 +9349,7 @@ function sbGo(v,ss){
   if(v==="equipos"){EQ.week=ss==null||ss==="0"?0:isCampKey(ss)?ss:+ss;EQ.mode="board";EQ.manual=false;EQ.sel.clear();EQ.confirm=false}
   if(location.hash!=="#"+v)history.pushState(null,"","#"+v);
   show(v);
-  if(v==="registros"){const w=ss==null||ss==="0"?0:isCampKey(ss)?ss:+ss;regGo(w,"")}
+  if(v==="registros"){const w=ss==null||ss==="0"?0:(isCampKey(ss)||isPendKey(ss))?ss:+ss;regGo(w,"")}
   if(v==="pagos"&&ss&&ss!=="0"){const b=$("accTabs").querySelector('[data-acc="'+ss+'"]');if(b)b.click()}
   SB_OPEN=new Set([GRP_OF[v]||v].concat(["horarios","equipos","pagos"].includes(v)?["m:"+v]:[]));sbSaveOpen();$("sbNav").querySelectorAll(".sg").forEach(g=>g.classList.toggle("open",SB_OPEN.has(g.dataset.g)));$("sbNav").querySelectorAll(".sm").forEach(g=>g.classList.toggle("open",SB_OPEN.has(g.dataset.m)));if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#side"))document.activeElement.blur();
   sbMark()}
@@ -9290,7 +9400,7 @@ function adOpenView(){adRender();adLoad()}
    Solo cambia cómo se ven y se eligen: las claves de permiso (registros.madrid, horarios.semanas…) son las mismas de siempre.
    Departamento › subdepartamento › (si lo tiene) parte. «sens»: apartado con datos sensibles (salud, contactos de menores, trabajadores). */
 const PT=[
-  {l:"Registros",c:[{l:"Madrid",k:"registros.madrid"},{l:"Nacionales e institucionales",k:"registros.campus"},{l:"Todos los registros",k:"registros.todos"}],sens:1},
+  {l:"Registros",c:[{l:"Madrid",k:"registros.madrid"},{l:"Nacionales e institucionales",k:"registros.campus"},{l:"Todos los registros",k:"registros.todos"},{l:"Errores",k:"registros.errores"}],sens:1},
   {l:"Operativa",c:[{l:"Horarios",c:[{l:"Semanas",k:"horarios.semanas"},{l:"Nacionales",k:"horarios.campus"},{l:"Simulador",k:"horarios.simulador"}]},
     {l:"Equipos",c:[{l:"Madrid",k:"equipos.madrid"},{l:"Nacionales e institucionales",k:"equipos.campus"}]},{l:"Buses",k:"buses.madrid"},
     {l:"Listas",c:[{l:"Etiquetas",k:"listas.etiquetas"}],sens:1},{l:"Incidencias",k:"incidencias.general",sens:1}]},
